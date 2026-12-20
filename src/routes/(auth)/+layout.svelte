@@ -11,7 +11,9 @@
 	<section class="intro">
 		<a class="mark" href="/" aria-label="Zencial"><Logo /></a>
 		<p class="pitch">{m.tagline()}</p>
-		<p class="small muted">{m.hosted_eu()} · {m.cookie_note()}</p>
+		<p class="small muted">{m.hosted_eu()} · {m.cookie_note()}<br>
+			{m.open_source()}: <a href="https://github.com/gustaavik/zc-frontend">web</a> · <a href="https://github.com/gustaavik/zc-backend">API</a>
+		</p>
 	</section>
 	<section class="form">
 		<div class="card pad box">{@render children()}</div>

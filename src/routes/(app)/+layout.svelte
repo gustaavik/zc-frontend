@@ -135,6 +135,7 @@
 		<p class="foot small muted">
 			<a href="/privacy">{m.footer_privacy()}</a> · <a href="/terms">{m.footer_terms()}</a><br>
 			Zencial · {m.hosted_eu()}
+			<br>{m.open_source()}: <a href="https://github.com/gustaavik/zc-frontend">web</a> · <a href="https://github.com/gustaavik/zc-backend">API</a>
 		</p>
 	</aside>
 

@@ -24,3 +24,10 @@ bodies (previews, search, attachments) has to happen here. `tests/e2e.test.ts` c
 
 Deploy: production runs on k3s with the API; `../deploy/deploy.sh` builds this folder's `Dockerfile` and ships it.
 See the deploy section in `../backend/README.md`. In production `ORIGIN` must be the public URL (`https://zencial.net`).
+
+## Open source
+
+Zencial is open source: web app at [gustaavik/zc-frontend](https://github.com/gustaavik/zc-frontend),
+API at [gustaavik/zc-backend](https://github.com/gustaavik/zc-backend).
+Licensed under the AGPL-3.0 with attribution terms (see [LICENSE](LICENSE)): you may use, change and host it,
+but keep the copyright and "based on Zencial" notice, publish your changes, and don't present it as your own work.
