@@ -1,5 +1,9 @@
 # Zencial web
 
+[Zencial](https://zencial.net) is an open-source social network built and hosted in the EU: posts, friends, communities,
+events, a marketplace and end-to-end encrypted messages, with no ad tracking and no algorithm you can't switch off.
+This repo is the web app; the API is [zc-backend](https://github.com/gustaavik/zc-backend).
+
 SvelteKit 3 (Svelte 5, adapter-node) with bun. Danish and English via Paraglide (`messages/da.json`, `messages/en.json`; Danish is the default).
 
 ```sh
