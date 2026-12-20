@@ -30,7 +30,15 @@
 		}
 	}
 
-	let edit = $state(untrack(() => ({ name: data.c.name, description: data.c.description, visibility: data.c.visibility, avatar_id: data.c.avatar_id, cover_id: data.c.cover_id })));
+	let edit = $state(
+		untrack(() => ({
+			name: data.c.name,
+			description: data.c.description,
+			visibility: data.c.visibility,
+			avatar_id: data.c.avatar_id,
+			cover_id: data.c.cover_id
+		}))
+	);
 	let saved = $state(false);
 	async function save(e: SubmitEvent) {
 		e.preventDefault();
@@ -55,19 +63,30 @@
 			<div>
 				<h1>{c.name}</h1>
 				<p class="muted small row">
-					{#if c.visibility === 'private'}<Lock size={13} /> {m.private()}{:else}{m.public()}{/if} · {m.members_count({ count: c.member_count })}
+					{#if c.visibility === 'private'}
+						<Lock size={13} /> {m.private()}
+					{:else}
+						{m.public()}
+					{/if}
+					· {m.members_count({ count: c.member_count })}
 				</p>
 			</div>
 			{#if !c.my_role}
-				<button class="btn primary" onclick={() => act(`/communities/${c.slug}/join`)}>{c.visibility === 'public' ? m.join() : m.request_join()}</button>
+				<button class="btn primary" onclick={() => act(`/communities/${c.slug}/join`)}>
+					{c.visibility === 'public' ? m.join() : m.request_join()}
+				</button>
 			{:else if c.my_role === 'pending'}
 				<button class="btn" onclick={() => act(`/communities/${c.slug}/leave`)}>{m.pending()}</button>
 			{:else if c.my_role !== 'owner'}
 				<button class="btn" onclick={() => act(`/communities/${c.slug}/leave`)}>{m.leave()}</button>
 			{/if}
 		</div>
-		{#if c.description}<p class="desc">{c.description}</p>{/if}
-		{#if error}<p class="error">{error}</p>{/if}
+		{#if c.description}
+			<p class="desc">{c.description}</p>
+		{/if}
+		{#if error}
+			<p class="error">{error}</p>
+		{/if}
 	</div>
 	<nav class="tabs">
 		{#each tabs as [key, label] (key)}
@@ -81,7 +100,12 @@
 {:else if data.tab === 'posts'}
 	<div class="stack">
 		{#if data.member}
-			<Composer targetType="community" targetId={c.id} placeholder={m.composer_placeholder_in({ name: c.name })} onposted={(p) => posts.unshift(p)} />
+			<Composer
+				targetType="community"
+				targetId={c.id}
+				placeholder={m.composer_placeholder_in({ name: c.name })}
+				onposted={(p) => posts.unshift(p)}
+			/>
 		{/if}
 		<PostList bind:posts path="/posts?target_type=community&target_id={c.id}" me={data.me.id} />
 	</div>
@@ -93,8 +117,15 @@
 				{#each data.pending as p (p.user.id)}
 					<div class="member">
 						<a href="/u/{p.user.handle}" class="who"><Avatar user={p.user} size={36} /> {p.user.display_name}</a>
-						<button class="btn sm primary" onclick={() => act(`/communities/${c.slug}/members/${p.user.id}`, 'PUT', {})}>{m.approve()}</button>
-						<button class="btn sm" onclick={() => act(`/communities/${c.slug}/members/${p.user.id}`, 'DELETE')}>{m.decline()}</button>
+						<button
+							class="btn sm primary"
+							onclick={() => act(`/communities/${c.slug}/members/${p.user.id}`, 'PUT', {})}
+						>
+							{m.approve()}
+						</button>
+						<button class="btn sm" onclick={() => act(`/communities/${c.slug}/members/${p.user.id}`, 'DELETE')}>
+							{m.decline()}
+						</button>
 					</div>
 				{/each}
 			</section>
@@ -106,12 +137,24 @@
 					<span class="small muted">{roleLabel(mem.role)}</span>
 					{#if data.isMod && mem.role !== 'owner' && mem.user.id !== data.me.id}
 						{#if c.my_role === 'owner'}
-							<button class="btn sm ghost" onclick={() => act(`/communities/${c.slug}/members/${mem.user.id}`, 'PUT', { role: mem.role === 'moderator' ? 'member' : 'moderator' })}>
+							<button
+								class="btn sm ghost"
+								onclick={() =>
+									act(`/communities/${c.slug}/members/${mem.user.id}`, 'PUT', {
+										role: mem.role === 'moderator' ? 'member' : 'moderator'
+									})}
+							>
 								{mem.role === 'moderator' ? m.remove_mod() : m.make_mod()}
 							</button>
 						{/if}
 						{#if mem.role === 'member' || c.my_role === 'owner'}
-							<button class="btn sm ghost danger" onclick={() => confirm(m.kick() + '?') && act(`/communities/${c.slug}/members/${mem.user.id}`, 'DELETE')}>{m.kick()}</button>
+							<button
+								class="btn sm ghost danger"
+								onclick={() =>
+									confirm(m.kick() + '?') && act(`/communities/${c.slug}/members/${mem.user.id}`, 'DELETE')}
+							>
+								{m.kick()}
+							</button>
 						{/if}
 					{/if}
 				</div>
@@ -121,15 +164,25 @@
 {:else}
 	<div class="stack">
 		<section class="card pad stack">
-			<div class="spread"><h2>{m.events_title()}</h2>{#if data.member}<a class="btn sm" href="/events/new?community={c.id}">{m.new_event()}</a>{/if}</div>
-			{#each data.events as e (e.id)}<EventRow {e} />{:else}<p class="muted">{m.nothing_here()}</p>{/each}
+			<div class="spread">
+				<h2>{m.events_title()}</h2>
+				{#if data.member}
+					<a class="btn sm" href="/events/new?community={c.id}">{m.new_event()}</a>
+				{/if}
+			</div>
+			{#each data.events as e (e.id)}
+				<EventRow {e} />
+			{:else}
+				<p class="muted">{m.nothing_here()}</p>
+			{/each}
 		</section>
 		{#if data.isMod}
 			<form class="card pad stack" onsubmit={save}>
 				<h2>{m.settings_community()}</h2>
-				<label>{m.community_name()}<input bind:value={edit.name} required maxlength="80" /></label>
+				<label>{m.community_name()}<input bind:value={edit.name} required maxlength="80"></label>
 				<label>{m.description()}<textarea bind:value={edit.description} maxlength="2000"></textarea></label>
-				<label>{m.visibility()}
+				<label
+					>{m.visibility()}
 					<select bind:value={edit.visibility}>
 						<option value="public">{m.public()}</option>
 						<option value="private">{m.private()}</option>
@@ -137,7 +190,11 @@
 				</label>
 				<ImageField bind:value={edit.avatar_id} label={m.avatar()} />
 				<ImageField bind:value={edit.cover_id} label={m.cover()} wide />
-				<div class="row"><button class="btn primary">{m.save()}</button>{#if saved}<span class="muted small">{m.saved()}</span>{/if}</div>
+				<div class="row">
+					<button class="btn primary">{m.save()}</button>{#if saved}
+						<span class="muted small">{m.saved()}</span>
+					{/if}
+				</div>
 			</form>
 		{/if}
 	</div>

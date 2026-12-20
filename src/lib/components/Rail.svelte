@@ -10,7 +10,10 @@
 	let requests = $state<UserRef[]>([]);
 
 	onMount(async () => {
-		const [ev, rq] = await Promise.all([api<Event[]>('/events?limit=4'), api<{ incoming: UserRef[] }>('/friends/requests')]);
+		const [ev, rq] = await Promise.all([
+			api<Event[]>('/events?limit=4'),
+			api<{ incoming: UserRef[] }>('/friends/requests')
+		]);
 		events = ev;
 		requests = rq.incoming;
 	});
@@ -43,7 +46,9 @@
 				<li>
 					<a class="event" href="/events/{e.id}">
 						<span class="date"><b>{monthDay(e.starts_at).day}</b>{monthDay(e.starts_at).month}</span>
-						<span class="info"><strong>{e.title}</strong><span class="small muted">{e.location || e.host.display_name}</span></span>
+						<span class="info"
+							><strong>{e.title}</strong><span class="small muted">{e.location || e.host.display_name}</span></span
+						>
 					</a>
 				</li>
 			{/each}

@@ -40,19 +40,41 @@
 </div>
 
 <form class="filters" onsubmit={apply}>
-	<input type="search" bind:value={f.q} placeholder={m.search_placeholder()} aria-label={m.nav_search()} class="q" />
+	<input type="search" bind:value={f.q} placeholder={m.search_placeholder()} aria-label={m.nav_search()} class="q">
 	<select class="cat" bind:value={f.category} onchange={() => apply()} aria-label={m.category()}>
 		<option value="">{m.all_categories()}</option>
-		{#each categories as c (c)}<option value={c}>{categoryLabel(c)}</option>{/each}
+		{#each categories as c (c)}
+			<option value={c}>{categoryLabel(c)}</option>
+		{/each}
 	</select>
-	<input type="number" min="0" bind:value={f.min} placeholder={m.min_price()} aria-label={m.min_price()} onchange={() => apply()} />
-	<input type="number" min="0" bind:value={f.max} placeholder={m.max_price()} aria-label={m.max_price()} onchange={() => apply()} />
+	<input
+		type="number"
+		min="0"
+		bind:value={f.min}
+		placeholder={m.min_price()}
+		aria-label={m.min_price()}
+		onchange={() => apply()}
+	>
+	<input
+		type="number"
+		min="0"
+		bind:value={f.max}
+		placeholder={m.max_price()}
+		aria-label={m.max_price()}
+		onchange={() => apply()}
+	>
 </form>
 
 <div class="grid">
-	{#each listings as l (l.id)}<ListingCard {l} />{:else}<p class="muted">{m.nothing_here()}</p>{/each}
+	{#each listings as l (l.id)}
+		<ListingCard {l} />
+	{:else}
+		<p class="muted">{m.nothing_here()}</p>
+	{/each}
 </div>
-{#if more}<button class="btn more" onclick={loadMore}>{m.load_more()}</button>{/if}
+{#if more}
+	<button class="btn more" onclick={loadMore}>{m.load_more()}</button>
+{/if}
 
 <style>
 	.filters {

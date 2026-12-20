@@ -16,10 +16,15 @@
 <div class="card list-divided">
 	{#each data.orders as o (o.id)}
 		<a class="o" href="/marketplace/orders/{o.id}">
-			<span class="thumb" style:background-image={o.listing.media[0] ? `url(${mediaUrl(o.listing.media[0].id)})` : undefined}></span>
+			<span
+				class="thumb"
+				style:background-image={o.listing.media[0] ? `url(${mediaUrl(o.listing.media[0].id)})` : undefined}
+			></span>
 			<span class="txt">
 				<strong>{o.listing.title}</strong>
-				<span class="small muted">{o.role === 'buyer' ? m.bought() : m.sold()} · <Time iso={o.created_at} /> · {orderStatus(o.status)}</span>
+				<span class="small muted"
+					>{o.role === 'buyer' ? m.bought() : m.sold()} · <Time iso={o.created_at} /> · {orderStatus(o.status)}</span
+				>
 			</span>
 			<strong>{price(o.amount_minor, o.currency)}</strong>
 		</a>

@@ -9,7 +9,12 @@
 		targetId = '',
 		placeholder = m.composer_placeholder(),
 		onposted
-	}: { targetType?: Post['target_type']; targetId?: string; placeholder?: string; onposted: (p: Post) => void } = $props();
+	}: {
+		targetType?: Post['target_type'];
+		targetId?: string;
+		placeholder?: string;
+		onposted: (p: Post) => void;
+	} = $props();
 
 	type Pending = { key: number; name: string; preview: string; progress: number; media?: Media; error?: string };
 	let body = $state('');
@@ -24,7 +29,12 @@
 	function pick(e: Event) {
 		const input = e.currentTarget as HTMLInputElement;
 		for (const file of Array.from(input.files ?? []).slice(0, 10 - files.length)) {
-			const p: Pending = { key: key++, name: file.name, preview: file.type.startsWith('image/') ? URL.createObjectURL(file) : '', progress: 0 };
+			const p: Pending = {
+				key: key++,
+				name: file.name,
+				preview: file.type.startsWith('image/') ? URL.createObjectURL(file) : '',
+				progress: 0
+			};
 			files.push(p);
 			const item = files[files.length - 1];
 			upload(file, (x) => (item.progress = x))
@@ -41,7 +51,12 @@
 		try {
 			const post = await api<Post>('/posts', {
 				method: 'POST',
-				body: { target_type: targetType, target_id: targetId, body, media_ids: files.flatMap((f) => (f.media ? [f.media.id] : [])) }
+				body: {
+					target_type: targetType,
+					target_id: targetId,
+					body,
+					media_ids: files.flatMap((f) => (f.media ? [f.media.id] : []))
+				}
 			});
 			body = '';
 			files = [];
@@ -61,10 +76,24 @@
 		<ul class="files">
 			{#each files as f (f.key)}
 				<li>
-					{#if f.preview}<img src={f.preview} alt="" />{:else}<span class="vid">{f.name}</span>{/if}
-					{#if f.error}<span class="state err">{f.error}</span>
-					{:else if !f.media}<span class="state">{m.uploading({ pct: Math.round(f.progress * 100) })}</span>{/if}
-					<button type="button" class="rm" aria-label={m.remove()} onclick={() => (files = files.filter((x) => x.key !== f.key))}><X size={14} /></button>
+					{#if f.preview}
+						<img src={f.preview} alt="">
+					{:else}
+						<span class="vid">{f.name}</span>
+					{/if}
+					{#if f.error}
+						<span class="state err">{f.error}</span>
+					{:else if !f.media}
+						<span class="state">{m.uploading({ pct: Math.round(f.progress * 100) })}</span>
+					{/if}
+					<button
+						type="button"
+						class="rm"
+						aria-label={m.remove()}
+						onclick={() => (files = files.filter((x) => x.key !== f.key))}
+					>
+						<X size={14} />
+					</button>
 				</li>
 			{/each}
 		</ul>
@@ -74,11 +103,20 @@
 		<label class="btn ghost sm attach">
 			<ImagePlus size={18} />
 			<span>{m.add_media()}</span>
-			<input type="file" accept="image/*,video/*" multiple onchange={pick} class="visually-hidden" disabled={files.length >= 10} />
+			<input
+				type="file"
+				accept="image/*,video/*"
+				multiple
+				onchange={pick}
+				class="visually-hidden"
+				disabled={files.length >= 10}
+			>
 		</label>
 		<button class="btn primary sm" disabled={!canPost}>{busy ? m.posting() : m.post()}</button>
 	</div>
-	{#if error}<p class="error">{error}</p>{/if}
+	{#if error}
+		<p class="error">{error}</p>
+	{/if}
 </form>
 
 <style>

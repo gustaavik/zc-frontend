@@ -10,7 +10,13 @@
 		mine = $bindable(),
 		counts = $bindable(),
 		small = false
-	}: { subject: 'post' | 'comment'; id: string; mine: ReactionKind | null; counts: Partial<Record<ReactionKind, number>>; small?: boolean } = $props();
+	}: {
+		subject: 'post' | 'comment';
+		id: string;
+		mine: ReactionKind | null;
+		counts: Partial<Record<ReactionKind, number>>;
+		small?: boolean;
+	} = $props();
 
 	let picking = $state(false);
 	let timer: ReturnType<typeof setTimeout>;
@@ -51,7 +57,11 @@
 			picking = true;
 		}}
 	>
-		{#if current}<span class="g">{current.glyph}</span> {current.label()}{:else}<ThumbsUp size={small ? 15 : 18} /> {kinds[0].label()}{/if}
+		{#if current}
+			<span class="g">{current.glyph}</span> {current.label()}
+		{:else}
+			<ThumbsUp size={small ? 15 : 18} /> {kinds[0].label()}
+		{/if}
 	</button>
 	{#if picking}
 		<div class="picker card" role="menu">

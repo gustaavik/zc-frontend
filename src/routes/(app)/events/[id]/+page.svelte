@@ -36,7 +36,10 @@
 <svelte:head><title>{e.title} · Zencial</title></svelte:head>
 
 {#if editing}
-	<div class="page-head"><h1>{m.edit()}</h1><button class="btn ghost" onclick={() => (editing = false)}>{m.cancel()}</button></div>
+	<div class="page-head">
+		<h1>{m.edit()}</h1>
+		<button class="btn ghost" onclick={() => (editing = false)}>{m.cancel()}</button>
+	</div>
 	<EventForm
 		initial={e}
 		submitLabel={m.save()}
@@ -48,34 +51,67 @@
 	/>
 {:else}
 	<article class="card head">
-		{#if e.cover_id}<img class="cover" src={mediaUrl(e.cover_id)} alt="" />{/if}
+		{#if e.cover_id}
+			<img class="cover" src={mediaUrl(e.cover_id)} alt="">
+		{/if}
 		<div class="pad stack">
-			<p class="when">{dateTime(e.starts_at)}{#if e.ends_at} – {dateTime(e.ends_at)}{/if}</p>
+			<p class="when">
+				{dateTime(e.starts_at)}{#if e.ends_at}
+					– {dateTime(e.ends_at)}
+				{/if}
+			</p>
 			<h1>{e.title}</h1>
 			<ul class="facts small">
-				{#if e.location}<li><MapPin size={16} /> {e.location}</li>{/if}
-				<li><Avatar user={e.host} size={20} /> {m.hosted_by({ name: e.host.display_name })}{#if e.community} · <a href="/c/{e.community.slug}">{e.community.name}</a>{/if}</li>
+				{#if e.location}
+					<li><MapPin size={16} /> {e.location}</li>
+				{/if}
+				<li>
+					<Avatar user={e.host} size={20} /> {m.hosted_by({ name: e.host.display_name })}{#if e.community}
+						· <a href="/c/{e.community.slug}">{e.community.name}</a>
+					{/if}
+				</li>
 			</ul>
 			<div class="row rsvp">
-				<button class={['btn', e.my_rsvp === 'going' && 'primary']} onclick={() => rsvp(e.my_rsvp === 'going' ? null : 'going')}>{m.going()}</button>
-				<button class={['btn', e.my_rsvp === 'interested' && 'primary']} onclick={() => rsvp(e.my_rsvp === 'interested' ? null : 'interested')}>{m.interested()}</button>
+				<button
+					class={['btn', e.my_rsvp === 'going' && 'primary']}
+					onclick={() => rsvp(e.my_rsvp === 'going' ? null : 'going')}
+				>
+					{m.going()}
+				</button>
+				<button
+					class={['btn', e.my_rsvp === 'interested' && 'primary']}
+					onclick={() => rsvp(e.my_rsvp === 'interested' ? null : 'interested')}
+				>
+					{m.interested()}
+				</button>
 				{#if isHost}
 					<span class="grow"></span>
 					<button class="btn ghost" onclick={() => (editing = true)}>{m.edit()}</button>
 					<button class="btn ghost danger" onclick={remove}>{m.delete()}</button>
 				{/if}
 			</div>
-			{#if e.description}<p class="desc">{e.description}</p>{/if}
+			{#if e.description}
+				<p class="desc">{e.description}</p>
+			{/if}
 			<div class="small muted">{m.going_count({ count: e.going })} · {m.interested_count({ count: e.interested })}</div>
 			{#if going.length}
-				<div class="faces">{#each going.slice(0, 12) as a (a.user.id)}<a href="/u/{a.user.handle}" title={a.user.display_name}><Avatar user={a.user} size={32} /></a>{/each}</div>
+				<div class="faces">
+					{#each going.slice(0, 12) as a (a.user.id)}
+						<a href="/u/{a.user.handle}" title={a.user.display_name}><Avatar user={a.user} size={32} /></a>
+					{/each}
+				</div>
 			{/if}
 		</div>
 	</article>
 
 	<h2 class="sec">{m.discussion()}</h2>
 	<div class="stack">
-		<Composer targetType="event" targetId={e.id} placeholder={m.composer_placeholder_in({ name: e.title })} onposted={(p) => posts.unshift(p)} />
+		<Composer
+			targetType="event"
+			targetId={e.id}
+			placeholder={m.composer_placeholder_in({ name: e.title })}
+			onposted={(p) => posts.unshift(p)}
+		/>
 		<PostList bind:posts path="/posts?target_type=event&target_id={e.id}" me={data.me.id} />
 	</div>
 {/if}

@@ -33,25 +33,49 @@
 <div class="page-head"><h1>{m.order_title()}</h1></div>
 
 <div class="card pad stack">
-	{#if page.url.searchParams.get('paid') && o.role === 'buyer'}<p class="ok">{m.paid_thanks()}</p>{/if}
+	{#if page.url.searchParams.get('paid') && o.role === 'buyer'}
+		<p class="ok">{m.paid_thanks()}</p>
+	{/if}
 	<div class="spread">
-		<h2>{#if o.listing.id}<a href="/marketplace/{o.listing.id}">{o.listing.title}</a>{:else}{o.listing.title}{/if}</h2>
+		<h2>
+			{#if o.listing.id}
+				<a href="/marketplace/{o.listing.id}">{o.listing.title}</a>
+			{:else}
+				{o.listing.title}
+			{/if}
+		</h2>
 		<span class="status">{orderStatus(o.status)}</span>
 	</div>
-	{#if other}<a class="row who" href="/u/{other.handle}"><Avatar user={other} size={32} /> {other.display_name}</a>{/if}
+	{#if other}
+		<a class="row who" href="/u/{other.handle}"><Avatar user={other} size={32} /> {other.display_name}</a>
+	{/if}
 
 	<dl>
-		<dt>{m.amount()}</dt><dd>{price(o.amount_minor, o.currency)}</dd>
+		<dt>{m.amount()}</dt>
+		<dd>{price(o.amount_minor, o.currency)}</dd>
 		{#if o.role === 'seller'}
-			<dt>{m.fee()}</dt><dd>−{price(o.fee_minor, o.currency)}</dd>
-			<dt>{m.payout()}</dt><dd><strong>{price(o.amount_minor - o.fee_minor, o.currency)}</strong></dd>
+			<dt>{m.fee()}</dt>
+			<dd>−{price(o.fee_minor, o.currency)}</dd>
+			<dt>{m.payout()}</dt>
+			<dd><strong>{price(o.amount_minor - o.fee_minor, o.currency)}</strong></dd>
 		{/if}
-		{#if o.paid_at}<dt>{m.order_paid()}</dt><dd>{dateTime(o.paid_at)}</dd>{/if}
-		{#if o.shipped_at}<dt>{m.order_shipped()}</dt><dd>{dateTime(o.shipped_at)}</dd>{/if}
-		{#if o.completed_at}<dt>{m.order_completed()}</dt><dd>{dateTime(o.completed_at)}</dd>{/if}
+		{#if o.paid_at}
+			<dt>{m.order_paid()}</dt>
+			<dd>{dateTime(o.paid_at)}</dd>
+		{/if}
+		{#if o.shipped_at}
+			<dt>{m.order_shipped()}</dt>
+			<dd>{dateTime(o.shipped_at)}</dd>
+		{/if}
+		{#if o.completed_at}
+			<dt>{m.order_completed()}</dt>
+			<dd>{dateTime(o.completed_at)}</dd>
+		{/if}
 	</dl>
 
-	{#if error}<p class="error">{error}</p>{/if}
+	{#if error}
+		<p class="error">{error}</p>
+	{/if}
 	<div class="row wrap">
 		{#if o.role === 'seller' && o.status === 'paid'}
 			<button class="btn primary" disabled={busy} onclick={() => act('ship')}>{m.mark_shipped()}</button>

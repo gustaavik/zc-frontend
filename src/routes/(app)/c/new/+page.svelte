@@ -34,19 +34,43 @@
 <div class="page-head"><h1>{m.new_community()}</h1></div>
 
 <form class="card pad stack" onsubmit={submit}>
-	<label>{m.community_name()}<input bind:value={f.name} oninput={() => !slugTouched && (f.slug = slugify(f.name))} required maxlength="80" /></label>
+	<label
+		>{m.community_name()}<input
+			bind:value={f.name}
+			oninput={() => !slugTouched && (f.slug = slugify(f.name))}
+			required
+			maxlength="80"
+		></label
+	>
 	<label>
 		{m.community_slug()}
-		<span class="row slug"><span class="muted">zencial.net/c/</span><input bind:value={f.slug} oninput={() => (slugTouched = true)} required pattern={'[a-z0-9-]{3,40}'} /></span>
+		<span class="row slug"
+			><span class="muted">zencial.net/c/</span><input
+				bind:value={f.slug}
+				oninput={() => (slugTouched = true)}
+				required
+				pattern={'[a-z0-9-]{3,40}'}
+			></span
+		>
 		<span class="hint">{m.community_slug_hint()}</span>
 	</label>
 	<label>{m.description()}<textarea bind:value={f.description} maxlength="2000"></textarea></label>
 	<fieldset class="stack">
 		<legend>{m.visibility()}</legend>
-		<label class="opt"><input type="radio" bind:group={f.visibility} value="public" /><span><strong>{m.public()}</strong><br /><span class="hint">{m.public_hint()}</span></span></label>
-		<label class="opt"><input type="radio" bind:group={f.visibility} value="private" /><span><strong>{m.private()}</strong><br /><span class="hint">{m.private_hint()}</span></span></label>
+		<label class="opt"
+			><input type="radio" bind:group={f.visibility} value="public"><span
+				><strong>{m.public()}</strong><br><span class="hint">{m.public_hint()}</span></span
+			></label
+		>
+		<label class="opt"
+			><input type="radio" bind:group={f.visibility} value="private"><span
+				><strong>{m.private()}</strong><br><span class="hint">{m.private_hint()}</span></span
+			></label
+		>
 	</fieldset>
-	{#if error}<p class="error">{error}</p>{/if}
+	{#if error}
+		<p class="error">{error}</p>
+	{/if}
 	<div><button class="btn primary">{m.create()}</button></div>
 </form>
 

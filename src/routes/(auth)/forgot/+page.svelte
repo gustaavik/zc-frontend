@@ -23,8 +23,10 @@
 		<p>{m.forgot_sent()}</p>
 	{:else}
 		<p class="muted">{m.forgot_body()}</p>
-		<label>{m.email()}<input type="email" bind:value={email} required autocomplete="email" /></label>
-		{#if error}<p class="error" role="alert">{error}</p>{/if}
+		<label>{m.email()}<input type="email" bind:value={email} required autocomplete="email"></label>
+		{#if error}
+			<p class="error" role="alert">{error}</p>
+		{/if}
 		<button class="btn primary">{m.forgot_send()}</button>
 	{/if}
 	<p class="small"><a href="/login">{m.back()}</a></p>

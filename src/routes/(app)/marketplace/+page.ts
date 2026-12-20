@@ -9,7 +9,13 @@ export const load: PageLoad = async ({ fetch, url }) => {
 	for (const k of ['min', 'max']) if (p.get(k)) qs.set(k, String(Math.round(Number(p.get(k)) * 100)));
 	return {
 		listings: await api<Listing[]>(`/listings?${qs}`, { fetch }),
-		filters: { q: p.get('q') ?? '', category: p.get('category') ?? '', min: p.get('min') ?? '', max: p.get('max') ?? '', seller: p.get('seller') ?? '' },
+		filters: {
+			q: p.get('q') ?? '',
+			category: p.get('category') ?? '',
+			min: p.get('min') ?? '',
+			max: p.get('max') ?? '',
+			seller: p.get('seller') ?? ''
+		},
 		query: qs.toString()
 	};
 };

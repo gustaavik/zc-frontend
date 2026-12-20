@@ -20,5 +20,11 @@
 		<a href="/" role="tab" aria-selected={data.tab === 'newest'}>{m.feed_newest()}</a>
 		<a href="/?tab=top" role="tab" aria-selected={data.tab === 'top'}>{m.feed_top()}</a>
 	</div>
-	<PostList bind:posts path="/feed?tab={data.tab}" me={data.me.id} byOffset={data.tab === 'top'} empty={m.feed_empty()} />
+	<PostList
+		bind:posts
+		path="/feed?tab={data.tab}"
+		me={data.me.id}
+		byOffset={data.tab === 'top'}
+		empty={m.feed_empty()}
+	/>
 </div>

@@ -26,10 +26,12 @@
 	{:else}
 		<label>
 			{m.new_password()}
-			<input type="password" bind:value={password} required minlength="10" autocomplete="new-password" />
+			<input type="password" bind:value={password} required minlength="10" autocomplete="new-password">
 			<span class="hint">{m.password_hint()}</span>
 		</label>
-		{#if error}<p class="error" role="alert">{error}</p>{/if}
+		{#if error}
+			<p class="error" role="alert">{error}</p>
+		{/if}
 		<button class="btn primary">{m.save()}</button>
 	{/if}
 </form>

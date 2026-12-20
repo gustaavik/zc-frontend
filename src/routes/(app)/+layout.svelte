@@ -1,5 +1,16 @@
 <script lang="ts">
-	import { Bell, CalendarDays, House, Menu, MessageSquare, Search, Settings, Store, Users, UsersRound } from '@lucide/svelte';
+	import {
+		Bell,
+		CalendarDays,
+		House,
+		Menu,
+		MessageSquare,
+		Search,
+		Settings,
+		Store,
+		Users,
+		UsersRound
+	} from '@lucide/svelte';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
@@ -54,7 +65,9 @@
 				<a href={item.href} aria-current={active(item.href) ? 'page' : undefined}>
 					<item.icon size={20} strokeWidth={1.75} />
 					<span>{item.label}</span>
-					{#if item.count}<span class="badge">{item.count}</span>{/if}
+					{#if item.count}
+						<span class="badge">{item.count}</span>
+					{/if}
 				</a>
 			{/each}
 		</nav>
@@ -73,7 +86,9 @@
 			<a class="btn ghost icon" href="/search" aria-label={m.nav_search()}><Search size={20} /></a>
 			<a class="btn ghost icon bell" href="/notifications" aria-label={m.nav_notifications()}>
 				<Bell size={20} />
-				{#if live.notifications}<span class="badge">{live.notifications}</span>{/if}
+				{#if live.notifications}
+					<span class="badge">{live.notifications}</span>
+				{/if}
 			</a>
 		</div>
 	</header>
@@ -90,7 +105,7 @@
 			}}
 		>
 			<Search size={16} />
-			<input bind:value={q} placeholder={m.search_placeholder()} aria-label={m.nav_search()} />
+			<input bind:value={q} placeholder={m.search_placeholder()} aria-label={m.nav_search()}>
 		</form>
 		<Rail />
 		<p class="foot small muted">
@@ -103,7 +118,9 @@
 			<a href={item.href} aria-current={active(item.href) ? 'page' : undefined}>
 				<item.icon size={22} strokeWidth={1.75} />
 				<span>{item.label}</span>
-				{#if item.count}<span class="badge dot">{item.count}</span>{/if}
+				{#if item.count}
+					<span class="badge dot">{item.count}</span>
+				{/if}
 			</a>
 		{/each}
 		<button onclick={() => (sheet = !sheet)} aria-expanded={sheet}>
@@ -116,7 +133,9 @@
 		<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 		<div class="scrim" onclick={() => (sheet = false)}></div>
 		<div class="sheet" role="menu">
-			<a href="/u/{data.me.handle}" onclick={() => (sheet = false)} class="who"><Avatar user={data.me} size={32} /> {data.me.display_name}</a>
+			<a href="/u/{data.me.handle}" onclick={() => (sheet = false)} class="who"
+				><Avatar user={data.me} size={32} /> {data.me.display_name}</a
+			>
 			<a href="/friends" onclick={() => (sheet = false)}><Users size={20} /> {m.nav_friends()}</a>
 			<a href="/events" onclick={() => (sheet = false)}><CalendarDays size={20} /> {m.nav_events()}</a>
 			<a href="/settings" onclick={() => (sheet = false)}><Settings size={20} /> {m.nav_settings()}</a>
@@ -132,8 +151,8 @@
 		min-height: 100dvh;
 	}
 	.mark {
-		font: 600 26px/1 var(--serif);
-		font-variation-settings: 'opsz' 144;
+		font: 600 26px / 1 var(--serif);
+		font-variation-settings: "opsz" 144;
 		letter-spacing: -0.03em;
 		color: var(--accent);
 		text-decoration: none;
@@ -195,7 +214,7 @@
 		text-decoration: none;
 		cursor: pointer;
 	}
-	.tabbar [aria-current='page'] {
+	.tabbar [aria-current="page"] {
 		color: var(--ink);
 	}
 	.tabbar .dot {
@@ -285,7 +304,7 @@
 		.side nav a:hover {
 			background: var(--sunk);
 		}
-		.side nav a[aria-current='page'] {
+		.side nav a[aria-current="page"] {
 			background: var(--surface);
 			color: var(--ink);
 			box-shadow: inset 0 0 0 1px var(--line);

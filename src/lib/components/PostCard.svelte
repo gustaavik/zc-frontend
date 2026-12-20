@@ -14,7 +14,12 @@
 	import Verified from './Verified.svelte';
 	import { glyph } from './reactions.ts';
 
-	let { post = $bindable(), me, ondelete, openComments = false }: { post: Post; me: string; ondelete?: () => void; openComments?: boolean } = $props();
+	let {
+		post = $bindable(),
+		me,
+		ondelete,
+		openComments = false
+	}: { post: Post; me: string; ondelete?: () => void; openComments?: boolean } = $props();
 
 	let showComments = $state(untrack(() => openComments));
 	let menu = $state(false);
@@ -53,7 +58,10 @@
 	async function share(e: SubmitEvent) {
 		e.preventDefault();
 		try {
-			await api('/posts', { method: 'POST', body: { target_type: 'profile', body: shareNote, shared_post_id: post.shared?.id ?? post.id } });
+			await api('/posts', {
+				method: 'POST',
+				body: { target_type: 'profile', body: shareNote, shared_post_id: post.shared?.id ?? post.id }
+			});
 			post.share_count++;
 			shared = true;
 			shareNote = '';
@@ -69,21 +77,31 @@
 		<a href="/u/{post.author.handle}"><Avatar user={post.author} /></a>
 		<div class="who">
 			<p>
-				<a class="name" href="/u/{post.author.handle}">{post.author.display_name}</a>{#if post.author.verified}&nbsp;<Verified />{/if}
+				<a class="name" href="/u/{post.author.handle}">{post.author.display_name}</a>{#if post.author.verified}
+					&nbsp;<Verified />
+				{/if}
 				{#if post.target_type === 'community' && post.target}
 					<span class="muted">› <a href="/c/{post.target.slug}">{post.target.name}</a></span>
 				{:else if post.target_type === 'event' && post.target}
 					<span class="muted">› <a href="/events/{post.target.id}">{post.target.title}</a></span>
 				{/if}
 			</p>
-			<a class="muted small time" href="/p/{post.id}"><Time iso={post.created_at} />{#if post.edited_at} · {m.edited()}{/if}</a>
+			<a class="muted small time" href="/p/{post.id}"
+				><Time iso={post.created_at} />{#if post.edited_at}
+					· {m.edited()}
+				{/if}</a
+			>
 		</div>
 		<div class="menu-wrap">
-			<button class="btn ghost icon" aria-label={m.nav_more()} aria-expanded={menu} onclick={() => (menu = !menu)}><Ellipsis size={18} /></button>
+			<button class="btn ghost icon" aria-label={m.nav_more()} aria-expanded={menu} onclick={() => (menu = !menu)}>
+				<Ellipsis size={18} />
+			</button>
 			{#if menu}
 				<div class="menu card" role="menu">
 					{#if post.author.id === me}
-						<button role="menuitem" onclick={() => ((draft = post.body), (editing = true), (menu = false))}>{m.edit()}</button>
+						<button role="menuitem" onclick={() => ((draft = post.body), (editing = true), (menu = false))}>
+							{m.edit()}
+						</button>
 						<button role="menuitem" class="danger" onclick={remove}>{m.delete()}</button>
 					{:else}
 						<button role="menuitem" onclick={() => ((reporting = true), (menu = false))}>{m.report()}</button>
@@ -105,7 +123,9 @@
 		<p class={['body text', post.body.length < 90 && !post.media.length && !post.shared && 'big']}>{post.body}</p>
 	{/if}
 
-	{#if post.media.length}<div class="media"><MediaGrid media={post.media} /></div>{/if}
+	{#if post.media.length}
+		<div class="media"><MediaGrid media={post.media} /></div>
+	{/if}
 
 	{#if post.shared}
 		<a class="shared" href="/p/{post.shared.id}">
@@ -114,24 +134,42 @@
 				<strong>{post.shared.author.display_name}</strong>
 				<span class="muted"><Time iso={post.shared.created_at} /></span>
 			</div>
-			{#if post.shared.body}<p class="text">{post.shared.body}</p>{/if}
-			{#if post.shared.media.length}<MediaGrid media={post.shared.media} />{/if}
+			{#if post.shared.body}
+				<p class="text">{post.shared.body}</p>
+			{/if}
+			{#if post.shared.media.length}
+				<MediaGrid media={post.shared.media} />
+			{/if}
 		</a>
 	{/if}
 
 	{#if total || post.comment_count || post.share_count}
 		<div class="stats spread small muted">
-			<span>{#if total}{#each topKinds as [k] (k)}{glyph(k)}{/each} {total}{/if}</span>
+			<span
+				>{#if total}
+					{#each topKinds as [k] (k)}
+						{glyph(k)}
+					{/each} {total}
+				{/if}</span
+			>
 			<span class="row">
-				{#if post.comment_count}<button class="plain" onclick={() => (showComments = !showComments)}>{m.comment_count({ count: post.comment_count })}</button>{/if}
-				{#if post.share_count}<span>{m.share_count({ count: post.share_count })}</span>{/if}
+				{#if post.comment_count}
+					<button class="plain" onclick={() => (showComments = !showComments)}>
+						{m.comment_count({ count: post.comment_count })}
+					</button>
+				{/if}
+				{#if post.share_count}
+					<span>{m.share_count({ count: post.share_count })}</span>
+				{/if}
 			</span>
 		</div>
 	{/if}
 
 	<footer>
 		<ReactButton subject="post" id={post.id} bind:mine={post.my_reaction} bind:counts={post.reactions} />
-		<button class="btn ghost" onclick={() => (showComments = !showComments)} aria-expanded={showComments}><MessageCircle size={18} /> {m.comment()}</button>
+		<button class="btn ghost" onclick={() => (showComments = !showComments)} aria-expanded={showComments}>
+			<MessageCircle size={18} /> {m.comment()}
+		</button>
 		{#if post.shareable}
 			<button class="btn ghost" onclick={() => (sharing = true)}><Repeat2 size={18} /> {m.share()}</button>
 		{/if}
@@ -140,7 +178,9 @@
 	{#if showComments}
 		<Comments postId={post.id} {me} postAuthor={post.author.id} oncount={(n) => (post.comment_count = n)} />
 	{/if}
-	{#if error}<p class="error pad">{error}</p>{/if}
+	{#if error}
+		<p class="error pad">{error}</p>
+	{/if}
 </article>
 
 <Dialog bind:open={sharing} title={m.share_title()}>
@@ -149,7 +189,7 @@
 	{:else}
 		<form class="stack" onsubmit={share}>
 			<textarea bind:value={shareNote} placeholder={m.share_note()} aria-label={m.share_note()}></textarea>
-			<div class="row" style="justify-content:flex-end">
+			<div class="row" style="justify-content: flex-end;">
 				<button type="button" class="btn ghost" onclick={() => (sharing = false)}>{m.cancel()}</button>
 				<button class="btn primary">{m.share()}</button>
 			</div>
@@ -194,7 +234,7 @@
 		font-family: var(--serif);
 		font-size: 22px;
 		line-height: 1.3;
-		font-variation-settings: 'opsz' 36;
+		font-variation-settings: "opsz" 36;
 	}
 	.media {
 		margin-bottom: var(--s2);

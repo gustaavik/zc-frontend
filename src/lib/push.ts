@@ -1,6 +1,7 @@
 import { api } from '#lib/api.ts';
 
-export const pushSupported = () => typeof window !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window;
+export const pushSupported = () =>
+	typeof window !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window;
 
 async function registration() {
 	return navigator.serviceWorker.ready;
@@ -21,7 +22,10 @@ function b64ToBytes(s: string) {
 export async function enablePush(): Promise<boolean> {
 	if ((await Notification.requestPermission()) !== 'granted') return false;
 	const { key } = await api<{ key: string }>('/push/key');
-	const sub = await (await registration()).pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(key) });
+	const sub = await (await registration()).pushManager.subscribe({
+		userVisibleOnly: true,
+		applicationServerKey: b64ToBytes(key)
+	});
 	await api('/push/subscribe', { method: 'POST', body: sub.toJSON() });
 	return true;
 }

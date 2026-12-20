@@ -11,9 +11,13 @@ export const load: PageLoad = async ({ fetch, params, url }) => {
 	const canSee = c.visibility === 'public' || member;
 	const isMod = c.my_role === 'owner' || c.my_role === 'moderator';
 	const [posts, members, pending, events] = await Promise.all([
-		canSee && tab === 'posts' ? api<Post[]>(`/posts?target_type=community&target_id=${c.id}`, { fetch }) : ([] as Post[]),
+		canSee && tab === 'posts'
+			? api<Post[]>(`/posts?target_type=community&target_id=${c.id}`, { fetch })
+			: ([] as Post[]),
 		tab === 'members' ? api<Member[]>(`/communities/${c.slug}/members`, { fetch }) : ([] as Member[]),
-		isMod && tab === 'members' ? api<Member[]>(`/communities/${c.slug}/members?status=pending`, { fetch }) : ([] as Member[]),
+		isMod && tab === 'members'
+			? api<Member[]>(`/communities/${c.slug}/members?status=pending`, { fetch })
+			: ([] as Member[]),
 		canSee && tab === 'about' ? api<Event[]>(`/events?community=${c.id}`, { fetch }) : ([] as Event[])
 	]);
 	return { c, tab, posts, members, pending, events, canSee, member, isMod };

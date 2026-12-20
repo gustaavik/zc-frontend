@@ -6,7 +6,11 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import type { Listing } from '#lib/types.ts';
 
-	let { initial, submitLabel, onsubmit }: { initial?: Listing; submitLabel: string; onsubmit: (v: Record<string, unknown>) => Promise<void> } = $props();
+	let {
+		initial,
+		submitLabel,
+		onsubmit
+	}: { initial?: Listing; submitLabel: string; onsubmit: (v: Record<string, unknown>) => Promise<void> } = $props();
 
 	let f = $state(
 		untrack(() => ({
@@ -56,29 +60,60 @@
 		<ul class="photos">
 			{#each photos as id, i (id)}
 				<li>
-					<img src={mediaUrl(id)} alt="" />
+					<img src={mediaUrl(id)} alt="">
 					<button type="button" aria-label={m.remove()} onclick={() => photos.splice(i, 1)}><X size={14} /></button>
 				</li>
 			{/each}
-			{#each { length: uploading } as _, i (i)}<li class="ph">…</li>{/each}
+			{#each { length: uploading } as _, i (i)}
+				<li class="ph">…</li>
+			{/each}
 			{#if photos.length + uploading < 10}
 				<li>
-					<label class="add"><ImagePlus size={22} /><input type="file" accept="image/*" multiple onchange={pick} class="visually-hidden" /></label>
+					<label class="add"
+						><ImagePlus size={22} /><input
+							type="file"
+							accept="image/*"
+							multiple
+							onchange={pick}
+							class="visually-hidden"
+						></label
+					>
 				</li>
 			{/if}
 		</ul>
 		<span class="hint">{m.photos_hint()}</span>
 	</div>
-	<label>{m.title()}<input bind:value={f.title} required maxlength="120" /></label>
+	<label>{m.title()}<input bind:value={f.title} required maxlength="120"></label>
 	<div class="two">
-		<label>{m.price()}<input inputmode="decimal" bind:value={f.price} required pattern={'[0-9]+([.,][0-9]{1,2})?'} /></label>
-		<label>{m.currency()}<select bind:value={f.currency}><option>DKK</option><option>EUR</option></select></label>
-		<label>{m.category()}<select bind:value={f.category}>{#each categories as c (c)}<option value={c}>{categoryLabel(c)}</option>{/each}</select></label>
-		<label>{m.condition()}<select bind:value={f.condition}>{#each conditions as c (c)}<option value={c}>{conditionLabel(c)}</option>{/each}</select></label>
+		<label
+			>{m.price()}<input inputmode="decimal" bind:value={f.price} required pattern={'[0-9]+([.,][0-9]{1,2})?'}></label
+		>
+		<label
+			>{m.currency()}<select bind:value={f.currency}>
+				<option>DKK</option>
+				<option>EUR</option>
+			</select></label
+		>
+		<label
+			>{m.category()}<select bind:value={f.category}>
+				{#each categories as c (c)}
+					<option value={c}>{categoryLabel(c)}</option>
+				{/each}
+			</select></label
+		>
+		<label
+			>{m.condition()}<select bind:value={f.condition}>
+				{#each conditions as c (c)}
+					<option value={c}>{conditionLabel(c)}</option>
+				{/each}
+			</select></label
+		>
 	</div>
-	<label>{m.location()}<input bind:value={f.location} maxlength="120" /></label>
+	<label>{m.location()}<input bind:value={f.location} maxlength="120"></label>
 	<label>{m.description()}<textarea bind:value={f.description} rows="5" maxlength="5000"></textarea></label>
-	{#if error}<p class="error">{error}</p>{/if}
+	{#if error}
+		<p class="error">{error}</p>
+	{/if}
 	<div><button class="btn primary" disabled={uploading > 0}>{submitLabel}</button></div>
 </form>
 

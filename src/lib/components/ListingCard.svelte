@@ -9,12 +9,18 @@
 
 <a class="lc" href="/marketplace/{l.id}">
 	<div class="img">
-		{#if l.media[0]}<img src={mediaUrl(l.media[0].id)} alt="" loading="lazy" />{/if}
-		{#if l.status !== 'active'}<span class="status">{statusLabel(l.status)}</span>{/if}
+		{#if l.media[0]}
+			<img src={mediaUrl(l.media[0].id)} alt="" loading="lazy">
+		{/if}
+		{#if l.status !== 'active'}
+			<span class="status">{statusLabel(l.status)}</span>
+		{/if}
 	</div>
 	<strong class="price">{price(l.price_minor, l.currency)}</strong>
 	<span class="title">{l.title}</span>
-	{#if l.location}<span class="small muted">{l.location}</span>{/if}
+	{#if l.location}
+		<span class="small muted">{l.location}</span>
+	{/if}
 </a>
 
 <style>

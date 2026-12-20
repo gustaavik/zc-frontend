@@ -5,7 +5,13 @@
 	import PostCard from './PostCard.svelte';
 
 	// path: API path returning Post[] (may already have a query string). byOffset for ranked lists.
-	let { posts = $bindable(), path, me, byOffset = false, empty = m.nothing_here() }: { posts: Post[]; path: string; me: string; byOffset?: boolean; empty?: string } = $props();
+	let {
+		posts = $bindable(),
+		path,
+		me,
+		byOffset = false,
+		empty = m.nothing_here()
+	}: { posts: Post[]; path: string; me: string; byOffset?: boolean; empty?: string } = $props();
 
 	let more = $state(true);
 	let busy = $state(false);

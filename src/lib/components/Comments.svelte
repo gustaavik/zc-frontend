@@ -7,7 +7,12 @@
 	import ReactButton from './ReactButton.svelte';
 	import Time from './Time.svelte';
 
-	let { postId, me, postAuthor, oncount }: { postId: string; me: string; postAuthor: string; oncount: (n: number) => void } = $props();
+	let {
+		postId,
+		me,
+		postAuthor,
+		oncount
+	}: { postId: string; me: string; postAuthor: string; oncount: (n: number) => void } = $props();
 
 	let comments = $state<Comment[]>([]);
 	let loaded = $state(false);
@@ -27,7 +32,10 @@
 		e.preventDefault();
 		error = '';
 		try {
-			const c = await api<Comment>(`/posts/${postId}/comments`, { method: 'POST', body: { body, parent_id: replyTo?.id } });
+			const c = await api<Comment>(`/posts/${postId}/comments`, {
+				method: 'POST',
+				body: { body, parent_id: replyTo?.id }
+			});
 			comments.push(c);
 			body = '';
 			replyTo = null;
@@ -46,21 +54,35 @@
 </script>
 
 <div class="comments">
-	{#if !loaded}<p class="muted small">{m.loading()}</p>{/if}
+	{#if !loaded}
+		<p class="muted small">{m.loading()}</p>
+	{/if}
 	{#each top as c (c.id)}
 		{@render item(c)}
-		{#each replies(c.id) as r (r.id)}<div class="reply">{@render item(r)}</div>{/each}
+		{#each replies(c.id) as r (r.id)}
+			<div class="reply">{@render item(r)}</div>
+		{/each}
 	{/each}
 
 	<form onsubmit={submit} class="new">
 		{#if replyTo}
-			<p class="small muted">{m.reply()}: {replyTo.author.display_name} <button type="button" class="link" onclick={() => (replyTo = null)}>{m.cancel()}</button></p>
+			<p class="small muted">
+				{m.reply()}: {replyTo.author.display_name}
+				<button type="button" class="link" onclick={() => (replyTo = null)}>{m.cancel()}</button>
+			</p>
 		{/if}
 		<div class="row">
-			<input bind:value={body} placeholder={m.comment_placeholder()} aria-label={m.comment_placeholder()} maxlength="5000" />
+			<input
+				bind:value={body}
+				placeholder={m.comment_placeholder()}
+				aria-label={m.comment_placeholder()}
+				maxlength="5000"
+			>
 			<button class="btn sm" disabled={!body.trim()}>{m.send()}</button>
 		</div>
-		{#if error}<p class="error">{error}</p>{/if}
+		{#if error}
+			<p class="error">{error}</p>
+		{/if}
 	</form>
 </div>
 
@@ -76,7 +98,9 @@
 				<Time iso={c.created_at} />
 				<ReactButton subject="comment" id={c.id} bind:mine={c.my_reaction} bind:counts={c.reactions} small />
 				<button class="link" onclick={() => (replyTo = c)}>{m.reply()}</button>
-				{#if c.author.id === me || postAuthor === me}<button class="link" onclick={() => remove(c)}>{m.delete()}</button>{/if}
+				{#if c.author.id === me || postAuthor === me}
+					<button class="link" onclick={() => remove(c)}>{m.delete()}</button>
+				{/if}
 			</div>
 		</div>
 	</article>

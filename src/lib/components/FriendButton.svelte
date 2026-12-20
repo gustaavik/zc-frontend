@@ -31,5 +31,7 @@
 {:else if rel === 'outgoing'}
 	<button class="btn" onclick={remove} disabled={busy} title={m.cancel()}>{m.request_sent()}</button>
 {:else if rel === 'friends'}
-	<button class="btn" onclick={remove} disabled={busy} title={m.unfriend()}><Check size={16} /> {m.friends_label()}</button>
+	<button class="btn" onclick={remove} disabled={busy} title={m.unfriend()}>
+		<Check size={16} /> {m.friends_label()}
+	</button>
 {/if}

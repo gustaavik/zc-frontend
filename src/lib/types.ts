@@ -24,7 +24,13 @@ export type Profile = UserRef & {
 	friend_count: number;
 };
 
-export type Media = { id: string; kind: 'image' | 'video'; status: 'processing' | 'ready' | 'failed'; width: number; height: number };
+export type Media = {
+	id: string;
+	kind: 'image' | 'video';
+	status: 'processing' | 'ready' | 'failed';
+	width: number;
+	height: number;
+};
 
 export type ReactionKind = 'like' | 'love' | 'haha' | 'wow' | 'sad' | 'angry';
 
@@ -109,7 +115,14 @@ export type Conversation = {
 	unread: number;
 };
 
-export type Message = { id: string; conversation_id: string; body: string; created_at: string; sender: UserRef; media: Media | null };
+export type Message = {
+	id: string;
+	conversation_id: string;
+	body: string;
+	created_at: string;
+	sender: UserRef;
+	media: Media | null;
+};
 
 export type Notification = {
 	id: string;

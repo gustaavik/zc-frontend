@@ -18,7 +18,15 @@
 </script>
 
 {#if user.avatar_id}
-	<img class="av" src={mediaUrl(user.avatar_id)} alt="" width={size} height={size} style:--size="{size}px" loading="lazy" />
+	<img
+		class="av"
+		src={mediaUrl(user.avatar_id)}
+		alt=""
+		width={size}
+		height={size}
+		style:--size="{size}px"
+		loading="lazy"
+	>
 {:else}
 	<span class="av" style:--size="{size}px" style:background={tone} aria-hidden="true">{initials}</span>
 {/if}

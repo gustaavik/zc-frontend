@@ -13,7 +13,9 @@
 	let { data }: PageProps = $props();
 	let q = $derived(data.q);
 	const r = $derived(data.results);
-	const empty = $derived(r && !r.people.length && !r.posts.length && !r.communities.length && !r.events.length && !r.listings.length);
+	const empty = $derived(
+		r && !r.people.length && !r.posts.length && !r.communities.length && !r.events.length && !r.listings.length
+	);
 	const types = $derived([
 		['', m.nav_search()],
 		['people', m.search_people()],
@@ -37,23 +39,42 @@
 	}}
 >
 	<!-- svelte-ignore a11y_autofocus -->
-	<input type="search" bind:value={q} placeholder={m.search_placeholder()} aria-label={m.nav_search()} autofocus={!data.q} />
+	<input
+		type="search"
+		bind:value={q}
+		placeholder={m.search_placeholder()}
+		aria-label={m.nav_search()}
+		autofocus={!data.q}
+	>
 </form>
 
 {#if r}
 	<nav class="tabs">
-		{#each types as [t, label] (t)}<a href={link(t)} aria-current={data.type === t ? 'page' : undefined}>{label}</a>{/each}
+		{#each types as [t, label] (t)}
+			<a href={link(t)} aria-current={data.type === t ? 'page' : undefined}>{label}</a>
+		{/each}
 	</nav>
 
 	<div class="stack results">
-		{#if empty}<p class="muted">{m.no_results({ q: data.q })}</p>{/if}
+		{#if empty}
+			<p class="muted">{m.no_results({ q: data.q })}</p>
+		{/if}
 
 		{#if show('people') && r.people.length}
 			<section class="stack">
-				{#if !data.type}<h2>{m.search_people()}</h2>{/if}
+				{#if !data.type}
+					<h2>{m.search_people()}</h2>
+				{/if}
 				<div class="card list-divided">
 					{#each r.people as u (u.id)}
-						<a class="person" href="/u/{u.handle}"><Avatar user={u} /><span><strong>{u.display_name}</strong> {#if u.verified}<Verified />{/if}<br /><span class="small muted">@{u.handle}</span></span></a>
+						<a class="person" href="/u/{u.handle}"
+							><Avatar user={u} /><span
+								><strong>{u.display_name}</strong>
+								{#if u.verified}
+									<Verified />
+								{/if}<br><span class="small muted">@{u.handle}</span></span
+							></a
+						>
 					{/each}
 				</div>
 			</section>
@@ -61,17 +82,33 @@
 
 		{#if show('communities') && r.communities.length}
 			<section class="stack">
-				{#if !data.type}<h2>{m.search_communities()}</h2>{/if}
-				<div class="card list-divided">{#each r.communities as c (c.id)}<CommunityCard c={c as unknown as Community} />{/each}</div>
+				{#if !data.type}
+					<h2>{m.search_communities()}</h2>
+				{/if}
+				<div class="card list-divided">
+					{#each r.communities as c (c.id)}
+						<CommunityCard c={c as unknown as Community} />
+					{/each}
+				</div>
 			</section>
 		{/if}
 
 		{#if show('events') && r.events.length}
 			<section class="stack">
-				{#if !data.type}<h2>{m.search_events()}</h2>{/if}
+				{#if !data.type}
+					<h2>{m.search_events()}</h2>
+				{/if}
 				<div class="card list-divided">
 					{#each r.events as e (e.id)}
-						<a class="person" href="/events/{e.id}"><span><strong>{e.title}</strong><br /><span class="small muted">{dateTime(e.starts_at)}{#if e.location} · {e.location}{/if}</span></span></a>
+						<a class="person" href="/events/{e.id}"
+							><span
+								><strong>{e.title}</strong><br><span class="small muted"
+									>{dateTime(e.starts_at)}{#if e.location}
+										· {e.location}
+									{/if}</span
+								></span
+							></a
+						>
 					{/each}
 				</div>
 			</section>
@@ -79,15 +116,25 @@
 
 		{#if show('listings') && r.listings.length}
 			<section class="stack">
-				{#if !data.type}<h2>{m.search_listings()}</h2>{/if}
-				<div class="grid">{#each r.listings as l (l.id)}<ListingCard l={l as Listing} />{/each}</div>
+				{#if !data.type}
+					<h2>{m.search_listings()}</h2>
+				{/if}
+				<div class="grid">
+					{#each r.listings as l (l.id)}
+						<ListingCard l={l as Listing} />
+					{/each}
+				</div>
 			</section>
 		{/if}
 
 		{#if show('posts') && r.posts.length}
 			<section class="stack">
-				{#if !data.type}<h2>{m.search_posts()}</h2>{/if}
-				{#each r.posts as post, i (post.id)}<PostCard bind:post={r.posts[i]} me={data.me.id} />{/each}
+				{#if !data.type}
+					<h2>{m.search_posts()}</h2>
+				{/if}
+				{#each r.posts as post, i (post.id)}
+					<PostCard bind:post={r.posts[i]} me={data.me.id} />
+				{/each}
 			</section>
 		{/if}
 	</div>

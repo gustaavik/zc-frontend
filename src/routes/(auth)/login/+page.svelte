@@ -33,9 +33,11 @@
 <form class="stack" onsubmit={submit}>
 	<h1>{m.login()}</h1>
 	<OAuthButtons next={page.url.searchParams.get('next') ?? '/'} />
-	<label>{m.email()}<input type="email" bind:value={email} required autocomplete="email" /></label>
-	<label>{m.password()}<input type="password" bind:value={password} required autocomplete="current-password" /></label>
-	{#if error}<p class="error" role="alert">{error}</p>{/if}
+	<label>{m.email()}<input type="email" bind:value={email} required autocomplete="email"></label>
+	<label>{m.password()}<input type="password" bind:value={password} required autocomplete="current-password"></label>
+	{#if error}
+		<p class="error" role="alert">{error}</p>
+	{/if}
 	<button class="btn primary" disabled={busy}>{m.login()}</button>
 	<p class="small"><a href="/forgot">{m.forgot()}</a></p>
 	<p class="small muted">{m.no_account()} <a href="/signup">{m.signup()}</a></p>

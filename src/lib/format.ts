@@ -18,7 +18,13 @@ export const dateShort = (iso: string) =>
 	new Intl.DateTimeFormat(tag(), { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(iso));
 
 export const dateTime = (iso: string) =>
-	new Intl.DateTimeFormat(tag(), { weekday: 'short', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
+	new Intl.DateTimeFormat(tag(), {
+		weekday: 'short',
+		day: 'numeric',
+		month: 'long',
+		hour: '2-digit',
+		minute: '2-digit'
+	}).format(new Date(iso));
 
 export const monthDay = (iso: string) => {
 	const d = new Date(iso);
@@ -29,7 +35,9 @@ export const monthDay = (iso: string) => {
 };
 
 export const price = (minor: number, currency: string) =>
-	new Intl.NumberFormat(tag(), { style: 'currency', currency, maximumFractionDigits: minor % 100 ? 2 : 0 }).format(minor / 100);
+	new Intl.NumberFormat(tag(), { style: 'currency', currency, maximumFractionDigits: minor % 100 ? 2 : 0 }).format(
+		minor / 100
+	);
 
 /** For <input type="datetime-local">: local time without zone. */
 export function toLocalInput(iso: string | null): string {

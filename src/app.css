@@ -1,5 +1,5 @@
-@import '@fontsource-variable/fraunces';
-@import '@fontsource-variable/schibsted-grotesk';
+@import "@fontsource-variable/fraunces";
+@import "@fontsource-variable/schibsted-grotesk";
 
 :root {
 	--paper: #f4f1e9;
@@ -15,8 +15,8 @@
 	--ok: #2f6b3f;
 	--danger: #a32020;
 
-	--serif: 'Fraunces Variable', Georgia, serif;
-	--sans: 'Schibsted Grotesk Variable', system-ui, sans-serif;
+	--serif: "Fraunces Variable", Georgia, serif;
+	--sans: "Schibsted Grotesk Variable", system-ui, sans-serif;
 
 	--s1: 4px;
 	--s2: 8px;
@@ -65,7 +65,7 @@ body {
 	margin: 0;
 	background: var(--paper);
 	color: var(--ink);
-	font: 400 16px/1.5 var(--sans);
+	font: 400 16px / 1.5 var(--sans);
 	font-variant-numeric: tabular-nums;
 	-webkit-font-smoothing: antialiased;
 }
@@ -75,7 +75,7 @@ h2,
 h3 {
 	font-family: var(--serif);
 	font-weight: 600;
-	font-variation-settings: 'opsz' 48;
+	font-variation-settings: "opsz" 48;
 	line-height: 1.15;
 	margin: 0;
 	letter-spacing: -0.01em;
@@ -163,11 +163,13 @@ video {
 	border-radius: var(--r-sm);
 	background: var(--surface);
 	color: var(--ink);
-	font: 500 15px/1 var(--sans);
+	font: 500 15px / 1 var(--sans);
 	text-decoration: none;
 	cursor: pointer;
 	white-space: nowrap;
-	transition: background-color 0.15s var(--ease), border-color 0.15s var(--ease);
+	transition:
+		background-color 0.15s var(--ease),
+		border-color 0.15s var(--ease);
 }
 .btn:hover {
 	background: var(--sunk);
@@ -224,7 +226,7 @@ label {
 	color: var(--muted);
 	font-size: 13px;
 }
-input:not([type='checkbox'], [type='radio'], [type='file']),
+input:not([type="checkbox"], [type="radio"], [type="file"]),
 textarea,
 select {
 	width: 100%;
@@ -233,7 +235,7 @@ select {
 	border-radius: var(--r-sm);
 	background: var(--surface);
 	color: var(--ink);
-	font: 400 16px/1.4 var(--sans);
+	font: 400 16px / 1.4 var(--sans);
 }
 input:focus,
 textarea:focus,
@@ -268,8 +270,8 @@ textarea {
 	text-decoration: none;
 	cursor: pointer;
 }
-.tabs [aria-current='page'],
-.tabs [aria-selected='true'] {
+.tabs [aria-current="page"],
+.tabs [aria-selected="true"] {
 	color: var(--ink);
 	border-bottom-color: var(--ink);
 }

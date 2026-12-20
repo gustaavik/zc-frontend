@@ -49,7 +49,10 @@
 <svelte:head><title>{l.title} · Zencial</title></svelte:head>
 
 {#if editing}
-	<div class="page-head"><h1>{m.edit()}</h1><button class="btn ghost" onclick={() => (editing = false)}>{m.cancel()}</button></div>
+	<div class="page-head">
+		<h1>{m.edit()}</h1>
+		<button class="btn ghost" onclick={() => (editing = false)}>{m.cancel()}</button>
+	</div>
 	<ListingForm
 		initial={l}
 		submitLabel={m.save()}
@@ -63,11 +66,13 @@
 	<article class="stack">
 		{#if l.media.length}
 			<div class="gallery">
-				<img class="main" src={mediaUrl(l.media[current]?.id ?? l.media[0].id)} alt={l.title} />
+				<img class="main" src={mediaUrl(l.media[current]?.id ?? l.media[0].id)} alt={l.title}>
 				{#if l.media.length > 1}
 					<div class="thumbs">
 						{#each l.media as x, i (x.id)}
-							<button class={{ on: i === current }} onclick={() => (current = i)} aria-label={String(i + 1)}><img src={mediaUrl(x.id)} alt="" /></button>
+							<button class={{ on: i === current }} onclick={() => (current = i)} aria-label={String(i + 1)}>
+								<img src={mediaUrl(x.id)} alt="">
+							</button>
 						{/each}
 					</div>
 				{/if}
@@ -80,33 +85,53 @@
 					<h1>{l.title}</h1>
 					<p class="price">{price(l.price_minor, l.currency)}</p>
 				</div>
-				{#if l.status !== 'active'}<span class="status">{statusLabel(l.status)}</span>{/if}
+				{#if l.status !== 'active'}
+					<span class="status">{statusLabel(l.status)}</span>
+				{/if}
 			</div>
 			<p class="small muted row wrap">
 				{categoryLabel(l.category)} · {conditionLabel(l.condition)}
-				{#if l.location} · <MapPin size={14} /> {l.location}{/if}
+				{#if l.location}
+					· <MapPin size={14} /> {l.location}
+				{/if}
 				· <Time iso={l.created_at} />
 			</p>
-			{#if l.description}<p class="desc">{l.description}</p>{/if}
+			{#if l.description}
+				<p class="desc">{l.description}</p>
+			{/if}
 
 			{#if l.buyable && !mine}
 				<div class="buy stack">
-					<button class="btn accent" onclick={buy} disabled={buying}>{m.buy_now()} · {price(l.price_minor, l.currency)}</button>
+					<button class="btn accent" onclick={buy} disabled={buying}>
+						{m.buy_now()} · {price(l.price_minor, l.currency)}
+					</button>
 					<p class="hint">{m.buy_hint()}</p>
-					{#if buyError}<p class="error">{buyError}</p>{/if}
+					{#if buyError}
+						<p class="error">{buyError}</p>
+					{/if}
 				</div>
 			{/if}
 
 			<div class="seller row">
-				<a class="row who" href="/u/{l.seller.handle}"><Avatar user={l.seller} size={40} /> <strong>{l.seller.display_name}</strong></a>
-				{#if !mine}<button class="btn primary" onclick={contact}>{m.contact_seller()}</button>{/if}
+				<a class="row who" href="/u/{l.seller.handle}"
+					><Avatar user={l.seller} size={40} /> <strong>{l.seller.display_name}</strong></a
+				>
+				{#if !mine}
+					<button class="btn primary" onclick={contact}>{m.contact_seller()}</button>
+				{/if}
 			</div>
 
 			{#if mine}
 				<div class="row wrap">
-					{#if l.status !== 'reserved'}<button class="btn sm" onclick={() => setStatus('reserved')}>{m.mark_reserved()}</button>{/if}
-					{#if l.status !== 'sold'}<button class="btn sm" onclick={() => setStatus('sold')}>{m.mark_sold()}</button>{/if}
-					{#if l.status !== 'active'}<button class="btn sm" onclick={() => setStatus('active')}>{m.mark_active()}</button>{/if}
+					{#if l.status !== 'reserved'}
+						<button class="btn sm" onclick={() => setStatus('reserved')}>{m.mark_reserved()}</button>
+					{/if}
+					{#if l.status !== 'sold'}
+						<button class="btn sm" onclick={() => setStatus('sold')}>{m.mark_sold()}</button>
+					{/if}
+					{#if l.status !== 'active'}
+						<button class="btn sm" onclick={() => setStatus('active')}>{m.mark_active()}</button>
+					{/if}
 					<button class="btn sm ghost" onclick={() => (editing = true)}>{m.edit()}</button>
 					<button class="btn sm ghost danger" onclick={remove}>{m.delete()}</button>
 				</div>

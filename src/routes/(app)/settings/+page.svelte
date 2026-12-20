@@ -36,7 +36,13 @@
 
 	onMount(async () => {
 		providers = await api<string[]>('/auth/providers');
-		push = !pushSupported() ? 'unsupported' : Notification.permission === 'denied' ? 'denied' : (await pushEnabled()) ? 'on' : 'off';
+		push = !pushSupported()
+			? 'unsupported'
+			: Notification.permission === 'denied'
+				? 'denied'
+				: (await pushEnabled())
+					? 'on'
+					: 'off';
 		payout = await api<{ connected: boolean; payouts_enabled: boolean }>('/payments/status').catch(() => null);
 	});
 
@@ -95,18 +101,26 @@
 		<h2>{m.profile_section()}</h2>
 		<ImageField bind:value={f.cover_id} label={m.cover()} wide />
 		<ImageField bind:value={f.avatar_id} label={m.avatar()} />
-		<label>{m.display_name()}<input bind:value={f.display_name} required maxlength="80" /></label>
+		<label>{m.display_name()}<input bind:value={f.display_name} required maxlength="80"></label>
 		<label>{m.bio()}<textarea bind:value={f.bio} maxlength="500"></textarea></label>
-		<label>{m.location()}<input bind:value={f.location} maxlength="80" /></label>
-		{#if error}<p class="error">{error}</p>{/if}
+		<label>{m.location()}<input bind:value={f.location} maxlength="80"></label>
+		{#if error}
+			<p class="error">{error}</p>
+		{/if}
 		<div class="row">
 			<button class="btn primary">{m.save()}</button>
-			{#if saved}<span class="small muted">{m.saved()}</span>{/if}
-			{#if page.url.searchParams.get('welcome')}<a class="btn ghost" href="/friends">{m.find_people()} →</a>{/if}
+			{#if saved}
+				<span class="small muted">{m.saved()}</span>
+			{/if}
+			{#if page.url.searchParams.get('welcome')}
+				<a class="btn ghost" href="/friends">{m.find_people()} →</a>
+			{/if}
 		</div>
 	</form>
 
-	{#if oauthError}<p class="card pad error">{errorText(new ApiError(400, oauthError))}</p>{/if}
+	{#if oauthError}
+		<p class="card pad error">{errorText(new ApiError(400, oauthError))}</p>
+	{/if}
 
 	{#if providers.includes('mitid')}
 		<section class="card pad stack">
@@ -115,17 +129,27 @@
 				<p class="row"><Verified size={18} /> {m.verified_done()}</p>
 			{:else}
 				<p class="muted">{m.verify_hint()}</p>
-				<div><a class="btn primary" href="/api/auth/oauth/mitid?next=/settings" data-sveltekit-reload>{m.verify_mitid()}</a></div>
+				<div>
+					<a class="btn primary" href="/api/auth/oauth/mitid?next=/settings" data-sveltekit-reload
+						>{m.verify_mitid()}</a
+					>
+				</div>
 			{/if}
 		</section>
 	{/if}
 
 	<section class="card pad stack">
 		<h2>{m.push_title()}</h2>
-		{#if push === 'unsupported'}<p class="muted">{m.push_unsupported()}</p>
-		{:else if push === 'denied'}<p class="muted">{m.push_denied()}</p>
+		{#if push === 'unsupported'}
+			<p class="muted">{m.push_unsupported()}</p>
+		{:else if push === 'denied'}
+			<p class="muted">{m.push_denied()}</p>
 		{:else}
-			<div><button class={['btn', push === 'off' && 'primary']} onclick={togglePush}>{push === 'on' ? m.push_off() : m.push_on()}</button></div>
+			<div>
+				<button class={['btn', push === 'off' && 'primary']} onclick={togglePush}>
+					{push === 'on' ? m.push_off() : m.push_on()}
+				</button>
+			</div>
 			<p class="hint">{m.push_hint()}</p>
 		{/if}
 	</section>
@@ -137,7 +161,11 @@
 				<p>{m.payments_ready()}</p>
 			{:else}
 				<p class="muted">{m.payments_hint()}</p>
-				<div><button class="btn primary" onclick={onboard}>{payout.connected ? m.payments_continue() : m.payments_connect()}</button></div>
+				<div>
+					<button class="btn primary" onclick={onboard}>
+						{payout.connected ? m.payments_continue() : m.payments_connect()}
+					</button>
+				</div>
 			{/if}
 			<a class="small" href="/marketplace/orders">{m.orders_title()} →</a>
 		</section>
@@ -165,7 +193,9 @@
 					{#if me.providers.includes(p)}
 						<span class="btn" aria-disabled="true"><Check size={16} /> {p === 'google' ? 'Google' : 'Apple'}</span>
 					{:else}
-						<a class="btn" href="/api/auth/oauth/{p}?next=/settings" data-sveltekit-reload>{p === 'google' ? m.link_google() : m.link_apple()}</a>
+						<a class="btn" href="/api/auth/oauth/{p}?next=/settings" data-sveltekit-reload
+							>{p === 'google' ? m.link_google() : m.link_apple()}</a
+						>
 					{/if}
 				{/each}
 			</div>
@@ -182,14 +212,28 @@
 			<summary class="danger-text">{m.delete_account()}</summary>
 			<div class="stack del">
 				<p class="small">{m.delete_account_hint()}</p>
-				<label>{m.delete_account_confirm()}<input bind:value={confirmHandle} autocomplete="off" /></label>
-				<div><button class="btn danger" disabled={confirmHandle !== me.handle} onclick={deleteAccount}>{m.delete_account()}</button></div>
+				<label>{m.delete_account_confirm()}<input bind:value={confirmHandle} autocomplete="off"></label>
+				<div>
+					<button class="btn danger" disabled={confirmHandle !== me.handle} onclick={deleteAccount}>
+						{m.delete_account()}
+					</button>
+				</div>
 			</div>
 		</details>
 	</section>
 
-	{#if me.is_admin}<a class="btn ghost logout" href="/admin">{m.admin_title()}</a>{/if}
-	<button class="btn ghost logout" onclick={async () => { await api('/auth/logout', { method: 'POST' }); location.href = '/login'; }}>{m.logout()}</button>
+	{#if me.is_admin}
+		<a class="btn ghost logout" href="/admin">{m.admin_title()}</a>
+	{/if}
+	<button
+		class="btn ghost logout"
+		onclick={async () => {
+			await api('/auth/logout', { method: 'POST' });
+			location.href = '/login';
+		}}
+	>
+		{m.logout()}
+	</button>
 </div>
 
 <style>

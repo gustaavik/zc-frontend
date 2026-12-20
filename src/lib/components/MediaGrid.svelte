@@ -15,7 +15,9 @@
 		{#each shown as item_, i (item_.id)}
 			<div class="cell">
 				{@render item(item_, false)}
-				{#if i === 3 && media.length > 4}<button class="more" onclick={() => (open = media[4])}>+{media.length - 4}</button>{/if}
+				{#if i === 3 && media.length > 4}
+					<button class="more" onclick={() => (open = media[4])}>+{media.length - 4}</button>
+				{/if}
 			</div>
 		{/each}
 	</div>
@@ -39,14 +41,21 @@
 		></video>
 	{:else}
 		<button class="img" onclick={() => (open = x)}>
-			<img src={mediaUrl(x.id)} alt="" loading="lazy" width={x.width} height={x.height} class={{ single }} />
+			<img src={mediaUrl(x.id)} alt="" loading="lazy" width={x.width} height={x.height} class={{ single }}>
 		</button>
 	{/if}
 {/snippet}
 
 {#if open}
-	<div class="lightbox" role="dialog" aria-modal="true" tabindex="-1" onclick={() => (open = null)} onkeydown={(e) => e.key === 'Escape' && (open = null)}>
-		<img src={mediaUrl(open.id)} alt="" />
+	<div
+		class="lightbox"
+		role="dialog"
+		aria-modal="true"
+		tabindex="-1"
+		onclick={() => (open = null)}
+		onkeydown={(e) => e.key === 'Escape' && (open = null)}
+	>
+		<img src={mediaUrl(open.id)} alt="">
 	</div>
 {/if}
 

@@ -20,7 +20,9 @@
 		<section class="stack">
 			<h2>{m.my_communities()}</h2>
 			<div class="list card list-divided">
-				{#each data.mine as c (c.id)}<CommunityCard {c} />{/each}
+				{#each data.mine as c (c.id)}
+					<CommunityCard {c} />
+				{/each}
 			</div>
 		</section>
 	{/if}
@@ -34,10 +36,14 @@
 				goto(`/c?q=${encodeURIComponent(q)}`);
 			}}
 		>
-			<input type="search" bind:value={q} placeholder={m.search_placeholder()} aria-label={m.nav_search()} />
+			<input type="search" bind:value={q} placeholder={m.search_placeholder()} aria-label={m.nav_search()}>
 		</form>
 		<div class="list card list-divided">
-			{#each data.discover as c (c.id)}<CommunityCard {c} />{:else}<p class="pad muted">{m.nothing_here()}</p>{/each}
+			{#each data.discover as c (c.id)}
+				<CommunityCard {c} />
+			{:else}
+				<p class="pad muted">{m.nothing_here()}</p>
+			{/each}
 		</div>
 	</section>
 </div>

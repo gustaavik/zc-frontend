@@ -6,6 +6,7 @@ SvelteKit 3 (Svelte 5, adapter-node) with bun. Danish and English via Paraglide 
 bun install
 bun run dev      # http://localhost:5173, proxies /api (and the WebSocket) to the Go API on :8080
 bun run check    # types
+bun run format   # Biome: tabs, single quotes, 120 columns (biome.json); `format:check` for CI
 bun run build    # production build in build/, run with `bun build/index.js`
 ```
 

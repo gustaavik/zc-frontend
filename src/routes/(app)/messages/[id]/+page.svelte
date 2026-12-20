@@ -13,7 +13,11 @@
 
 	let { data }: PageProps = $props();
 	let messages = $state(untrack(() => data.messages));
-	let body = $state(untrack(() => (page.url.searchParams.get('about') ? `${page.url.origin}/marketplace/${page.url.searchParams.get('about')}\n` : '')));
+	let body = $state(
+		untrack(() =>
+			page.url.searchParams.get('about') ? `${page.url.origin}/marketplace/${page.url.searchParams.get('about')}\n` : ''
+		)
+	);
 	let error = $state('');
 	let sending = $state(false);
 	let more = $state(untrack(() => data.messages.length >= 50));
@@ -56,7 +60,10 @@
 		sending = true;
 		error = '';
 		try {
-			const msg = await api<Message>(`/conversations/${c.id}/messages`, { method: 'POST', body: { body, media_id: mediaId } });
+			const msg = await api<Message>(`/conversations/${c.id}/messages`, {
+				method: 'POST',
+				body: { body, media_id: mediaId }
+			});
 			if (!messages.some((x) => x.id === msg.id)) messages.push(msg);
 			body = '';
 			toBottom();
@@ -87,7 +94,9 @@
 
 	// Group runs of messages from the same sender within 5 minutes.
 	const startsRun = (i: number) =>
-		i === 0 || messages[i - 1].sender.id !== messages[i].sender.id || Date.parse(messages[i].created_at) - Date.parse(messages[i - 1].created_at) > 300000;
+		i === 0 ||
+		messages[i - 1].sender.id !== messages[i].sender.id ||
+		Date.parse(messages[i].created_at) - Date.parse(messages[i - 1].created_at) > 300000;
 </script>
 
 <svelte:head><title>{c.members.map((u) => u.display_name).join(', ')} · Zencial</title></svelte:head>
@@ -95,17 +104,29 @@
 <div class="thread card">
 	<header>
 		<a class="btn ghost icon" href="/messages" aria-label={m.back()}><ArrowLeft size={18} /></a>
-		{#each c.members.slice(0, 1) as u (u.id)}<a href="/u/{u.handle}" class="row who"><Avatar user={u} size={36} /> <strong>{c.members.map((x) => x.display_name).join(', ')}</strong></a>{/each}
+		{#each c.members.slice(0, 1) as u (u.id)}
+			<a href="/u/{u.handle}" class="row who"
+				><Avatar user={u} size={36} /> <strong>{c.members.map((x) => x.display_name).join(', ')}</strong></a
+			>
+		{/each}
 	</header>
 
 	<div class="scroll" bind:this={scroller}>
-		{#if more}<button class="btn sm older" onclick={older}>{m.load_more()}</button>{/if}
+		{#if more}
+			<button class="btn sm older" onclick={older}>{m.load_more()}</button>
+		{/if}
 		{#each messages as msg, i (msg.id)}
 			<div class={['msg', msg.sender.id === data.me.id && 'mine', startsRun(i) && 'first']}>
-				{#if startsRun(i)}<span class="stamp small muted">{dateTime(msg.created_at)}</span>{/if}
+				{#if startsRun(i)}
+					<span class="stamp small muted">{dateTime(msg.created_at)}</span>
+				{/if}
 				<div class="bubble">
-					{#if msg.media}<div class="media"><MediaGrid media={[msg.media]} /></div>{/if}
-					{#if msg.body}<p>{msg.body}</p>{/if}
+					{#if msg.media}
+						<div class="media"><MediaGrid media={[msg.media]} /></div>
+					{/if}
+					{#if msg.body}
+						<p>{msg.body}</p>
+					{/if}
 				</div>
 			</div>
 		{/each}
@@ -118,7 +139,14 @@
 			send();
 		}}
 	>
-		<label class="btn ghost icon" aria-label={m.add_media()}><ImagePlus size={20} /><input type="file" accept="image/*,video/*" onchange={attach} class="visually-hidden" /></label>
+		<label class="btn ghost icon" aria-label={m.add_media()}
+			><ImagePlus size={20} /><input
+				type="file"
+				accept="image/*,video/*"
+				onchange={attach}
+				class="visually-hidden"
+			></label
+		>
 		<textarea
 			bind:value={body}
 			rows="1"
@@ -131,9 +159,13 @@
 				}
 			}}
 		></textarea>
-		<button class="btn primary icon" disabled={sending || !body.trim()} aria-label={m.send()}><SendHorizontal size={18} /></button>
+		<button class="btn primary icon" disabled={sending || !body.trim()} aria-label={m.send()}>
+			<SendHorizontal size={18} />
+		</button>
 	</form>
-	{#if error}<p class="error pad">{error}</p>{/if}
+	{#if error}
+		<p class="error pad">{error}</p>
+	{/if}
 </div>
 
 <style>

@@ -11,10 +11,20 @@
 	<span class="date"><b>{d.day}</b>{d.month}</span>
 	<span class="txt">
 		<strong>{e.title}</strong>
-		<span class="small muted">{dateTime(e.starts_at)}{#if e.location} · {e.location}{/if}</span>
-		<span class="small muted">{m.going_count({ count: e.going })}{#if e.community} · {e.community.name}{/if}</span>
+		<span class="small muted"
+			>{dateTime(e.starts_at)}{#if e.location}
+				· {e.location}
+			{/if}</span
+		>
+		<span class="small muted"
+			>{m.going_count({ count: e.going })}{#if e.community}
+				· {e.community.name}
+			{/if}</span
+		>
 	</span>
-	{#if e.my_rsvp}<span class="rsvp small">{e.my_rsvp === 'going' ? m.going() : m.interested()}</span>{/if}
+	{#if e.my_rsvp}
+		<span class="rsvp small">{e.my_rsvp === 'going' ? m.going() : m.interested()}</span>
+	{/if}
 </a>
 
 <style>

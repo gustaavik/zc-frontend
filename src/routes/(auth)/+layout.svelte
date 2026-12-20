@@ -35,16 +35,16 @@
 		padding: var(--s6) var(--s5) var(--s5);
 	}
 	.mark {
-		font: 600 40px/1 var(--serif);
-		font-variation-settings: 'opsz' 144;
+		font: 600 40px / 1 var(--serif);
+		font-variation-settings: "opsz" 144;
 		letter-spacing: -0.03em;
 		text-decoration: none;
 		color: var(--accent);
 	}
 	.pitch {
 		max-width: 22ch;
-		font: 400 26px/1.25 var(--serif);
-		font-variation-settings: 'opsz' 72;
+		font: 400 26px / 1.25 var(--serif);
+		font-variation-settings: "opsz" 72;
 	}
 	.form {
 		display: flex;

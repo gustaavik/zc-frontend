@@ -40,11 +40,20 @@
 				<button class="btn" onclick={message}><MessageSquare size={16} /> {m.message()}</button>
 			{/if}
 		</div>
-		<h1>{p.display_name} {#if p.verified}<Verified size={22} />{/if}</h1>
+		<h1>
+			{p.display_name}
+			{#if p.verified}
+				<Verified size={22} />
+			{/if}
+		</h1>
 		<p class="muted">@{p.handle}</p>
-		{#if p.bio}<p class="bio">{p.bio}</p>{/if}
+		{#if p.bio}
+			<p class="bio">{p.bio}</p>
+		{/if}
 		<p class="meta row small muted">
-			{#if p.location}<span class="row"><MapPin size={14} /> {p.location}</span> ·{/if}
+			{#if p.location}
+				<span class="row"><MapPin size={14} /> {p.location}</span> ·
+			{/if}
 			<a href="/friends?user={p.id}">{m.friends_count({ count: p.friend_count })}</a> ·
 			<span>{m.joined({ date: dateShort(p.created_at) })}</span>
 		</p>

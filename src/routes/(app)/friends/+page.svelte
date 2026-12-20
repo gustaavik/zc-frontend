@@ -30,13 +30,25 @@
 	{#if data.own}
 		<section class="card pad stack">
 			<h2>{m.find_people()}</h2>
-			<input type="search" bind:value={q} oninput={search} placeholder={m.search_placeholder()} aria-label={m.find_people()} />
+			<input
+				type="search"
+				bind:value={q}
+				oninput={search}
+				placeholder={m.search_placeholder()}
+				aria-label={m.find_people()}
+			>
 			{#if results.length}
 				<ul class="people">
 					{#each results as r (r.user.id)}
 						<li>
-							<a href="/u/{r.user.handle}" class="who"><Avatar user={r.user} size={40} /><span><strong>{r.user.display_name}</strong><br /><span class="small muted">@{r.user.handle}</span></span></a>
-							{#if r.friendship !== 'self'}<FriendButton userId={r.user.id} state={r.friendship} />{/if}
+							<a href="/u/{r.user.handle}" class="who"
+								><Avatar user={r.user} size={40} /><span
+									><strong>{r.user.display_name}</strong><br><span class="small muted">@{r.user.handle}</span></span
+								></a
+							>
+							{#if r.friendship !== 'self'}
+								<FriendButton userId={r.user.id} state={r.friendship} />
+							{/if}
 						</li>
 					{/each}
 				</ul>
@@ -76,7 +88,9 @@
 		{#if data.friends.length}
 			<ul class="grid">
 				{#each data.friends as u (u.id)}
-					<li><a href="/u/{u.handle}"><Avatar user={u} size={56} /><span>{u.display_name}</span></a></li>
+					<li>
+						<a href="/u/{u.handle}"><Avatar user={u} size={56} /><span>{u.display_name}</span></a>
+					</li>
 				{/each}
 			</ul>
 		{:else}

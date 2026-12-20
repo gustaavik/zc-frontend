@@ -13,7 +13,10 @@ export class ApiError extends Error {
 type Opts = { method?: string; body?: unknown; fetch?: typeof fetch };
 
 /** Calls the Go API. Pass SvelteKit's `fetch` from load functions. */
-export async function api<T = unknown>(path: string, { method = 'GET', body, fetch: f = fetch }: Opts = {}): Promise<T> {
+export async function api<T = unknown>(
+	path: string,
+	{ method = 'GET', body, fetch: f = fetch }: Opts = {}
+): Promise<T> {
 	const res = await f('/api' + path, {
 		method,
 		headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },

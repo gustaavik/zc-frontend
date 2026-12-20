@@ -34,7 +34,9 @@
 <div class="card list-divided">
 	{#each data.notifications as n (n.id)}
 		<a class={['n', !n.read && 'new']} href={href(n)}>
-			{#if n.actor}<Avatar user={n.actor} size={40} />{/if}
+			{#if n.actor}
+				<Avatar user={n.actor} size={40} />
+			{/if}
 			<span class="txt">
 				<span>{text(n)}</span>
 				<span class="small muted"><Time iso={n.created_at} /></span>

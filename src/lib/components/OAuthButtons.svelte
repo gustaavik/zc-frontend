@@ -30,7 +30,7 @@
 	}
 	.or::before,
 	.or::after {
-		content: '';
+		content: "";
 		flex: 1;
 		border-top: 1px solid var(--line);
 	}

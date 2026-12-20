@@ -35,7 +35,14 @@ export const handleFetch: HandleFetch = ({ event, request, fetch }) => {
 		const cookie = event.request.headers.get('cookie');
 		if (cookie) headers.set('cookie', cookie);
 		headers.delete('origin');
-		return fetch(new Request(API + url.pathname + url.search, { method: request.method, headers, body: request.body, duplex: 'half' } as RequestInit));
+		return fetch(
+			new Request(API + url.pathname + url.search, {
+				method: request.method,
+				headers,
+				body: request.body,
+				duplex: 'half'
+			} as RequestInit)
+		);
 	}
 	return fetch(request);
 };

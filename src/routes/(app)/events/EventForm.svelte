@@ -6,13 +6,26 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import type { Community, Event } from '#lib/types.ts';
 
-	type Values = { title: string; description: string; location: string; starts_at: string; ends_at: string; cover_id: string | null; community_id: string };
+	type Values = {
+		title: string;
+		description: string;
+		location: string;
+		starts_at: string;
+		ends_at: string;
+		cover_id: string | null;
+		community_id: string;
+	};
 	let {
 		initial,
 		communities = [],
 		submitLabel,
 		onsubmit
-	}: { initial?: Partial<Event> & { community_id?: string }; communities?: Community[]; submitLabel: string; onsubmit: (v: Record<string, unknown>) => Promise<void> } = $props();
+	}: {
+		initial?: Partial<Event> & { community_id?: string };
+		communities?: Community[];
+		submitLabel: string;
+		onsubmit: (v: Record<string, unknown>) => Promise<void>;
+	} = $props();
 
 	let f = $state<Values>(
 		untrack(() => ({
@@ -45,23 +58,27 @@
 
 <form class="card pad stack" onsubmit={submit}>
 	<ImageField bind:value={f.cover_id} label={m.cover()} wide />
-	<label>{m.title()}<input bind:value={f.title} required maxlength="120" /></label>
+	<label>{m.title()}<input bind:value={f.title} required maxlength="120"></label>
 	<div class="two">
-		<label>{m.starts()}<input type="datetime-local" bind:value={f.starts_at} required /></label>
-		<label>{m.ends()}<input type="datetime-local" bind:value={f.ends_at} min={f.starts_at} /></label>
+		<label>{m.starts()}<input type="datetime-local" bind:value={f.starts_at} required></label>
+		<label>{m.ends()}<input type="datetime-local" bind:value={f.ends_at} min={f.starts_at}></label>
 	</div>
-	<label>{m.location()}<input bind:value={f.location} maxlength="200" /></label>
+	<label>{m.location()}<input bind:value={f.location} maxlength="200"></label>
 	<label>{m.description()}<textarea bind:value={f.description} maxlength="5000" rows="5"></textarea></label>
 	{#if communities.length}
 		<label>
 			{m.community_optional()}
 			<select bind:value={f.community_id}>
 				<option value="">{m.none()}</option>
-				{#each communities as c (c.id)}<option value={c.id}>{c.name}</option>{/each}
+				{#each communities as c (c.id)}
+					<option value={c.id}>{c.name}</option>
+				{/each}
 			</select>
 		</label>
 	{/if}
-	{#if error}<p class="error">{error}</p>{/if}
+	{#if error}
+		<p class="error">{error}</p>
+	{/if}
 	<div><button class="btn primary">{submitLabel}</button></div>
 </form>
 

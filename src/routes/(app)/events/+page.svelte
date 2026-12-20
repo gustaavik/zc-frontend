@@ -25,7 +25,11 @@
 </nav>
 
 <div class="list stack">
-	{#each data.events as e (e.id)}<EventRow {e} />{:else}<p class="muted">{m.nothing_here()}</p>{/each}
+	{#each data.events as e (e.id)}
+		<EventRow {e} />
+	{:else}
+		<p class="muted">{m.nothing_here()}</p>
+	{/each}
 </div>
 
 <style>

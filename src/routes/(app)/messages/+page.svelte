@@ -21,12 +21,20 @@
 		<a class={['convo', c.unread > 0 && 'unread']} href="/messages/{c.id}">
 			<Avatar user={c.members[0] ?? { display_name: '?', avatar_id: null }} size={48} />
 			<span class="txt">
-				<span class="spread"><strong>{names(c)}</strong>{#if c.last_message}<span class="small muted"><Time iso={c.last_message.created_at} /></span>{/if}</span>
+				<span class="spread"
+					><strong>{names(c)}</strong>{#if c.last_message}
+						<span class="small muted"><Time iso={c.last_message.created_at} /></span>
+					{/if}</span
+				>
 				<span class="small preview">
-					{#if c.last_message}{c.last_message.sender_id === data.me.id ? m.you() + ': ' : ''}{c.last_message.body || m.photo()}{/if}
+					{#if c.last_message}
+						{c.last_message.sender_id === data.me.id ? m.you() + ': ' : ''}{c.last_message.body || m.photo()}
+					{/if}
 				</span>
 			</span>
-			{#if c.unread}<span class="badge">{c.unread}</span>{/if}
+			{#if c.unread}
+				<span class="badge">{c.unread}</span>
+			{/if}
 		</a>
 	{:else}
 		<p class="pad muted">{m.no_conversations()}</p>

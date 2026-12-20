@@ -4,7 +4,13 @@ const sw = self as unknown as ServiceWorkerGlobalScope;
 
 sw.addEventListener('push', (event) => {
 	const data = event.data?.json() ?? {};
-	event.waitUntil(sw.registration.showNotification(data.title ?? 'Zencial', { body: data.body, data: { url: data.url ?? '/' }, icon: '/icon-192.png' }));
+	event.waitUntil(
+		sw.registration.showNotification(data.title ?? 'Zencial', {
+			body: data.body,
+			data: { url: data.url ?? '/' },
+			icon: '/icon-192.png'
+		})
+	);
 });
 
 sw.addEventListener('notificationclick', (event) => {

@@ -34,10 +34,14 @@
 		{:else}
 			<span class="tag">{m.change()}</span>
 		{/if}
-		<input type="file" accept="image/*" onchange={pick} class="visually-hidden" />
+		<input type="file" accept="image/*" onchange={pick} class="visually-hidden">
 	</label>
-	{#if value}<button type="button" class="clear small" onclick={() => (value = '')}>{m.remove()}</button>{/if}
-	{#if error}<p class="error">{error}</p>{/if}
+	{#if value}
+		<button type="button" class="clear small" onclick={() => (value = '')}>{m.remove()}</button>
+	{/if}
+	{#if error}
+		<p class="error">{error}</p>
+	{/if}
 </div>
 
 <style>
