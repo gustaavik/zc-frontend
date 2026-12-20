@@ -1,0 +1,141 @@
+export type UserRef = { id: string; handle: string; display_name: string; avatar_id: string | null; verified: boolean };
+
+export type Me = UserRef & {
+	email: string;
+	bio: string;
+	location: string;
+	cover_id: string | null;
+	locale: 'da' | 'en';
+	is_admin: boolean;
+	has_password: boolean;
+	providers: string[];
+	unread_notifications: number;
+	unread_messages: number;
+};
+
+export type Friendship = 'self' | 'friends' | 'outgoing' | 'incoming' | 'none';
+
+export type Profile = UserRef & {
+	bio: string;
+	location: string;
+	cover_id: string | null;
+	created_at: string;
+	friendship: Friendship;
+	friend_count: number;
+};
+
+export type Media = { id: string; kind: 'image' | 'video'; status: 'processing' | 'ready' | 'failed'; width: number; height: number };
+
+export type ReactionKind = 'like' | 'love' | 'haha' | 'wow' | 'sad' | 'angry';
+
+export type Post = {
+	id: string;
+	body: string;
+	created_at: string;
+	edited_at: string | null;
+	target_type: 'profile' | 'community' | 'event';
+	target_id: string;
+	author: UserRef;
+	target: { slug?: string; name?: string; id?: string; title?: string; handle?: string; display_name?: string } | null;
+	media: Media[];
+	reactions: Partial<Record<ReactionKind, number>>;
+	my_reaction: ReactionKind | null;
+	comment_count: number;
+	share_count: number;
+	shareable: boolean;
+	shared: { id: string; body: string; created_at: string; author: UserRef; media: Media[] } | null;
+};
+
+export type Comment = {
+	id: string;
+	post_id: string;
+	parent_id: string | null;
+	body: string;
+	created_at: string;
+	author: UserRef;
+	reactions: Partial<Record<ReactionKind, number>>;
+	my_reaction: ReactionKind | null;
+};
+
+export type Community = {
+	id: string;
+	slug: string;
+	name: string;
+	description: string;
+	visibility: 'public' | 'private';
+	avatar_id: string | null;
+	cover_id: string | null;
+	created_at: string;
+	member_count: number;
+	my_role: 'owner' | 'moderator' | 'member' | 'pending' | null;
+};
+
+export type Event = {
+	id: string;
+	title: string;
+	description: string;
+	location: string;
+	starts_at: string;
+	ends_at: string | null;
+	cover_id: string | null;
+	host: UserRef;
+	community: { slug: string; name: string } | null;
+	going: number;
+	interested: number;
+	my_rsvp: 'going' | 'interested' | null;
+};
+
+export type Listing = {
+	id: string;
+	title: string;
+	description: string;
+	price_minor: number;
+	currency: 'DKK' | 'EUR';
+	category: string;
+	condition: 'new' | 'like_new' | 'used' | 'for_parts';
+	location: string;
+	status: 'active' | 'reserved' | 'sold';
+	created_at: string;
+	seller: UserRef;
+	media: Media[];
+	buyable: boolean;
+};
+
+export type Conversation = {
+	id: string;
+	last_message_at: string;
+	members: UserRef[];
+	last_message: { body: string; sender_id: string; created_at: string; has_media: boolean } | null;
+	unread: number;
+};
+
+export type Message = { id: string; conversation_id: string; body: string; created_at: string; sender: UserRef; media: Media | null };
+
+export type Notification = {
+	id: string;
+	kind: string;
+	subject_type: string;
+	subject_id: string;
+	created_at: string;
+	read: boolean;
+	actor: UserRef | null;
+};
+
+export type OrderStatus = 'pending' | 'paid' | 'shipped' | 'completed' | 'cancelled' | 'refunded';
+
+export type Order = {
+	id: string;
+	status: OrderStatus;
+	amount_minor: number;
+	fee_minor: number;
+	currency: 'DKK' | 'EUR';
+	created_at: string;
+	paid_at: string | null;
+	shipped_at: string | null;
+	completed_at: string | null;
+	auto_release_at: string | null;
+	role: 'buyer' | 'seller';
+	listing: { id: string | null; title: string; media: Media[] };
+	buyer: UserRef | null;
+	seller: UserRef | null;
+};

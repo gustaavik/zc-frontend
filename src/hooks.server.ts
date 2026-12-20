@@ -1,0 +1,41 @@
+import type { Handle, HandleFetch } from '@sveltejs/kit/hooks';
+import { sequence } from '@sveltejs/kit/hooks';
+import { getTextDirection } from '#lib/paraglide/runtime.js';
+import { paraglideMiddleware } from '#lib/paraglide/server.js';
+
+// Server-side calls go straight to the API on the internal network.
+const API = process.env.API_URL ?? 'http://localhost:8080';
+
+const handleParaglide: Handle = ({ event, resolve }) =>
+	paraglideMiddleware(event.request, ({ request, locale }) =>
+		resolve(
+			{ ...event, request },
+			{
+				transformPageChunk: ({ html }) =>
+					html.replace('%paraglide.lang%', locale).replace('%paraglide.dir%', getTextDirection(locale))
+			}
+		)
+	);
+
+const handleUser: Handle = async ({ event, resolve }) => {
+	event.locals.user = null;
+	if (event.cookies.get('zc_session')) {
+		const res = await event.fetch('/api/me');
+		if (res.ok) event.locals.user = await res.json();
+	}
+	return resolve(event);
+};
+
+export const handle = sequence(handleParaglide, handleUser);
+
+export const handleFetch: HandleFetch = ({ event, request, fetch }) => {
+	const url = new URL(request.url);
+	if (url.origin === event.url.origin && url.pathname.startsWith('/api/')) {
+		const headers = new Headers(request.headers);
+		const cookie = event.request.headers.get('cookie');
+		if (cookie) headers.set('cookie', cookie);
+		headers.delete('origin');
+		return fetch(new Request(API + url.pathname + url.search, { method: request.method, headers, body: request.body, duplex: 'half' } as RequestInit));
+	}
+	return fetch(request);
+};
