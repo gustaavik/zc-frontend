@@ -38,16 +38,18 @@ const cat = (a: Uint8Array, b: Uint8Array): Bytes => {
 };
 const aes = (raw: Bytes) => crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
 
+// Chromium rejects additionalData: undefined ("Not a BufferSource"), so leave the key out when there's none.
+export const gcm = (iv: Bytes, aad?: Bytes): AesGcmParams =>
+	aad ? { name: 'AES-GCM', iv, additionalData: aad } : { name: 'AES-GCM', iv };
+
 /** iv || AES-GCM(raw, data). */
 async function seal(raw: Bytes, data: Bytes, aad?: Bytes, iv = random(12)) {
-	const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: aad }, await aes(raw), data);
+	const ct = await crypto.subtle.encrypt(gcm(iv, aad), await aes(raw), data);
 	return cat(iv, new Uint8Array(ct));
 }
 async function unseal(raw: Bytes, box: Bytes, aad?: Bytes) {
 	const iv = box.subarray(0, 12);
-	return new Uint8Array(
-		await crypto.subtle.decrypt({ name: 'AES-GCM', iv, additionalData: aad }, await aes(raw), box.subarray(12))
-	);
+	return new Uint8Array(await crypto.subtle.decrypt(gcm(iv, aad), await aes(raw), box.subarray(12)));
 }
 
 // RFC 9106's second recommended setting: 64 MiB, 3 passes. The server holds the sealed seed, so this is all that stands between it and the key.

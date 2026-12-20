@@ -21,7 +21,7 @@ globalThis.fetch = (async (url: string, init?: RequestInit) => {
 	throw new Error(`unexpected fetch ${url}`);
 }) as typeof fetch;
 
-const { create, decrypt, e2e, encrypt, init, publicKeys, unlock } = await import('../src/lib/e2e.svelte.ts');
+const { create, decrypt, e2e, encrypt, gcm, init, publicKeys, unlock } = await import('../src/lib/e2e.svelte.ts');
 
 async function login(user: string) {
 	as = user;
@@ -82,4 +82,10 @@ describe('e2e messages', () => {
 		expect(e2e.status).toBe('locked');
 		expect(store.has('e2e:alice')).toBe(false);
 	});
+});
+
+test('AES-GCM params omit additionalData when there is none (Chromium rejects undefined)', () => {
+	const iv = new Uint8Array(12);
+	expect('additionalData' in gcm(iv)).toBe(false);
+	expect(gcm(iv, new Uint8Array(1)).additionalData).toBeDefined();
 });
