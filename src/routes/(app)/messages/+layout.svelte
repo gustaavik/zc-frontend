@@ -13,7 +13,10 @@
 	let starting_over = $state(false);
 
 	$effect(() => {
-		init(data.me.id).catch((err) => (error = errorText(err)));
+		init(data.me.id).catch((err) => {
+			console.error(err);
+			error = errorText(err);
+		});
 	});
 
 	const setup = $derived(e2e.status === 'none' || starting_over);
@@ -29,6 +32,7 @@
 			pass = again = '';
 			starting_over = false;
 		} catch (err) {
+			console.error(err); // errorText hides non-API errors; keep the cause for debugging
 			error = errorText(err);
 		} finally {
 			busy = false;
