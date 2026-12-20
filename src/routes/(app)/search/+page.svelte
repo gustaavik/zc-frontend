@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Tabs } from '#lib/ui/index.ts';
 	import { goto } from '$app/navigation';
 	import Avatar from '#lib/components/Avatar.svelte';
 	import CommunityCard from '#lib/components/CommunityCard.svelte';
@@ -49,11 +50,7 @@
 </form>
 
 {#if r}
-	<nav class="tabs">
-		{#each types as [t, label] (t)}
-			<a href={link(t)} aria-current={data.type === t ? 'page' : undefined}>{label}</a>
-		{/each}
-	</nav>
+	<Tabs items={types.map(([t, label]) => ({ href: link(t), label, current: data.type === t }))} />
 
 	<div class="stack results">
 		{#if empty}

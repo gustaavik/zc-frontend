@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Tabs } from '#lib/ui/index.ts';
 	import { untrack } from 'svelte';
 	import Composer from '#lib/components/Composer.svelte';
 	import PostList from '#lib/components/PostList.svelte';
@@ -16,10 +17,12 @@
 
 <div class="stack">
 	<Composer onposted={(p) => posts.unshift(p)} />
-	<div class="tabs" role="tablist">
-		<a href="/" role="tab" aria-selected={data.tab === 'newest'}>{m.feed_newest()}</a>
-		<a href="/?tab=top" role="tab" aria-selected={data.tab === 'top'}>{m.feed_top()}</a>
-	</div>
+	<Tabs
+		items={[
+			{ href: '/', label: m.feed_newest(), current: data.tab === 'newest' },
+			{ href: '/?tab=top', label: m.feed_top(), current: data.tab === 'top' }
+		]}
+	/>
 	<PostList
 		bind:posts
 		path="/feed?tab={data.tab}"

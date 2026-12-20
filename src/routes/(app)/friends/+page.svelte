@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { UserRow } from '#lib/ui/index.ts';
 	import { untrack } from 'svelte';
 	import { api } from '#lib/api.ts';
 	import Avatar from '#lib/components/Avatar.svelte';
@@ -41,14 +42,13 @@
 				<ul class="people">
 					{#each results as r (r.user.id)}
 						<li>
-							<a href="/u/{r.user.handle}" class="who"
-								><Avatar user={r.user} size={40} /><span
-									><strong>{r.user.display_name}</strong><br><span class="small muted">@{r.user.handle}</span></span
-								></a
-							>
-							{#if r.friendship !== 'self'}
-								<FriendButton userId={r.user.id} state={r.friendship} />
-							{/if}
+							<UserRow user={r.user} sub="@{r.user.handle}" size={40} bold>
+								{#snippet trailing()}
+									{#if r.friendship !== 'self'}
+										<FriendButton userId={r.user.id} state={r.friendship} />
+									{/if}
+								{/snippet}
+							</UserRow>
 						</li>
 					{/each}
 				</ul>
@@ -61,8 +61,11 @@
 				<ul class="people">
 					{#each incoming as u (u.id)}
 						<li>
-							<a href="/u/{u.handle}" class="who"><Avatar user={u} size={40} /><strong>{u.display_name}</strong></a>
-							<FriendButton userId={u.id} state="incoming" />
+							<UserRow user={u} size={40} bold>
+								{#snippet trailing()}
+									<FriendButton userId={u.id} state="incoming" />
+								{/snippet}
+							</UserRow>
 						</li>
 					{/each}
 				</ul>
@@ -74,8 +77,11 @@
 				<ul class="people">
 					{#each requests.outgoing as u (u.id)}
 						<li>
-							<a href="/u/{u.handle}" class="who"><Avatar user={u} size={40} /><strong>{u.display_name}</strong></a>
-							<FriendButton userId={u.id} state="outgoing" />
+							<UserRow user={u} size={40} bold>
+								{#snippet trailing()}
+									<FriendButton userId={u.id} state="outgoing" />
+								{/snippet}
+							</UserRow>
 						</li>
 					{/each}
 				</ul>
@@ -109,19 +115,6 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--s3);
-	}
-	.people li {
-		display: flex;
-		align-items: center;
-		gap: var(--s2);
-	}
-	.who {
-		display: flex;
-		flex: 1;
-		align-items: center;
-		gap: var(--s3);
-		min-width: 0;
-		text-decoration: none;
 	}
 	.grid {
 		display: grid;

@@ -1,13 +1,16 @@
 <script lang="ts">
+	import { SquarePen } from '@lucide/svelte';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api.ts';
 	import { monthDay } from '#lib/format.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import type { Event, UserRef } from '#lib/types.ts';
-	import Avatar from './Avatar.svelte';
+	import { live } from '#lib/realtime.svelte.ts';
+	import type { Conversation, Event, UserRef } from '#lib/types.ts';
+	import { Badge, Button, Card, UserRow } from '#lib/ui/index.ts';
 
 	let events = $state<Event[]>([]);
 	let requests = $state<UserRef[]>([]);
+	let convos = $state<Conversation[]>([]);
 
 	onMount(async () => {
 		const [ev, rq] = await Promise.all([
@@ -18,6 +21,12 @@
 		requests = rq.incoming;
 	});
 
+	// Loads on mount, and again when the unread total changes so the per-conversation counts follow
+	$effect(() => {
+		void live.messages;
+		api<Conversation[]>('/conversations').then((cv) => (convos = cv.slice(0, 6)));
+	});
+
 	async function accept(u: UserRef) {
 		await api(`/friends/${u.id}`, { method: 'POST' });
 		requests = requests.filter((r) => r.id !== u.id);
@@ -25,21 +34,49 @@
 </script>
 
 {#if requests.length}
-	<section>
-		<h3>{m.requests_rail()}</h3>
+	<Card title={m.requests_rail()} href="/friends">
 		<ul>
 			{#each requests as u (u.id)}
-				<li class="row">
-					<a class="row grow" href="/u/{u.handle}"><Avatar user={u} size={36} /> {u.display_name}</a>
-					<button class="btn sm primary" onclick={() => accept(u)}>{m.accept()}</button>
+				<li>
+					<UserRow user={u}>
+						{#snippet trailing()}
+							<Button size="sm" variant="primary" onclick={() => accept(u)}>{m.accept()}</Button>
+						{/snippet}
+					</UserRow>
 				</li>
 			{/each}
 		</ul>
-	</section>
+	</Card>
 {/if}
 
-<section>
-	<h3><a href="/events">{m.upcoming_rail()}</a></h3>
+<Card title={m.messages_title()} href="/messages">
+	{#snippet action()}
+		<Button variant="ghost" icon size="sm" href="/messages" aria-label={m.messages_title()}>
+			<SquarePen size={16} />
+		</Button>
+	{/snippet}
+	{#if convos.length}
+		<ul>
+			{#each convos as c (c.id)}
+				<li>
+					<UserRow
+						user={c.members[0] ?? { display_name: '?', avatar_id: null }}
+						href="/messages/{c.id}"
+						bold={c.unread > 0}
+					>
+						{#snippet trailing()}
+							<Badge count={c.unread} tone="soft" />
+						{/snippet}
+					</UserRow>
+				</li>
+			{/each}
+		</ul>
+	{:else}
+		<p class="small muted">{m.no_conversations()}</p>
+	{/if}
+</Card>
+
+<Card title={m.upcoming_rail()} href="/events">
 	{#if events.length}
 		<ul>
 			{#each events as e (e.id)}
@@ -56,16 +93,9 @@
 	{:else}
 		<p class="small muted">{m.nothing_here()}</p>
 	{/if}
-</section>
+</Card>
 
 <style>
-	h3 {
-		margin-bottom: var(--s3);
-		font-size: 17px;
-	}
-	h3 a {
-		text-decoration: none;
-	}
 	ul {
 		display: flex;
 		flex-direction: column;
@@ -74,14 +104,9 @@
 		padding: 0;
 		list-style: none;
 	}
-	.grow {
-		flex: 1;
-		min-width: 0;
-		font-weight: 500;
-		text-decoration: none;
-	}
 	.event {
 		display: flex;
+		align-items: center;
 		gap: var(--s3);
 		text-decoration: none;
 	}
@@ -91,24 +116,24 @@
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		width: 44px;
-		height: 48px;
-		border: 1px solid var(--line);
+		width: 40px;
+		height: 42px;
 		border-radius: var(--r-sm);
-		background: var(--surface);
+		background: var(--accent-soft);
 		color: var(--accent);
-		font-size: 11px;
+		font-size: 10px;
 		text-transform: lowercase;
 		line-height: 1.1;
 	}
 	.date b {
-		color: var(--ink);
-		font: 500 20px var(--serif);
+		font-size: 16px;
+		font-weight: 700;
 	}
 	.info {
 		display: flex;
 		flex-direction: column;
 		min-width: 0;
+		font-size: 14px;
 		line-height: 1.3;
 	}
 	.info strong {

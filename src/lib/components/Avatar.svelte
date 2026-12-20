@@ -5,7 +5,7 @@
 	let { user, size = 40 }: { user: Pick<UserRef, 'display_name' | 'avatar_id'>; size?: number } = $props();
 
 	// Initials on a muted tone picked from the name, so the same person always gets the same colour.
-	const tones = ['#d9c9b0', '#c7d1c0', '#cfc3d4', '#d6c0b8', '#bfcbd3', '#d4cdb6'];
+	const tones = ['#cfe0fb', '#d9d2fb', '#cdeedd', '#fbdcd0', '#f8e6b8', '#d3e6ee'];
 	const tone = $derived(tones[[...user.display_name].reduce((a, c) => a + c.charCodeAt(0), 0) % tones.length]);
 	const initials = $derived(
 		user.display_name
@@ -40,7 +40,7 @@
 		object-fit: cover;
 		display: inline-grid;
 		place-items: center;
-		color: #2b2721;
+		color: #1d2433;
 		font: 600 calc(var(--size) * 0.38) / 1 var(--sans);
 	}
 </style>

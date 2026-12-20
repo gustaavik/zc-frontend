@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Ellipsis, MessageCircle, Repeat2 } from '@lucide/svelte';
+	import { MessageCircle, Repeat2 } from '@lucide/svelte';
 	import { untrack } from 'svelte';
 	import { api, errorText } from '#lib/api.ts';
 	import { m } from '#lib/paraglide/messages.js';
@@ -13,6 +13,7 @@
 	import Time from './Time.svelte';
 	import Verified from './Verified.svelte';
 	import { glyph } from './reactions.ts';
+	import { Menu } from '#lib/ui/index.ts';
 
 	let {
 		post = $bindable(),
@@ -22,7 +23,6 @@
 	}: { post: Post; me: string; ondelete?: () => void; openComments?: boolean } = $props();
 
 	let showComments = $state(untrack(() => openComments));
-	let menu = $state(false);
 	let editing = $state(false);
 	let draft = $state('');
 	let sharing = $state(false);
@@ -49,7 +49,6 @@
 	}
 
 	async function remove() {
-		menu = false;
 		if (!confirm(m.confirm_delete())) return;
 		await api(`/posts/${post.id}`, { method: 'DELETE' });
 		ondelete?.();
@@ -92,23 +91,14 @@
 				{/if}</a
 			>
 		</div>
-		<div class="menu-wrap">
-			<button class="btn ghost icon" aria-label={m.nav_more()} aria-expanded={menu} onclick={() => (menu = !menu)}>
-				<Ellipsis size={18} />
-			</button>
-			{#if menu}
-				<div class="menu card" role="menu">
-					{#if post.author.id === me}
-						<button role="menuitem" onclick={() => ((draft = post.body), (editing = true), (menu = false))}>
-							{m.edit()}
-						</button>
-						<button role="menuitem" class="danger" onclick={remove}>{m.delete()}</button>
-					{:else}
-						<button role="menuitem" onclick={() => ((reporting = true), (menu = false))}>{m.report()}</button>
-					{/if}
-				</div>
+		<Menu label={m.nav_more()}>
+			{#if post.author.id === me}
+				<button role="menuitem" onclick={() => ((draft = post.body), (editing = true))}>{m.edit()}</button>
+				<button role="menuitem" class="danger" onclick={remove}>{m.delete()}</button>
+			{:else}
+				<button role="menuitem" onclick={() => (reporting = true)}>{m.report()}</button>
 			{/if}
-		</div>
+		</Menu>
 	</header>
 
 	{#if editing}
@@ -231,13 +221,11 @@
 		overflow-wrap: anywhere;
 	}
 	.big {
-		font-family: var(--serif);
-		font-size: 22px;
-		line-height: 1.3;
-		font-variation-settings: "opsz" 36;
+		font-size: 20px;
+		line-height: 1.35;
 	}
 	.media {
-		margin-bottom: var(--s2);
+		padding: 0 var(--s4) var(--s3);
 	}
 	.shared {
 		display: flex;
@@ -267,43 +255,12 @@
 	footer {
 		display: flex;
 		gap: var(--s1);
-		padding: var(--s1) var(--s2);
+		margin: 0 var(--s4);
+		padding: var(--s2) 0;
 		border-top: 1px solid var(--line);
 	}
-	footer > :global(*) {
-		flex: 1;
-	}
 	footer :global(.btn) {
-		width: 100%;
-	}
-	.menu-wrap {
-		position: relative;
-	}
-	.menu {
-		position: absolute;
-		right: 0;
-		top: 100%;
-		z-index: 10;
-		min-width: 160px;
-		padding: var(--s1);
-		box-shadow: 0 6px 20px rgb(0 0 0 / 0.1);
-	}
-	.menu button {
-		display: block;
-		width: 100%;
-		padding: var(--s2) var(--s3);
-		border: 0;
-		border-radius: var(--r-sm);
-		background: none;
-		color: var(--ink);
-		font: 15px var(--sans);
-		text-align: left;
-		cursor: pointer;
-	}
-	.menu button:hover {
-		background: var(--sunk);
-	}
-	.menu .danger {
-		color: var(--danger);
+		color: var(--ink-2);
+		font-weight: 500;
 	}
 </style>

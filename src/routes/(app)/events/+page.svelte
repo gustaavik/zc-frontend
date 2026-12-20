@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Tabs } from '#lib/ui/index.ts';
 	import EventRow from '#lib/components/EventRow.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { PageProps } from './$types';
@@ -18,11 +19,7 @@
 	<a class="btn primary" href="/events/new">{m.new_event()}</a>
 </div>
 
-<nav class="tabs">
-	{#each tabs as [key, label] (key)}
-		<a href="?tab={key}" aria-current={data.tab === key ? 'page' : undefined}>{label}</a>
-	{/each}
-</nav>
+<Tabs items={tabs.map(([key, label]) => ({ href: `?tab=${key}`, label, current: data.tab === key }))} />
 
 <div class="list stack">
 	{#each data.events as e (e.id)}

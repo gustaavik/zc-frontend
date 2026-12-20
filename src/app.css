@@ -1,22 +1,24 @@
-@import "@fontsource-variable/fraunces";
 @import "@fontsource-variable/schibsted-grotesk";
 
 :root {
-	--paper: #f4f1e9;
-	--surface: #fffdf8;
-	--sunk: #ece7dc;
-	--ink: #1c1a17;
-	--ink-2: #4a453d;
-	--muted: #7a7368;
-	--line: #e0d9cb;
-	--accent: #a63d22;
-	--accent-soft: #f3e1d9;
-	--on-accent: #fffdf8;
-	--ok: #2f6b3f;
-	--danger: #a32020;
+	--paper: #f3f4f7;
+	--surface: #ffffff;
+	--sunk: #f3f4f7;
+	--ink: #16181d;
+	--ink-2: #464a53;
+	--muted: #80858f;
+	--line: #e9ebef;
+	--accent: #1668dc; /* 4.9:1 with white text */
+	--accent-2: #1259bf;
+	--accent-soft: #e7f0fd;
+	--on-accent: #ffffff;
+	--ok: #22a45d;
+	--danger: #e5484d;
+	--violet: #7c5cf0;
 
-	--serif: "Fraunces Variable", Georgia, serif;
 	--sans: "Schibsted Grotesk Variable", system-ui, sans-serif;
+	/* headings used the serif; the redesign is one sans throughout */
+	--serif: var(--sans);
 
 	--s1: 4px;
 	--s2: 8px;
@@ -26,8 +28,9 @@
 	--s6: 32px;
 	--s7: 48px;
 
-	--r-sm: 8px;
-	--r: 12px;
+	--r-sm: 10px;
+	--r: 16px;
+	--r-pill: 999px;
 
 	--ease: cubic-bezier(0.2, 0, 0, 1);
 
@@ -36,18 +39,20 @@
 
 @media (prefers-color-scheme: dark) {
 	:root {
-		--paper: #151411;
-		--surface: #1d1b18;
-		--sunk: #26231f;
-		--ink: #ede8de;
-		--ink-2: #c9c2b5;
-		--muted: #958d80;
-		--line: #322e29;
-		--accent: #e07b58;
-		--accent-soft: #3a261e;
-		--on-accent: #151411;
-		--ok: #7fbf8e;
-		--danger: #f08080;
+		--paper: #0f1115;
+		--surface: #181b21;
+		--sunk: #22262e;
+		--ink: #eceef2;
+		--ink-2: #c3c7cf;
+		--muted: #8b909a;
+		--line: #262a32;
+		--accent: #2a74e2;
+		--accent-2: #3d84ec;
+		--accent-soft: #1a2b45;
+		--on-accent: #ffffff;
+		--ok: #4cc07f;
+		--danger: #f2777a;
+		--violet: #9b82f5;
 	}
 }
 
@@ -72,21 +77,19 @@ body {
 h1,
 h2,
 h3 {
-	font-family: var(--serif);
-	font-weight: 500;
-	font-variation-settings: "opsz" 48;
-	line-height: 1.15;
+	font-weight: 600;
+	line-height: 1.2;
 	margin: 0;
-	letter-spacing: -0.01em;
+	letter-spacing: -0.015em;
 }
 h1 {
-	font-size: 32px;
+	font-size: 26px;
 }
 h2 {
-	font-size: 22px;
+	font-size: 19px;
 }
 h3 {
-	font-size: 18px;
+	font-size: 16px;
 }
 
 p {
@@ -162,7 +165,7 @@ video {
 	border-radius: var(--r-sm);
 	background: var(--surface);
 	color: var(--ink);
-	font: 500 15px / 1 var(--sans);
+	font: 500 14px / 1 var(--sans);
 	text-decoration: none;
 	cursor: pointer;
 	white-space: nowrap;
@@ -184,18 +187,24 @@ video {
 	border-color: var(--line);
 	color: var(--muted);
 }
-.btn.primary {
-	background: var(--ink);
-	border-color: var(--ink);
-	color: var(--paper);
-}
-.btn.primary:hover {
-	background: var(--ink-2);
-}
+.btn.primary,
 .btn.accent {
 	background: var(--accent);
 	border-color: var(--accent);
 	color: var(--on-accent);
+}
+.btn.primary:hover,
+.btn.accent:hover {
+	background: var(--accent-2);
+	border-color: var(--accent-2);
+}
+.btn.soft {
+	background: var(--accent-soft);
+	border-color: transparent;
+	color: var(--accent);
+}
+.btn.soft:hover {
+	background: color-mix(in srgb, var(--accent-soft) 70%, var(--accent) 12%);
 }
 .btn.ghost {
 	background: none;
@@ -207,6 +216,9 @@ video {
 }
 .btn.danger {
 	color: var(--danger);
+}
+.btn.icon.round {
+	border-radius: var(--r-pill);
 }
 .btn.sm {
 	height: 32px;
@@ -236,10 +248,10 @@ input:not([type="checkbox"], [type="radio"], [type="file"]),
 textarea,
 select {
 	width: 100%;
-	padding: 6px 12px; /* 36px tall, like buttons */
-	border: 1px solid var(--line);
+	padding: 7px 12px; /* 36px tall, like buttons */
+	border: 1px solid transparent;
 	border-radius: var(--r-sm);
-	background: var(--surface);
+	background: var(--sunk);
 	color: var(--ink);
 	font: 400 16px / 1.4 var(--sans);
 }
@@ -247,7 +259,8 @@ input:focus,
 textarea:focus,
 select:focus {
 	outline: none;
-	border-color: var(--ink-2);
+	border-color: var(--accent);
+	background: var(--surface);
 }
 textarea {
 	resize: vertical;
@@ -272,7 +285,7 @@ textarea {
 	border-bottom: 2px solid transparent;
 	background: none;
 	color: var(--muted);
-	font: 500 15px var(--sans);
+	font: 500 14px var(--sans);
 	text-decoration: none;
 	cursor: pointer;
 }
@@ -280,6 +293,7 @@ textarea {
 .tabs [aria-selected="true"] {
 	color: var(--ink);
 	border-bottom-color: var(--ink);
+	font-weight: 600;
 }
 
 /* Figures that sit in columns or change in place; this font also widens punctuation in tabular mode, so not on body text */
@@ -293,12 +307,19 @@ textarea {
 	min-width: 18px;
 	padding: 1px 6px;
 	border-radius: 9px;
-	background: var(--accent);
-	color: var(--on-accent);
+	background: var(--danger);
+	color: #fff;
 	font-size: 12px;
 	font-weight: 600;
 	text-align: center;
 	line-height: 16px;
+}
+.badge.violet {
+	background: var(--violet);
+}
+.badge.soft {
+	background: var(--accent-soft);
+	color: var(--accent);
 }
 
 .page-head {

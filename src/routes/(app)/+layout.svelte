@@ -1,13 +1,14 @@
 <script lang="ts">
-	import Logo from '#lib/components/Logo.svelte';
 	import {
 		Bell,
+		ChevronDown,
 		CalendarDays,
 		House,
-		Menu,
+		Menu as MenuIcon,
 		MessageSquare,
 		Search,
 		Settings,
+		Shield,
 		Store,
 		Users,
 		UsersRound
@@ -18,7 +19,9 @@
 	import { forget } from '#lib/e2e.svelte.ts';
 	import { api, errorText } from '#lib/api.ts';
 	import Avatar from '#lib/components/Avatar.svelte';
+	import Logo from '#lib/components/Logo.svelte';
 	import Rail from '#lib/components/Rail.svelte';
+	import { Button, Menu, NavItem, SearchField } from '#lib/ui/index.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale, setLocale } from '#lib/paraglide/runtime.js';
 	import { connect, disconnect, live } from '#lib/realtime.svelte.ts';
@@ -68,45 +71,72 @@
 	]);
 	const active = (href: string) => (href === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(href));
 	const tabs = $derived([nav[0], nav[2], nav[4], nav[5]]);
-
-	let q = $state('');
 </script>
 
 <div class="shell">
-	<aside class="side">
-		<a class="mark" href="/" aria-label="Zencial"><Logo /></a>
-		<nav>
-			{#each nav as item (item.href)}
-				<a href={item.href} aria-current={active(item.href) ? 'page' : undefined}>
-					<item.icon size={20} strokeWidth={1.75} />
-					<span>{item.label}</span>
-					{#if item.count}
-						<span class="badge">{item.count}</span>
-					{/if}
-				</a>
-			{/each}
-		</nav>
-		<div class="me">
-			<a class="who" href="/u/{data.me.handle}">
-				<Avatar user={data.me} size={32} />
-				<span>{data.me.display_name}</span>
-			</a>
-			<a class="btn ghost icon" href="/settings" aria-label={m.nav_settings()}><Settings size={18} /></a>
-		</div>
-	</aside>
-
 	<header class="top">
 		<a class="mark" href="/" aria-label="Zencial"><Logo /></a>
-		<div class="row">
-			<a class="btn ghost icon" href="/search" aria-label={m.nav_search()}><Search size={20} /></a>
-			<a class="btn ghost icon bell" href="/notifications" aria-label={m.nav_notifications()}>
-				<Bell size={20} />
+		<div class="top-search">
+			<SearchField
+				placeholder={m.search_placeholder()}
+				label={m.nav_search()}
+				onsubmit={(q) => goto(`/search?q=${encodeURIComponent(q)}`)}
+			/>
+		</div>
+		<div class="row top-actions">
+			<Button variant="ghost" icon round href="/search" class="mobile-only" aria-label={m.nav_search()}>
+				<Search size={20} />
+			</Button>
+			<Button icon href="/notifications" class="bell" aria-label={m.nav_notifications()}>
+				<Bell size={18} />
 				{#if live.notifications}
 					<span class="badge">{live.notifications}</span>
 				{/if}
-			</a>
+			</Button>
+			<Button icon href="/messages" class="bell desktop-only" aria-label={m.nav_messages()}>
+				<MessageSquare size={18} />
+				{#if live.messages}
+					<span class="badge">{live.messages}</span>
+				{/if}
+			</Button>
+			<div class="desktop-only">
+				<Menu label={m.nav_profile()}>
+					{#snippet trigger()}
+						<Avatar user={data.me} size={32} />
+						<span class="me-name">{data.me.display_name}</span>
+						<ChevronDown size={16} />
+					{/snippet}
+					<a role="menuitem" href="/u/{data.me.handle}">{m.nav_profile()}</a>
+					<a role="menuitem" href="/settings">{m.nav_settings()}</a>
+					<button role="menuitem" class="danger" onclick={logout}>{m.logout()}</button>
+				</Menu>
+			</div>
 		</div>
 	</header>
+
+	<aside class="side">
+		<a class="card profile" href="/u/{data.me.handle}">
+			<Avatar user={data.me} size={44} />
+			<span class="txt">
+				<strong>{data.me.display_name}</strong>
+				<span class="small muted">@{data.me.handle}</span>
+			</span>
+		</a>
+		<nav class="card nav">
+			{#each nav as item (item.href)}
+				<NavItem href={item.href} label={item.label} icon={item.icon} count={item.count} current={active(item.href)} />
+			{/each}
+			<hr>
+			<NavItem href="/settings" label={m.nav_settings()} icon={Settings} current={active('/settings')} />
+			{#if data.me.is_admin}
+				<NavItem href="/admin" label={m.admin_title()} icon={Shield} current={active('/admin')} />
+			{/if}
+		</nav>
+		<p class="foot small muted">
+			<a href="/privacy">{m.footer_privacy()}</a> · <a href="/terms">{m.footer_terms()}</a><br>
+			Zencial · {m.hosted_eu()}
+		</p>
+	</aside>
 
 	<main>
 		{#if !data.me.email_verified}
@@ -126,21 +156,7 @@
 	</main>
 
 	<aside class="rail">
-		<form
-			class="search"
-			role="search"
-			onsubmit={(e) => {
-				e.preventDefault();
-				goto(`/search?q=${encodeURIComponent(q)}`);
-			}}
-		>
-			<Search size={16} />
-			<input bind:value={q} placeholder={m.search_placeholder()} aria-label={m.nav_search()}>
-		</form>
 		<Rail />
-		<p class="foot small muted">
-			<a href="/privacy">{m.footer_privacy()}</a> · <a href="/terms">{m.footer_terms()}</a> · {m.hosted_eu()}
-		</p>
 	</aside>
 
 	<nav class="tabbar">
@@ -154,7 +170,7 @@
 			</a>
 		{/each}
 		<button onclick={() => (sheet = !sheet)} aria-expanded={sheet}>
-			<Menu size={22} strokeWidth={1.75} />
+			<MenuIcon size={22} strokeWidth={1.75} />
 			<span>{m.nav_more()}</span>
 		</button>
 	</nav>
@@ -168,6 +184,7 @@
 			>
 			<a href="/friends" onclick={() => (sheet = false)}><Users size={20} /> {m.nav_friends()}</a>
 			<a href="/events" onclick={() => (sheet = false)}><CalendarDays size={20} /> {m.nav_events()}</a>
+			<a href="/notifications" onclick={() => (sheet = false)}><Bell size={20} /> {m.nav_notifications()}</a>
 			<a href="/settings" onclick={() => (sheet = false)}><Settings size={20} /> {m.nav_settings()}</a>
 			<button onclick={logout}>{m.logout()}</button>
 		</div>
@@ -184,19 +201,17 @@
 		margin-bottom: var(--s4);
 		padding: var(--s3) var(--s4);
 		border: 1px solid var(--line);
-		border-radius: 12px;
-		background: var(--sunk);
+		border-radius: var(--r);
+		background: var(--accent-soft);
 	}
 	.shell {
-		--side: 240px;
+		--side: 260px;
 		--rail: 300px;
 		min-height: 100dvh;
 	}
 	.mark {
-		font: 600 26px / 1 var(--serif);
-		font-variation-settings: "opsz" 144;
+		font: 700 22px / 1 var(--sans);
 		letter-spacing: -0.03em;
-		color: var(--accent);
 		text-decoration: none;
 	}
 	main {
@@ -206,11 +221,7 @@
 		padding: var(--s4) var(--s3) 96px;
 	}
 
-	/* Mobile: top bar + bottom tabs */
-	.side,
-	.rail {
-		display: none;
-	}
+	/* Top bar: on mobile logo + icons; from 900px also the search field and account menu */
 	.top {
 		position: sticky;
 		top: 0;
@@ -218,19 +229,34 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
+		gap: var(--s4);
 		padding: var(--s2) var(--s3) var(--s2) var(--s4);
-		background: color-mix(in srgb, var(--paper) 92%, transparent);
+		background: color-mix(in srgb, var(--surface) 92%, transparent);
 		backdrop-filter: blur(8px);
 		border-bottom: 1px solid var(--line);
 	}
-	.bell {
+	.top-search,
+	.side,
+	.rail,
+	.top :global(.desktop-only) {
+		display: none;
+	}
+	.top-actions {
+		gap: var(--s2);
+	}
+	.top :global(.bell) {
 		position: relative;
+		border-radius: var(--r-sm);
 	}
-	.bell .badge {
+	.top :global(.bell .badge) {
 		position: absolute;
-		top: 2px;
-		right: 0;
+		top: -4px;
+		right: -6px;
 	}
+	.me-name {
+		font-weight: 600;
+	}
+
 	.tabbar {
 		position: fixed;
 		inset: auto 0 0;
@@ -257,7 +283,7 @@
 		cursor: pointer;
 	}
 	.tabbar [aria-current="page"] {
-		color: var(--ink);
+		color: var(--accent);
 	}
 	.tabbar .dot {
 		position: absolute;
@@ -268,7 +294,7 @@
 		position: fixed;
 		inset: 0;
 		z-index: 30;
-		background: rgb(20 18 15 / 0.4);
+		background: rgb(15 17 21 / 0.4);
 	}
 	.sheet {
 		position: fixed;
@@ -278,7 +304,7 @@
 		flex-direction: column;
 		padding: var(--s3) var(--s3) calc(var(--s4) + env(safe-area-inset-bottom));
 		background: var(--surface);
-		border-radius: 16px 16px 0 0;
+		border-radius: var(--r) var(--r) 0 0;
 	}
 	.sheet a,
 	.sheet button {
@@ -298,123 +324,118 @@
 		color: var(--danger);
 	}
 
-	/* Tablet and up: sidebar */
+	/* Tablet and up: top bar with search, sidebar of cards */
 	@media (min-width: 900px) {
-		.top,
 		.tabbar,
 		.sheet,
-		.scrim {
+		.scrim,
+		.top :global(.mobile-only) {
 			display: none;
+		}
+		.top :global(.desktop-only) {
+			display: inline-flex;
+		}
+		.top {
+			/* the bar sits in the centred grid; paint its background and bottom line out to the screen edges */
+			border-bottom: 0;
+			border-image: linear-gradient(var(--surface) calc(100% - 1px), var(--line) 0) fill 0 / 0 / 0 100vmax;
+			backdrop-filter: none;
+			display: grid;
+			grid-template-columns: var(--side) minmax(0, 640px) auto;
+			justify-content: center;
+			gap: var(--s5);
+			padding: var(--s3) var(--s5);
+		}
+		.top-search {
+			display: block;
+			max-width: 360px;
+		}
+		.top-actions {
+			justify-content: flex-end;
 		}
 		.shell {
 			display: grid;
 			grid-template-columns: var(--side) minmax(0, 640px);
+			grid-template-rows: auto 1fr;
 			justify-content: center;
-			gap: var(--s5);
+			column-gap: var(--s5);
+		}
+		.top {
+			grid-column: 1 / -1;
 		}
 		main {
 			padding: var(--s5) 0 var(--s7);
 		}
 		.side {
 			position: sticky;
-			top: 0;
+			top: 65px;
 			display: flex;
 			flex-direction: column;
-			gap: var(--s5);
-			height: 100dvh;
-			padding: var(--s5) var(--s3) var(--s4);
+			gap: var(--s4);
+			height: calc(100dvh - 65px);
+			padding: var(--s5) 0 var(--s4);
+			overflow-y: auto;
 		}
-		.side .mark {
-			padding-left: var(--s3);
-		}
-		.side nav {
-			display: flex;
-			flex-direction: column;
-			gap: 2px;
-		}
-		.side nav a {
+		.profile {
 			display: flex;
 			align-items: center;
 			gap: var(--s3);
-			height: 36px;
-			padding: 0 var(--s3);
-			border-radius: var(--r-sm);
-			color: var(--ink-2);
-			font-weight: 500;
+			padding: var(--s4);
 			text-decoration: none;
 		}
-		.side nav a:hover {
-			background: var(--sunk);
-		}
-		.side nav a[aria-current="page"] {
-			background: var(--surface);
-			color: var(--ink);
-			box-shadow: inset 0 0 0 1px var(--line);
-		}
-		.side nav .badge {
-			margin-left: auto;
-		}
-		.me {
+		.profile .txt {
 			display: flex;
-			align-items: center;
-			gap: var(--s1);
-			margin-top: auto;
-		}
-		.who {
-			display: flex;
-			flex: 1;
-			align-items: center;
-			gap: var(--s2);
+			flex-direction: column;
 			min-width: 0;
-			padding: var(--s2);
-			border-radius: var(--r-sm);
-			font-weight: 500;
-			text-decoration: none;
+			line-height: 1.3;
 		}
-		.who span {
+		.profile strong,
+		.profile .small {
 			overflow: hidden;
 			text-overflow: ellipsis;
 			white-space: nowrap;
 		}
-		.who:hover {
-			background: var(--sunk);
+		.nav {
+			display: flex;
+			flex-direction: column;
+			gap: 2px;
+			padding: var(--s3);
+		}
+		.nav hr {
+			width: 100%;
+			margin: var(--s2) 0;
+			border: 0;
+			border-top: 1px solid var(--line);
+		}
+		.foot {
+			padding: 0 var(--s3);
+			font-size: 12px;
+			line-height: 1.7;
+		}
+		.foot a {
+			color: inherit;
+			text-decoration: none;
+		}
+		.foot a:hover {
+			text-decoration: underline;
 		}
 	}
 
 	/* Desktop: plus right rail */
 	@media (min-width: 1180px) {
-		.shell {
+		.shell,
+		.top {
 			grid-template-columns: var(--side) minmax(0, 640px) var(--rail);
 		}
 		.rail {
 			position: sticky;
-			top: 0;
+			top: 65px;
 			display: flex;
 			flex-direction: column;
-			gap: var(--s5);
-			height: 100dvh;
+			gap: var(--s4);
+			height: calc(100dvh - 65px);
 			padding: var(--s5) 0;
 			overflow-y: auto;
-		}
-		.search {
-			display: flex;
-			align-items: center;
-			gap: var(--s2);
-			padding: 0 var(--s3);
-			border: 1px solid var(--line);
-			border-radius: var(--r-sm);
-			background: var(--surface);
-			color: var(--muted);
-		}
-		.search input {
-			border: 0;
-			height: 34px; /* 36px with the border, like every other control */
-			padding: 0;
-			background: none;
-			font-size: 15px;
-		}
-		.foot a {
-			color: inherit;
 		}
 	}
 </style>

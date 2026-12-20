@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Tabs } from '#lib/ui/index.ts';
 	import { Lock } from '@lucide/svelte';
 	import { untrack } from 'svelte';
 	import { invalidateAll } from '$app/navigation';
@@ -90,11 +91,7 @@
 			<p class="error">{error}</p>
 		{/if}
 	</div>
-	<nav class="tabs">
-		{#each tabs as [key, label] (key)}
-			<a href="?tab={key}" aria-current={data.tab === key ? 'page' : undefined} data-sveltekit-noscroll>{label}</a>
-		{/each}
-	</nav>
+	<Tabs noscroll items={tabs.map(([key, label]) => ({ href: `?tab=${key}`, label, current: data.tab === key }))} />
 </section>
 
 {#if !data.canSee}
@@ -218,7 +215,7 @@
 	.desc {
 		white-space: pre-wrap;
 	}
-	.tabs {
+	.head :global(.tabs) {
 		padding: 0 var(--s5);
 		border-bottom: 0;
 		border-top: 1px solid var(--line);

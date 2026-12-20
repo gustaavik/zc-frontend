@@ -1,8 +1,10 @@
 <script lang="ts">
 	import { ImagePlus, X } from '@lucide/svelte';
+	import { page } from '$app/state';
 	import { api, errorText, upload } from '#lib/api.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { Media, Post } from '#lib/types.ts';
+	import Avatar from './Avatar.svelte';
 
 	let {
 		targetType = 'profile',
@@ -70,7 +72,13 @@
 </script>
 
 <form class="composer card" onsubmit={submit}>
-	<textarea bind:value={body} {placeholder} rows="3" aria-label={placeholder} maxlength="10000"></textarea>
+	<div class="head">
+		{#if page.data.me}
+			<Avatar user={page.data.me} size={40} />
+		{/if}
+		<textarea bind:value={body} {placeholder} rows="1" aria-label={placeholder} maxlength="10000"></textarea>
+		<button class="btn soft post-btn" disabled={!canPost}>{busy ? m.posting() : m.post()}</button>
+	</div>
 
 	{#if files.length}
 		<ul class="files">
@@ -99,9 +107,9 @@
 		</ul>
 	{/if}
 
-	<div class="spread">
+	<div class="chips">
 		<label class="btn ghost sm attach">
-			<ImagePlus size={18} />
+			<ImagePlus size={18} class="ic" />
 			<span>{m.add_media()}</span>
 			<input
 				type="file"
@@ -112,7 +120,6 @@
 				disabled={files.length >= 10}
 			>
 		</label>
-		<button class="btn primary sm" disabled={!canPost}>{busy ? m.posting() : m.post()}</button>
 	</div>
 	{#if error}
 		<p class="error">{error}</p>
@@ -124,15 +131,38 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--s3);
-		padding: var(--s3) var(--s4);
+		padding: var(--s4);
+	}
+	.head {
+		display: flex;
+		align-items: flex-start;
+		gap: var(--s3);
 	}
 	textarea {
-		border: 0;
-		padding: var(--s2) 0;
-		min-height: 64px;
-		background: none;
+		flex: 1;
+		min-height: 40px;
+		padding: 9px 14px;
+		border-radius: var(--r-sm);
 		resize: none;
 		field-sizing: content;
+		font-size: 15px;
+	}
+	.post-btn {
+		height: 40px;
+		padding: 0 var(--s5);
+	}
+	.post-btn:disabled {
+		opacity: 0.6;
+	}
+	.chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--s2);
+		padding-top: var(--s3);
+		border-top: 1px solid var(--line);
+	}
+	.chips :global(.ic) {
+		color: var(--accent);
 	}
 	.attach {
 		flex-direction: row;

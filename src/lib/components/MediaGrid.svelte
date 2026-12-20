@@ -63,7 +63,7 @@
 	.grid {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
-		gap: 2px;
+		gap: var(--s2);
 	}
 	.grid.three .cell:first-child {
 		grid-row: span 2;
@@ -72,6 +72,7 @@
 		position: relative;
 		aspect-ratio: 1;
 		overflow: hidden;
+		border-radius: var(--r-sm);
 		background: var(--sunk);
 	}
 	.three .cell:first-child {
@@ -95,11 +96,13 @@
 	.single {
 		width: 100%;
 		max-height: 560px;
+		border-radius: var(--r-sm);
 		object-fit: contain;
 		background: var(--sunk);
 	}
 	video {
 		width: 100%;
+		border-radius: var(--r-sm);
 		background: #000;
 	}
 	.more {
