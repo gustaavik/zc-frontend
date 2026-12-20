@@ -5,10 +5,22 @@ SvelteKit 3 (Svelte 5, adapter-node) with bun. Danish and English via Paraglide 
 ```sh
 bun install
 bun run dev      # http://localhost:5173, proxies /api (and the WebSocket) to the Go API on :8080
-bun run check    # types
+bun run check    # types (after editing messages/*.json, compile them first, see below)
+bun test         # unit tests in tests/ (bun:test); tests/svelte.ts lets them import *.svelte.ts modules
 bun run format   # Biome: tabs, single quotes, 120 columns (biome.json); `format:check` for CI
 bun run build    # production build in build/, run with `bun build/index.js`
 ```
 
-Server-side loads call the API directly at `API_URL` (default `http://localhost:8080`, `http://api:8080` in Docker), forwarding the session cookie.
+Server-side loads call the API directly at `API_URL` (default `http://localhost:8080`, `http://api:8080` in the cluster), forwarding the session cookie.
 Language follows the `zc_locale` cookie and the account setting.
+
+Translations: add every string to both `messages/da.json` and `messages/en.json`. `bun run dev` and `build` compile
+them; for `bun run check` on its own, run `bunx paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide`.
+API error codes are message keys too: the API's `core.Invalid("x")` is shown as `m.err_x()`.
+
+Private messages are end-to-end encrypted in the browser (`src/lib/e2e.svelte.ts`: X-Wing post-quantum keys, AES-GCM,
+private key sealed with an Argon2id passphrase). The server never sees plaintext, so anything that reads message
+bodies (previews, search, attachments) has to happen here. `tests/e2e.test.ts` covers it.
+
+Deploy: production runs on k3s with the API; `../deploy/deploy.sh` builds this folder's `Dockerfile` and ships it.
+See the deploy section in `../backend/README.md`. In production `ORIGIN` must be the public URL (`https://zencial.net`).
