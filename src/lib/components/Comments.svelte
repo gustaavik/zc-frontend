@@ -126,7 +126,7 @@
 	}
 	.bubble {
 		padding: var(--s2) var(--s3);
-		border-radius: 14px;
+		border-radius: 12px;
 		background: var(--sunk);
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;

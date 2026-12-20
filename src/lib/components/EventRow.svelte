@@ -52,7 +52,7 @@
 	}
 	.date b {
 		color: var(--ink);
-		font: 600 24px var(--serif);
+		font: 500 24px var(--serif);
 	}
 	.txt {
 		display: flex;

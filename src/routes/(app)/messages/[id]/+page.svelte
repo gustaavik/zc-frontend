@@ -195,7 +195,7 @@
 		display: flex;
 		flex: 1;
 		flex-direction: column;
-		gap: 3px;
+		gap: var(--s1);
 		padding: var(--s4);
 		overflow-y: auto;
 	}
@@ -220,7 +220,7 @@
 	}
 	.bubble {
 		max-width: min(78%, 440px);
-		border-radius: 18px;
+		border-radius: 16px;
 		background: var(--sunk);
 		overflow: hidden;
 	}
@@ -228,13 +228,24 @@
 		background: var(--ink);
 		color: var(--paper);
 	}
+	.bubble:has(.media) {
+		max-width: min(78%, 320px);
+	}
 	.bubble p {
-		padding: 8px 14px;
+		padding: var(--s2) var(--s4);
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;
 	}
 	.media {
 		min-width: 200px;
+	}
+	/* In a bubble the image sets the size: no letterbox around it */
+	.media :global(.single) {
+		width: auto;
+		height: auto;
+		max-width: 100%;
+		max-height: 320px;
+		background: none;
 	}
 	.composer {
 		display: flex;
@@ -244,10 +255,10 @@
 		border-top: 1px solid var(--line);
 	}
 	.composer textarea {
-		min-height: 38px;
+		min-height: 40px;
 		max-height: 160px;
-		padding: 8px 14px;
-		border-radius: 19px;
+		padding: var(--s2) var(--s4);
+		border-radius: 20px;
 		resize: none;
 		field-sizing: content;
 	}

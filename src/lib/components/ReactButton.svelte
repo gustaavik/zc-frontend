@@ -93,8 +93,8 @@
 		box-shadow: 0 6px 20px rgb(0 0 0 / 0.12);
 	}
 	.picker button {
-		width: 38px;
-		height: 38px;
+		width: 40px;
+		height: 40px;
 		border: 0;
 		border-radius: 50%;
 		background: none;

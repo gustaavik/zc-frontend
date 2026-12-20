@@ -48,7 +48,7 @@
 	.field {
 		display: flex;
 		flex-direction: column;
-		gap: 6px;
+		gap: var(--s2);
 		align-items: start;
 	}
 	.lbl {
@@ -74,7 +74,7 @@
 	}
 	.tag {
 		padding: 2px 8px;
-		border-radius: 10px;
+		border-radius: var(--r-sm);
 		background: rgb(0 0 0 / 0.55);
 		color: #fff;
 		font-size: 12px;

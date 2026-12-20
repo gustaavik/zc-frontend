@@ -66,7 +66,6 @@ body {
 	background: var(--paper);
 	color: var(--ink);
 	font: 400 16px / 1.5 var(--sans);
-	font-variant-numeric: tabular-nums;
 	-webkit-font-smoothing: antialiased;
 }
 
@@ -74,7 +73,7 @@ h1,
 h2,
 h3 {
 	font-family: var(--serif);
-	font-weight: 600;
+	font-weight: 500;
 	font-variation-settings: "opsz" 48;
 	line-height: 1.15;
 	margin: 0;
@@ -178,6 +177,13 @@ video {
 	opacity: 0.55;
 	cursor: default;
 }
+/* A faded ink block reads as a grey slab; disabled primaries step back to the sunk surface instead */
+.btn.primary:disabled {
+	opacity: 1;
+	background: var(--sunk);
+	border-color: var(--line);
+	color: var(--muted);
+}
 .btn.primary {
 	background: var(--ink);
 	border-color: var(--ink);
@@ -230,7 +236,7 @@ input:not([type="checkbox"], [type="radio"], [type="file"]),
 textarea,
 select {
 	width: 100%;
-	padding: 7px 12px;
+	padding: 6px 12px; /* 36px tall, like buttons */
 	border: 1px solid var(--line);
 	border-radius: var(--r-sm);
 	background: var(--surface);
@@ -274,6 +280,12 @@ textarea {
 .tabs [aria-selected="true"] {
 	color: var(--ink);
 	border-bottom-color: var(--ink);
+}
+
+/* Figures that sit in columns or change in place; this font also widens punctuation in tabular mode, so not on body text */
+.badge,
+.price {
+	font-variant-numeric: tabular-nums;
 }
 
 .badge {

@@ -40,7 +40,7 @@
 </div>
 
 <form class="filters" onsubmit={apply}>
-	<input type="search" bind:value={f.q} placeholder={m.search_placeholder()} aria-label={m.nav_search()} class="q">
+	<input type="search" bind:value={f.q} placeholder={m.find_listings()} aria-label={m.find_listings()} class="q">
 	<select class="cat" bind:value={f.category} onchange={() => apply()} aria-label={m.category()}>
 		<option value="">{m.all_categories()}</option>
 		{#each categories as c (c)}

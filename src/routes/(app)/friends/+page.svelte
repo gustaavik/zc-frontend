@@ -34,7 +34,7 @@
 				type="search"
 				bind:value={q}
 				oninput={search}
-				placeholder={m.search_placeholder()}
+				placeholder={m.find_people_ph()}
 				aria-label={m.find_people()}
 			>
 			{#if results.length}

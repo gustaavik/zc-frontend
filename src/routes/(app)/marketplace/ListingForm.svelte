@@ -119,7 +119,7 @@
 
 <style>
 	.photos-wrap {
-		gap: 6px;
+		gap: var(--s2);
 	}
 	.lbl {
 		font-size: 14px;
@@ -159,8 +159,8 @@
 		right: 4px;
 		display: grid;
 		place-items: center;
-		width: 22px;
-		height: 22px;
+		width: 24px;
+		height: 24px;
 		border: 0;
 		border-radius: 50%;
 		background: rgb(0 0 0 / 0.6);

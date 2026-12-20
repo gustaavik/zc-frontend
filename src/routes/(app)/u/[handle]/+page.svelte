@@ -29,8 +29,10 @@
 <svelte:head><title>{p.display_name} · Zencial</title></svelte:head>
 
 <section class="head card">
-	<div class="cover" style:background-image={p.cover_id ? `url(${mediaUrl(p.cover_id)})` : undefined}></div>
-	<div class="info">
+	{#if p.cover_id}
+		<div class="cover" style:background-image={`url(${mediaUrl(p.cover_id)})`}></div>
+	{/if}
+	<div class={['info', !p.cover_id && 'bare']}>
 		<div class="av"><Avatar user={p} size={96} /></div>
 		<div class="actions row">
 			{#if p.friendship === 'self'}
@@ -78,7 +80,14 @@
 	}
 	.info {
 		position: relative;
+		display: flow-root; /* keeps the avatar's negative margin inside, so the actions sit below the cover */
 		padding: 0 var(--s5) var(--s5);
+	}
+	.bare {
+		padding-top: var(--s5);
+	}
+	.bare .av {
+		margin-top: 0;
 	}
 	.av {
 		margin-top: -48px;
@@ -88,7 +97,7 @@
 	}
 	.actions {
 		position: absolute;
-		top: var(--s3);
+		top: var(--s4);
 		right: var(--s5);
 	}
 	h1 {

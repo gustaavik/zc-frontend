@@ -206,7 +206,7 @@
 		flex-direction: column;
 		align-items: center;
 		gap: 2px;
-		padding: var(--s2) 0 6px;
+		padding: var(--s2) 0;
 		border: 0;
 		background: none;
 		color: var(--muted);
@@ -360,13 +360,14 @@
 			gap: var(--s2);
 			padding: 0 var(--s3);
 			border: 1px solid var(--line);
-			border-radius: 20px;
+			border-radius: var(--r-sm);
 			background: var(--surface);
 			color: var(--muted);
 		}
 		.search input {
 			border: 0;
-			padding: 9px 0;
+			height: 34px; /* 36px with the border, like every other control */
+			padding: 0;
 			background: none;
 			font-size: 15px;
 		}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { ImageOff } from '@lucide/svelte';
 	import { mediaUrl } from '#lib/api.ts';
 	import { statusLabel } from '#lib/categories.ts';
 	import { price } from '#lib/format.ts';
@@ -11,6 +12,8 @@
 	<div class="img">
 		{#if l.media[0]}
 			<img src={mediaUrl(l.media[0].id)} alt="" loading="lazy">
+		{:else}
+			<ImageOff size={24} strokeWidth={1.5} aria-hidden="true" />
 		{/if}
 		{#if l.status !== 'active'}
 			<span class="status">{statusLabel(l.status)}</span>
@@ -38,6 +41,9 @@
 		border-radius: var(--r);
 		background: var(--sunk);
 		overflow: hidden;
+		display: grid;
+		place-items: center;
+		color: var(--muted);
 	}
 	.img img {
 		width: 100%;
@@ -59,7 +65,7 @@
 		font-weight: 600;
 	}
 	.price {
-		font: 600 18px var(--serif);
+		font: 500 18px var(--serif);
 	}
 	.title {
 		overflow: hidden;

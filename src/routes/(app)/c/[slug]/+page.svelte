@@ -57,7 +57,9 @@
 <svelte:head><title>{c.name} · Zencial</title></svelte:head>
 
 <section class="head card">
-	<div class="cover" style:background-image={c.cover_id ? `url(${mediaUrl(c.cover_id as string)})` : undefined}></div>
+	{#if c.cover_id}
+		<div class="cover" style:background-image={`url(${mediaUrl(c.cover_id as string)})`}></div>
+	{/if}
 	<div class="info stack">
 		<div class="spread">
 			<div>

@@ -36,7 +36,7 @@
 				goto(`/c?q=${encodeURIComponent(q)}`);
 			}}
 		>
-			<input type="search" bind:value={q} placeholder={m.search_placeholder()} aria-label={m.nav_search()}>
+			<input type="search" bind:value={q} placeholder={m.find_communities()} aria-label={m.find_communities()}>
 		</form>
 		<div class="list card list-divided">
 			{#each data.discover as c (c.id)}

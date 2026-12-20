@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { MapPin } from '@lucide/svelte';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { api, errorText, mediaUrl } from '#lib/api.ts';
 	import { categoryLabel, conditionLabel, statusLabel } from '#lib/categories.ts';
@@ -89,10 +88,9 @@
 					<span class="status">{statusLabel(l.status)}</span>
 				{/if}
 			</div>
-			<p class="small muted row wrap">
-				{categoryLabel(l.category)} · {conditionLabel(l.condition)}
-				{#if l.location}
-					· <MapPin size={14} /> {l.location}
+			<p class="small muted">
+				{categoryLabel(l.category)} · {conditionLabel(l.condition)}{#if l.location}
+					&nbsp;· {l.location}
 				{/if}
 				· <Time iso={l.created_at} />
 			</p>
@@ -185,10 +183,10 @@
 	}
 	.price {
 		margin-top: var(--s2);
-		font: 600 26px var(--serif);
+		font: 500 26px var(--serif);
 	}
 	.status {
-		padding: 4px 10px;
+		padding: var(--s1) var(--s3);
 		border-radius: var(--r-sm);
 		background: var(--ink);
 		color: var(--paper);
@@ -205,7 +203,7 @@
 		gap: var(--s2);
 	}
 	.buy .btn {
-		height: 46px;
+		height: 48px;
 		font-size: 16px;
 	}
 	.seller {

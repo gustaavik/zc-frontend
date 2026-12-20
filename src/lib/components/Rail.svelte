@@ -103,7 +103,7 @@
 	}
 	.date b {
 		color: var(--ink);
-		font: 600 19px var(--serif);
+		font: 500 20px var(--serif);
 	}
 	.info {
 		display: flex;

@@ -56,7 +56,7 @@
 	blockquote {
 		margin: 0;
 		padding: var(--s3) var(--s4);
-		border-left: 3px solid var(--line);
+		border-left: 4px solid var(--line);
 		background: var(--sunk);
 	}
 	.text {

@@ -21,7 +21,7 @@
 		display: inline-block;
 		margin-bottom: var(--s6);
 		color: var(--accent);
-		font: 600 26px var(--serif);
+		font: 500 26px var(--serif);
 		text-decoration: none;
 	}
 	.legal :global(h2) {

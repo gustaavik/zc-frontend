@@ -96,7 +96,7 @@
 		font-weight: 500;
 	}
 	.status {
-		padding: 4px 10px;
+		padding: var(--s1) var(--s3);
 		border-radius: var(--r-sm);
 		background: var(--sunk);
 		font-size: 14px;

@@ -48,7 +48,7 @@
 		border-radius: var(--r-sm);
 		background: var(--accent-soft) center / cover;
 		color: var(--accent);
-		font: 600 22px var(--serif);
+		font: 500 22px var(--serif);
 	}
 	.txt {
 		display: flex;
