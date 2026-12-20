@@ -3,13 +3,21 @@
 	import { invalidate } from '$app/navigation';
 	import Avatar from '#lib/components/Avatar.svelte';
 	import Time from '#lib/components/Time.svelte';
+	import { decrypt } from '#lib/e2e.svelte.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { onMessage } from '#lib/realtime.svelte.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 	onMount(() => onMessage(() => invalidate((u) => u.pathname === '/api/conversations')));
-	const names = (c: (typeof data.conversations)[number]) => c.members.map((u) => u.display_name).join(', ');
+	type Convo = (typeof data.conversations)[number];
+	const names = (c: Convo) => c.members.map((u) => u.display_name).join(', ');
+
+	async function preview({ id, last_message: x }: Convo) {
+		if (!x?.ciphertext) return x?.body || m.photo();
+		const p = await decrypt(id, x.sender_id, x.ciphertext, x.key);
+		return p ? p.body || m.photo() : m.e2e_unreadable();
+	}
 </script>
 
 <svelte:head><title>{m.messages_title()} · Zencial</title></svelte:head>
@@ -28,7 +36,9 @@
 				>
 				<span class="small preview">
 					{#if c.last_message}
-						{c.last_message.sender_id === data.me.id ? m.you() + ': ' : ''}{c.last_message.body || m.photo()}
+						{c.last_message.sender_id === data.me.id ? m.you() + ': ' : ''}{#await preview(c) then text}
+							{text}
+						{/await}
 					{/if}
 				</span>
 			</span>

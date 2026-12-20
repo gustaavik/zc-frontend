@@ -111,7 +111,7 @@ export type Conversation = {
 	id: string;
 	last_message_at: string;
 	members: UserRef[];
-	last_message: { body: string; sender_id: string; created_at: string; has_media: boolean } | null;
+	last_message: ({ body: string; sender_id: string; created_at: string; has_media: boolean } & Sealed) | null;
 	unread: number;
 };
 
@@ -122,7 +122,10 @@ export type Message = {
 	created_at: string;
 	sender: UserRef;
 	media: Media | null;
-};
+} & Sealed;
+
+/** An end-to-end encrypted message's ciphertext and this reader's wrapped key; null for plaintext. */
+export type Sealed = { ciphertext: string | null; key: string | null };
 
 export type Notification = {
 	id: string;

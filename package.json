@@ -15,7 +15,8 @@
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"format": "biome format --write",
-		"format:check": "biome format"
+		"format:check": "biome format",
+		"test": "bun test"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.11",
@@ -26,10 +27,15 @@
 		"@sveltejs/adapter-node": "^6.0.7",
 		"@sveltejs/kit": "^3.5.3",
 		"@sveltejs/vite-plugin-svelte": "^7.3.3",
+		"@types/bun": "^1.5.0",
 		"@types/node": "^26.6.12",
 		"svelte": "^5.62.0",
 		"svelte-check": "^4.8.1",
 		"typescript": "^6.0.3",
 		"vite": "^8.4.4"
+	},
+	"dependencies": {
+		"@noble/hashes": "^2.5.1",
+		"@noble/post-quantum": "^0.8.0"
 	}
 }

@@ -322,5 +322,22 @@
 	"verified_label": "verified",
 	"find_listings": "Search listings",
 	"find_communities": "Search communities",
-	"find_people_ph": "Search people"
+	"find_people_ph": "Search people",
+	"e2e_setup_title": "Set up encrypted messages",
+	"e2e_setup_hint": "Messages are end-to-end encrypted with post-quantum cryptography. Choose a passphrase of at least 10 characters to protect your key. It is not your login password, and Zencial can't recover it: if you lose it, you lose your message history.",
+	"e2e_unlock_title": "Unlock your messages",
+	"e2e_unlock_hint": "Enter your message passphrase to read your encrypted messages on this device.",
+	"e2e_reset_warning": "Starting over makes a new key. Messages sent to your old key can no longer be read, by you or anyone.",
+	"e2e_passphrase": "Message passphrase",
+	"e2e_passphrase_again": "Repeat passphrase",
+	"e2e_mismatch": "The passphrases don't match",
+	"e2e_wrong": "Wrong passphrase",
+	"e2e_working": "Working…",
+	"e2e_create": "Create key",
+	"e2e_unlock": "Unlock",
+	"e2e_forgot": "Forgot the passphrase? Start over",
+	"e2e_unreadable": "This message can't be decrypted",
+	"e2e_not_encrypted": "Not end-to-end encrypted: {names} hasn't set up encrypted messages yet",
+	"err_message_invalid": "The message couldn't be sent encrypted. Reload and try again.",
+	"err_key_invalid": "The key couldn't be saved"
 }

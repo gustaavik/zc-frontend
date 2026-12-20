@@ -1,10 +1,11 @@
 <script lang="ts">
-	import { ArrowLeft, ImagePlus, SendHorizontal } from '@lucide/svelte';
+	import { ArrowLeft, ImagePlus, LockKeyholeOpen, SendHorizontal } from '@lucide/svelte';
 	import { onMount, tick, untrack } from 'svelte';
 	import { page } from '$app/state';
 	import { api, errorText, upload } from '#lib/api.ts';
 	import Avatar from '#lib/components/Avatar.svelte';
 	import MediaGrid from '#lib/components/MediaGrid.svelte';
+	import { decrypt, encrypt, fileUrl, type Payload, publicKeys, uploadFile } from '#lib/e2e.svelte.ts';
 	import { dateTime } from '#lib/format.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { live, onMessage } from '#lib/realtime.svelte.ts';
@@ -24,6 +25,20 @@
 	let scroller: HTMLElement;
 	const c = $derived(data.conversation);
 
+	// Decrypted payloads by message id: undefined while working, null when unreadable.
+	let plain = $state<Record<string, Payload | null>>({});
+	let keys = $state<Record<string, string> | null>(null);
+	// Members who haven't set up encryption; while there are any, messages go unencrypted.
+	const missing = $derived(keys ? [...c.members, data.me].filter((u) => !keys?.[u.id]) : []);
+	const sealed = $derived(keys !== null && missing.length === 0);
+
+	function reveal(list: Message[]) {
+		for (const x of list)
+			if (x.ciphertext && !(x.id in plain))
+				decrypt(c.id, x.sender.id, x.ciphertext, x.key).then((p) => (plain[x.id] = p));
+	}
+	const refreshKeys = async () => (keys = await publicKeys(c.id));
+
 	async function toBottom() {
 		await tick();
 		scroller?.scrollTo({ top: scroller.scrollHeight });
@@ -38,6 +53,9 @@
 	$effect.pre(() => {
 		messages = data.messages;
 		untrack(() => {
+			keys = null;
+			refreshKeys().catch(() => {});
+			reveal(messages);
 			toBottom();
 			markRead();
 		});
@@ -47,6 +65,7 @@
 		onMessage((msg) => {
 			if (msg.conversation_id !== c.id || messages.some((x) => x.id === msg.id)) return;
 			messages.push(msg);
+			reveal([msg]);
 			if (msg.sender.id !== data.me.id) {
 				live.messages = Math.max(0, live.messages - 1);
 				api(`/conversations/${c.id}/read`, { method: 'POST' });
@@ -55,15 +74,21 @@
 		})
 	);
 
-	async function send(mediaId?: string) {
-		if (!body.trim() && !mediaId) return;
+	async function send(file?: { id: string; key?: string; type?: string }) {
+		if (!body.trim() && !file) return;
 		sending = true;
 		error = '';
 		try {
-			const msg = await api<Message>(`/conversations/${c.id}/messages`, {
-				method: 'POST',
-				body: { body, media_id: mediaId }
-			});
+			let req: object = { body, media_id: file?.id };
+			let payload: Payload | undefined;
+			// Fresh keys for every send, so a member who just set up or replaced theirs can read it.
+			await refreshKeys();
+			if (sealed) {
+				payload = { body: body.trim(), file: file?.key ? (file as Payload['file']) : undefined };
+				req = { ...(await encrypt(c.id, keys ?? {}, payload)), media_id: file?.id };
+			}
+			const msg = await api<Message>(`/conversations/${c.id}/messages`, { method: 'POST', body: req });
+			if (payload) plain[msg.id] = payload;
 			if (!messages.some((x) => x.id === msg.id)) messages.push(msg);
 			body = '';
 			toBottom();
@@ -80,7 +105,8 @@
 		input.value = '';
 		if (!file) return;
 		try {
-			await send((await upload(file)).id);
+			await refreshKeys();
+			await send(sealed ? await uploadFile(file) : await upload(file));
 		} catch (err) {
 			error = errorText(err);
 		}
@@ -121,17 +147,37 @@
 					<span class="stamp small muted">{dateTime(msg.created_at)}</span>
 				{/if}
 				<div class="bubble">
-					{#if msg.media}
-						<div class="media"><MediaGrid media={[msg.media]} /></div>
-					{/if}
-					{#if msg.body}
-						<p>{msg.body}</p>
+					{#if !msg.ciphertext}
+						{#if msg.media}
+							<div class="media"><MediaGrid media={[msg.media]} /></div>
+						{/if}
+						{#if msg.body}
+							<p>{msg.body}</p>
+						{/if}
+					{:else if plain[msg.id] === null}
+						<p class="muted"><em>{m.e2e_unreadable()}</em></p>
+					{:else if plain[msg.id]}
+						{#if plain[msg.id]?.file}
+							<div class="media">{@render file(plain[msg.id]!.file!)}</div>
+						{:else if msg.media}
+							<div class="media"><MediaGrid media={[msg.media]} /></div>
+						{/if}
+						{#if plain[msg.id]?.body}
+							<p>{plain[msg.id]?.body}</p>
+						{/if}
+					{:else}
+						<p aria-busy="true">…</p>
 					{/if}
 				</div>
 			</div>
 		{/each}
 	</div>
 
+	{#if missing.length}
+		<p class="plain small">
+			<LockKeyholeOpen size={14} /> {m.e2e_not_encrypted({ names: missing.map((u) => u.display_name).join(', ') })}
+		</p>
+	{/if}
 	<form
 		class="composer"
 		onsubmit={(e) => {
@@ -149,6 +195,7 @@
 		>
 		<textarea
 			bind:value={body}
+			maxlength={5000}
 			rows="1"
 			placeholder={m.message_placeholder()}
 			aria-label={m.message_placeholder()}
@@ -167,6 +214,21 @@
 		<p class="error pad">{error}</p>
 	{/if}
 </div>
+
+{#snippet file(f: NonNullable<Payload['file']>)}
+	{#await fileUrl(f)}
+		<p aria-busy="true">…</p>
+	{:then url}
+		{#if f.type.startsWith('video/')}
+			<!-- svelte-ignore a11y_media_has_caption -->
+			<video src={url} controls playsinline class="single"></video>
+		{:else}
+			<a href={url} target="_blank" rel="noopener"><img src={url} alt="" class="single"></a>
+		{/if}
+	{:catch}
+		<p class="muted"><em>{m.e2e_unreadable()}</em></p>
+	{/await}
+{/snippet}
 
 <style>
 	.thread {
@@ -246,6 +308,19 @@
 		max-width: 100%;
 		max-height: 320px;
 		background: none;
+	}
+	.plain {
+		display: flex;
+		align-items: center;
+		gap: var(--s1);
+		padding: var(--s2) var(--s4) 0;
+		color: var(--muted);
+	}
+	.media video,
+	.media img {
+		display: block;
+		max-width: 100%;
+		max-height: 320px;
 	}
 	.composer {
 		display: flex;

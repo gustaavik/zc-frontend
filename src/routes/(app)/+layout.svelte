@@ -15,6 +15,7 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
+	import { forget } from '#lib/e2e.svelte.ts';
 	import { api } from '#lib/api.ts';
 	import Avatar from '#lib/components/Avatar.svelte';
 	import Rail from '#lib/components/Rail.svelte';
@@ -39,6 +40,7 @@
 
 	async function logout() {
 		await api('/auth/logout', { method: 'POST' });
+		forget();
 		disconnect();
 		location.href = '/login';
 	}

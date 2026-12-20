@@ -322,5 +322,22 @@
 	"verified_label": "bekræftet",
 	"find_listings": "Søg i annoncer",
 	"find_communities": "Søg i fællesskaber",
-	"find_people_ph": "Søg efter personer"
+	"find_people_ph": "Søg efter personer",
+	"e2e_setup_title": "Opsæt krypterede beskeder",
+	"e2e_setup_hint": "Beskeder er end-to-end-krypteret med post-kvante-kryptografi. Vælg en adgangsfrase på mindst 10 tegn til at beskytte din nøgle. Det er ikke din adgangskode, og Zencial kan ikke gendanne den: mister du den, mister du din beskedhistorik.",
+	"e2e_unlock_title": "Lås dine beskeder op",
+	"e2e_unlock_hint": "Skriv din besked-adgangsfrase for at læse dine krypterede beskeder på denne enhed.",
+	"e2e_reset_warning": "Starter du forfra, laves en ny nøgle. Beskeder sendt til din gamle nøgle kan ikke længere læses, af dig eller andre.",
+	"e2e_passphrase": "Besked-adgangsfrase",
+	"e2e_passphrase_again": "Gentag adgangsfrase",
+	"e2e_mismatch": "Adgangsfraserne er ikke ens",
+	"e2e_wrong": "Forkert adgangsfrase",
+	"e2e_working": "Arbejder…",
+	"e2e_create": "Opret nøgle",
+	"e2e_unlock": "Lås op",
+	"e2e_forgot": "Glemt adgangsfrasen? Start forfra",
+	"e2e_unreadable": "Beskeden kan ikke dekrypteres",
+	"e2e_not_encrypted": "Ikke end-to-end-krypteret: {names} har ikke opsat krypterede beskeder endnu",
+	"err_message_invalid": "Beskeden kunne ikke sendes krypteret. Genindlæs og prøv igen.",
+	"err_key_invalid": "Nøglen kunne ikke gemmes"
 }

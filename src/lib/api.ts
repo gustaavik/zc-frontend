@@ -29,11 +29,12 @@ export async function api<T = unknown>(
 	return (res.status === 204 ? undefined : await res.json()) as T;
 }
 
-/** Uploads a file with progress (0–1). XHR because fetch can't report upload progress. */
-export function upload(file: File, onProgress?: (p: number) => void): Promise<Media> {
+/** Uploads a file with progress (0–1). XHR because fetch can't report upload progress.
+ * `encrypted` stores it untouched, for files encrypted in the browser. */
+export function upload(file: File, onProgress?: (p: number) => void, encrypted = false): Promise<Media> {
 	return new Promise((resolve, reject) => {
 		const xhr = new XMLHttpRequest();
-		xhr.open('POST', '/api/media');
+		xhr.open('POST', encrypted ? '/api/media?encrypted=1' : '/api/media');
 		xhr.upload.onprogress = (e) => e.lengthComputable && onProgress?.(e.loaded / e.total);
 		xhr.onload = () => {
 			const data = JSON.parse(xhr.responseText || '{}');

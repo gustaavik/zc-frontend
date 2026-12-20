@@ -2,6 +2,7 @@
 	import { untrack } from 'svelte';
 	import { invalidateAll } from '$app/navigation';
 	import { page } from '$app/state';
+	import { forget } from '#lib/e2e.svelte.ts';
 	import { api, errorText } from '#lib/api.ts';
 	import ImageField from '#lib/components/ImageField.svelte';
 	import { m } from '#lib/paraglide/messages.js';
@@ -229,6 +230,7 @@
 		class="btn ghost logout"
 		onclick={async () => {
 			await api('/auth/logout', { method: 'POST' });
+			forget();
 			location.href = '/login';
 		}}
 	>
