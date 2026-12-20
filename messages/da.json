@@ -339,5 +339,13 @@
 	"e2e_unreadable": "Beskeden kan ikke dekrypteres",
 	"e2e_not_encrypted": "Ikke end-to-end-krypteret: {names} har ikke opsat krypterede beskeder endnu",
 	"err_message_invalid": "Beskeden kunne ikke sendes krypteret. Genindlæs og prøv igen.",
-	"err_key_invalid": "Nøglen kunne ikke gemmes"
+	"err_key_invalid": "Nøglen kunne ikke gemmes",
+	"verify_email_title": "Bekræft din e-mail",
+	"verify_email_working": "Bekræfter…",
+	"verify_email_done": "Tak, din e-mailadresse er bekræftet.",
+	"verify_email_continue": "Gå til Zencial",
+	"verify_email_banner": "Bekræft venligst din e-mailadresse. Vi har sendt et link til {email}.",
+	"verify_email_resend": "Send et nyt link",
+	"verify_email_sent": "Sendt. Tjek din indbakke.",
+	"err_verify_expired": "Linket er udløbet eller allerede brugt. Send et nyt fra banneret øverst."
 }

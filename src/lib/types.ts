@@ -8,6 +8,7 @@ export type Me = UserRef & {
 	locale: 'da' | 'en';
 	is_admin: boolean;
 	has_password: boolean;
+	email_verified: boolean;
 	providers: string[];
 	unread_notifications: number;
 	unread_messages: number;

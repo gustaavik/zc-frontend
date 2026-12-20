@@ -339,5 +339,13 @@
 	"e2e_unreadable": "This message can't be decrypted",
 	"e2e_not_encrypted": "Not end-to-end encrypted: {names} hasn't set up encrypted messages yet",
 	"err_message_invalid": "The message couldn't be sent encrypted. Reload and try again.",
-	"err_key_invalid": "The key couldn't be saved"
+	"err_key_invalid": "The key couldn't be saved",
+	"verify_email_title": "Confirm your email",
+	"verify_email_working": "Confirming…",
+	"verify_email_done": "Thanks, your email address is confirmed.",
+	"verify_email_continue": "Go to Zencial",
+	"verify_email_banner": "Please confirm your email address. We sent a link to {email}.",
+	"verify_email_resend": "Send a new link",
+	"verify_email_sent": "Sent. Check your inbox.",
+	"err_verify_expired": "This link has expired or was already used. Send a new one from the banner at the top."
 }

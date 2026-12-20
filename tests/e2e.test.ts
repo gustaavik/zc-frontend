@@ -1,85 +1,85 @@
-import { beforeAll, describe, expect, test } from "bun:test";
+import { beforeAll, describe, expect, test } from 'bun:test';
 
 // A fake browser and API: one localStorage shared by "devices", key pairs stored per user.
 const store = new Map<string, string>();
 globalThis.localStorage = {
-    getItem: (k: string) => store.get(k) ?? null,
-    setItem: (k: string, v: string) => store.set(k, v),
-    removeItem: (k: string) => store.delete(k),
+	getItem: (k: string) => store.get(k) ?? null,
+	setItem: (k: string, v: string) => store.set(k, v),
+	removeItem: (k: string) => store.delete(k)
 } as unknown as Storage;
 const server: Record<string, { public_key: string }> = {};
-let as = ""; // who the fake API thinks is logged in
+let as = ''; // who the fake API thinks is logged in
 globalThis.fetch = (async (url: string, init?: RequestInit) => {
-    if (url === "/api/e2e/key" && init?.method === "PUT") {
-        server[as] = JSON.parse(String(init.body));
-        return new Response(null, { status: 204 });
-    }
-    if (url === "/api/e2e/key")
-        return server[as] ? Response.json(server[as]) : Response.json({ error: "not_found" }, { status: 404 });
-    if (url === "/api/conversations/c1/keys")
-        return Response.json({ alice: server.alice.public_key, bob: server.bob.public_key });
-    throw new Error(`unexpected fetch ${url}`);
+	if (url === '/api/e2e/key' && init?.method === 'PUT') {
+		server[as] = JSON.parse(String(init.body));
+		return new Response(null, { status: 204 });
+	}
+	if (url === '/api/e2e/key')
+		return server[as] ? Response.json(server[as]) : Response.json({ error: 'not_found' }, { status: 404 });
+	if (url === '/api/conversations/c1/keys')
+		return Response.json({ alice: server.alice.public_key, bob: server.bob.public_key });
+	throw new Error(`unexpected fetch ${url}`);
 }) as typeof fetch;
 
-const { create, decrypt, e2e, encrypt, init, publicKeys, unlock } = await import("../src/lib/e2e.svelte.ts");
+const { create, decrypt, e2e, encrypt, init, publicKeys, unlock } = await import('../src/lib/e2e.svelte.ts');
 
 async function login(user: string) {
-    as = user;
-    await init(user);
+	as = user;
+	await init(user);
 }
 
-describe("e2e messages", () => {
-    let msg: Awaited<ReturnType<typeof encrypt>>;
+describe('e2e messages', () => {
+	let msg: Awaited<ReturnType<typeof encrypt>>;
 
-    beforeAll(async () => {
-        for (const [user, pass] of [
-            ["alice", "correct horse battery"],
-            ["bob", "bob passphrase!!"],
-        ]) {
-            await login(user);
-            expect(e2e.status).toBe("none");
-            await create(pass);
-            expect(e2e.status).toBe("ready");
-        }
-        await login("alice");
-        msg = await encrypt("c1", await publicKeys("c1"), { body: "hej verden" });
-    });
+	beforeAll(async () => {
+		for (const [user, pass] of [
+			['alice', 'correct horse battery'],
+			['bob', 'bob passphrase!!']
+		]) {
+			await login(user);
+			expect(e2e.status).toBe('none');
+			await create(pass);
+			expect(e2e.status).toBe('ready');
+		}
+		await login('alice');
+		msg = await encrypt('c1', await publicKeys('c1'), { body: 'hej verden' });
+	});
 
-    test("wrapped keys have the size the server checks", () => {
-        expect(atob(msg.keys.bob).length).toBe(1120 + 32 + 16);
-    });
+	test('wrapped keys have the size the server checks', () => {
+		expect(atob(msg.keys.bob).length).toBe(1120 + 32 + 16);
+	});
 
-    test("every member, the sender included, can decrypt", async () => {
-        expect((await decrypt("c1", "alice", msg.ciphertext, msg.keys.alice))?.body).toBe("hej verden");
-        await login("bob");
-        expect((await decrypt("c1", "alice", msg.ciphertext, msg.keys.bob))?.body).toBe("hej verden");
-    });
+	test('every member, the sender included, can decrypt', async () => {
+		expect((await decrypt('c1', 'alice', msg.ciphertext, msg.keys.alice))?.body).toBe('hej verden');
+		await login('bob');
+		expect((await decrypt('c1', 'alice', msg.ciphertext, msg.keys.bob))?.body).toBe('hej verden');
+	});
 
-    test("a moved, re-attributed or misdelivered message fails", async () => {
-        await login("bob");
-        expect(await decrypt("c2", "alice", msg.ciphertext, msg.keys.bob)).toBeNull();
-        expect(await decrypt("c1", "bob", msg.ciphertext, msg.keys.bob)).toBeNull();
-        expect(await decrypt("c1", "alice", msg.ciphertext, msg.keys.alice)).toBeNull();
-    });
+	test('a moved, re-attributed or misdelivered message fails', async () => {
+		await login('bob');
+		expect(await decrypt('c2', 'alice', msg.ciphertext, msg.keys.bob)).toBeNull();
+		expect(await decrypt('c1', 'bob', msg.ciphertext, msg.keys.bob)).toBeNull();
+		expect(await decrypt('c1', 'alice', msg.ciphertext, msg.keys.alice)).toBeNull();
+	});
 
-    test("a new device unlocks only with the passphrase", async () => {
-        await login("bob");
-        store.delete("e2e:alice");
-        await login("alice");
-        expect(e2e.status).toBe("locked");
-        expect(await unlock("wrong")).toBe(false);
-        expect(await unlock("correct horse battery")).toBe(true);
-        expect((await decrypt("c1", "alice", msg.ciphertext, msg.keys.alice))?.body).toBe("hej verden");
-    });
+	test('a new device unlocks only with the passphrase', async () => {
+		await login('bob');
+		store.delete('e2e:alice');
+		await login('alice');
+		expect(e2e.status).toBe('locked');
+		expect(await unlock('wrong')).toBe(false);
+		expect(await unlock('correct horse battery')).toBe(true);
+		expect((await decrypt('c1', 'alice', msg.ciphertext, msg.keys.alice))?.body).toBe('hej verden');
+	});
 
-    test("a remembered seed is dropped once the key was replaced elsewhere", async () => {
-        await login("alice");
-        const old = store.get("e2e:alice") ?? "";
-        await create("new passphrase!!");
-        await login("bob");
-        store.set("e2e:alice", old);
-        await login("alice");
-        expect(e2e.status).toBe("locked");
-        expect(store.has("e2e:alice")).toBe(false);
-    });
+	test('a remembered seed is dropped once the key was replaced elsewhere', async () => {
+		await login('alice');
+		const old = store.get('e2e:alice') ?? '';
+		await create('new passphrase!!');
+		await login('bob');
+		store.set('e2e:alice', old);
+		await login('alice');
+		expect(e2e.status).toBe('locked');
+		expect(store.has('e2e:alice')).toBe(false);
+	});
 });

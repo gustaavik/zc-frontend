@@ -16,7 +16,7 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { forget } from '#lib/e2e.svelte.ts';
-	import { api } from '#lib/api.ts';
+	import { api, errorText } from '#lib/api.ts';
 	import Avatar from '#lib/components/Avatar.svelte';
 	import Rail from '#lib/components/Rail.svelte';
 	import { m } from '#lib/paraglide/messages.js';
@@ -26,6 +26,18 @@
 
 	let { data, children }: LayoutProps = $props();
 	let sheet = $state(false);
+	let resent = $state(false);
+	let resendError = $state('');
+
+	async function resend() {
+		resendError = '';
+		try {
+			await api('/auth/verify/resend', { method: 'POST' });
+			resent = true;
+		} catch (err) {
+			resendError = errorText(err);
+		}
+	}
 
 	$effect(() => {
 		live.notifications = data.me.unread_notifications;
@@ -96,7 +108,22 @@
 		</div>
 	</header>
 
-	<main>{@render children()}</main>
+	<main>
+		{#if !data.me.email_verified}
+			<p class="verify-banner small" role="status">
+				{m.verify_email_banner({ email: data.me.email })}
+				{#if resent}
+					<span>{m.verify_email_sent()}</span>
+				{:else}
+					<button class="btn sm" onclick={resend}>{m.verify_email_resend()}</button>
+				{/if}
+				{#if resendError}
+					<span class="error">{resendError}</span>
+				{/if}
+			</p>
+		{/if}
+		{@render children()}
+	</main>
 
 	<aside class="rail">
 		<form
@@ -148,6 +175,18 @@
 </div>
 
 <style>
+	.verify-banner {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--s2);
+		margin-bottom: var(--s4);
+		padding: var(--s3) var(--s4);
+		border: 1px solid var(--line);
+		border-radius: 12px;
+		background: var(--sunk);
+	}
 	.shell {
 		--side: 240px;
 		--rail: 300px;
