@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Logo from '#lib/components/Logo.svelte';
 	import {
 		Bell,
 		CalendarDays,
@@ -59,7 +60,7 @@
 
 <div class="shell">
 	<aside class="side">
-		<a class="mark" href="/">zencial</a>
+		<a class="mark" href="/" aria-label="Zencial"><Logo /></a>
 		<nav>
 			{#each nav as item (item.href)}
 				<a href={item.href} aria-current={active(item.href) ? 'page' : undefined}>
@@ -81,7 +82,7 @@
 	</aside>
 
 	<header class="top">
-		<a class="mark" href="/">zencial</a>
+		<a class="mark" href="/" aria-label="Zencial"><Logo /></a>
 		<div class="row">
 			<a class="btn ghost icon" href="/search" aria-label={m.nav_search()}><Search size={20} /></a>
 			<a class="btn ghost icon bell" href="/notifications" aria-label={m.nav_notifications()}>

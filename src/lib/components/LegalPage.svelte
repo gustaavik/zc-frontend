@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Logo from '#lib/components/Logo.svelte';
 	import type { Snippet } from 'svelte';
 	let { title, children }: { title: string; children: Snippet } = $props();
 </script>
@@ -6,7 +7,7 @@
 <svelte:head><title>{title} · Zencial</title></svelte:head>
 
 <main class="legal">
-	<a class="mark" href="/">zencial</a>
+	<a class="mark" href="/" aria-label="Zencial"><Logo /></a>
 	<h1>{title}</h1>
 	{@render children()}
 </main>

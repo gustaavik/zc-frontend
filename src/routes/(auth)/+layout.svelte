@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Logo from '#lib/components/Logo.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale, setLocale } from '#lib/paraglide/runtime.js';
 	import type { LayoutProps } from './$types';
@@ -8,7 +9,7 @@
 
 <div class="auth">
 	<section class="intro">
-		<a class="mark" href="/">zencial</a>
+		<a class="mark" href="/" aria-label="Zencial"><Logo /></a>
 		<p class="pitch">{m.tagline()}</p>
 		<p class="small muted">{m.hosted_eu()} · {m.cookie_note()}</p>
 	</section>
