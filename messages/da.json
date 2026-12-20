@@ -265,6 +265,7 @@
 	"err_oauth_cancelled": "Login blev afbrudt",
 	"err_oauth_failed": "Login mislykkedes. Prøv igen.",
 	"err_oauth_no_email": "Vi fik ingen bekræftet e-mail fra udbyderen",
+	"err_email_in_use": "Der findes allerede en konto med den e-mail. Log ind med din adgangskode, og tilknyt kontoen under Indstillinger.",
 	"err_oauth_in_use": "Den konto er allerede koblet til en anden bruger",
 	"err_mitid_in_use": "Dette MitID er allerede brugt til at bekræfte en anden konto",
 	"err_confirm_mismatch": "Brugernavnet passer ikke",

@@ -265,6 +265,7 @@
 	"err_oauth_cancelled": "Sign-in was cancelled",
 	"err_oauth_failed": "Sign-in failed. Try again.",
 	"err_oauth_no_email": "The provider didn't share a verified email",
+	"err_email_in_use": "An account with that email already exists. Log in with your password and link it in Settings.",
 	"err_oauth_in_use": "That account is already linked to another user",
 	"err_mitid_in_use": "This MitID already verified another account",
 	"err_confirm_mismatch": "The username doesn't match",
