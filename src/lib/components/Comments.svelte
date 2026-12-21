@@ -317,8 +317,10 @@
 		border-radius: 0;
 		background: var(--surface-2);
 		font-size: var(--fs-sm);
-		white-space: pre-wrap;
 		overflow-wrap: anywhere;
+	}
+	.bubble p {
+		white-space: pre-wrap; /* only the body: on .bubble the gap before <p> became a blank line */
 	}
 	.name {
 		display: block;
