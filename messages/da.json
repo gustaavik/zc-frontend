@@ -189,6 +189,8 @@
 	"mark_all_read": "Marker alle som læst",
 	"notif_comment": "{name} kommenterede dit opslag",
 	"notif_reply": "{name} svarede på din kommentar",
+	"notif_mention": "{name} nævnte dig i en kommentar",
+	"mention_friends": "Nævn venner",
 	"notif_reaction": "{name} reagerede på dit opslag",
 	"notif_share": "{name} delte dit opslag",
 	"notif_friend_request": "{name} vil gerne være venner",

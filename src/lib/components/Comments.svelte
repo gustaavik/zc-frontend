@@ -15,13 +15,13 @@
 
 <script lang="ts">
 	import { SendHorizontal, X } from '@lucide/svelte';
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import { page } from '$app/state';
 	import { api, errorText } from '#lib/api.ts';
 	import { flip, fly, slide } from '#lib/motion.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { toast } from '#lib/toasts.svelte.ts';
-	import type { Comment } from '#lib/types.ts';
+	import type { Comment, UserRef } from '#lib/types.ts';
 	import { Avatar, Button, Skeleton } from '#lib/ui/index.ts';
 	import ReactButton from './ReactButton.svelte';
 	import Time from './Time.svelte';
@@ -40,6 +40,64 @@
 	let replyTo = $state<Comment | null>(null);
 	let sending = $state(false);
 	let input: HTMLInputElement;
+
+	// @mentions: friends are loaded the first time the user types "@"
+	let friends = $state<UserRef[] | null>(null);
+	let query = $state<string | null>(null); // the text after "@" at the caret
+	let active = $state(0);
+	const matches = $derived.by(() => {
+		if (query === null || !friends) return [];
+		const q = query.toLowerCase();
+		return friends.filter((f) => `${f.handle} ${f.display_name}`.toLowerCase().includes(q)).slice(0, 6);
+	});
+	const listId = $derived(`mentions-${postId}`);
+
+	function findQuery() {
+		const hit = /(?:^|\s)@(\w{0,30})$/.exec(body.slice(0, input.selectionStart ?? body.length));
+		query = hit ? hit[1] : null;
+		active = 0;
+		if (query !== null && !friends) {
+			friends = [];
+			api<UserRef[]>(`/users/${me}/friends`).then(
+				(fs) => (friends = fs),
+				() => (friends = null) // try again on the next "@"
+			);
+		}
+	}
+
+	async function pick(f: UserRef) {
+		const caret = input.selectionStart ?? body.length;
+		const start = caret - (query?.length ?? 0) - 1;
+		body = `${body.slice(0, start)}@${f.handle} ${body.slice(caret)}`;
+		query = null;
+		await tick();
+		const at = start + f.handle.length + 2;
+		input.setSelectionRange(at, at);
+		input.focus();
+	}
+
+	function keydown(e: KeyboardEvent) {
+		if (matches.length) {
+			if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+				e.preventDefault();
+				active = (active + (e.key === 'ArrowDown' ? 1 : matches.length - 1)) % matches.length;
+				return;
+			}
+			if (e.key === 'Enter' || e.key === 'Tab') {
+				e.preventDefault();
+				pick(matches[active]);
+				return;
+			}
+			if (e.key === 'Escape') {
+				query = null;
+				return;
+			}
+		}
+		if (e.key === 'Escape') replyTo = null;
+	}
+
+	/** Splits a comment into text and @handles: odd indices are handles. */
+	const segments = (s: string) => s.split(/(?<![\w@])@(\w{3,30})\b/);
 
 	const top = $derived(comments.filter((c) => !c.parent_id));
 	const replies = (id: string) => comments.filter((c) => c.parent_id === id);
@@ -146,8 +204,35 @@
 				placeholder={m.comment_placeholder()}
 				aria-label={m.comment_placeholder()}
 				maxlength="5000"
-				onkeydown={(e) => e.key === 'Escape' && (replyTo = null)}
+				role="combobox"
+				aria-autocomplete="list"
+				aria-expanded={matches.length > 0}
+				aria-controls={listId}
+				aria-activedescendant={matches.length ? `${listId}-${active}` : undefined}
+				oninput={findQuery}
+				onclick={findQuery}
+				onblur={() => (query = null)}
+				onkeydown={keydown}
 			>
+			{#if matches.length}
+				<ul class="mentions" id={listId} role="listbox" aria-label={m.mention_friends()}>
+					{#each matches as f, i (f.id)}
+						<li
+							id="{listId}-{i}"
+							role="option"
+							aria-selected={i === active}
+							onmousedown={(e) => {
+								e.preventDefault(); // keep focus in the input
+								pick(f);
+							}}
+						>
+							<Avatar user={f} size={24} />
+							<span class="who">{f.display_name}</span>
+							<span class="handle">@{f.handle}</span>
+						</li>
+					{/each}
+				</ul>
+			{/if}
 			<Button variant="ghost" icon round size="sm" loading={sending} disabled={!body.trim()} aria-label={m.send()}>
 				<SendHorizontal size={18} />
 			</Button>
@@ -161,7 +246,15 @@
 		<div class="main">
 			<div class="bubble">
 				<a class="name" href="/u/{c.author.handle}">{c.author.display_name}</a>
-				<p>{c.body}</p>
+				<p>
+					{#each segments(c.body) as t, i}
+						{#if i % 2}
+							<a class="mention" href="/u/{t}">@{t}</a>
+						{:else}
+							{t}
+						{/if}
+					{/each}
+				</p>
 			</div>
 			<div class="meta">
 				<Time iso={c.created_at} />
@@ -280,6 +373,7 @@
 		cursor: pointer;
 	}
 	.field {
+		position: relative;
 		display: flex;
 		align-items: center;
 		gap: var(--s2);
@@ -289,5 +383,43 @@
 		padding: 8px 14px;
 		border-radius: var(--r-pill);
 		font-size: var(--fs-sm);
+	}
+	.mentions {
+		position: absolute;
+		bottom: calc(100% + 4px);
+		left: 40px;
+		z-index: 1;
+		min-width: 220px;
+		margin: 0;
+		padding: 4px;
+		list-style: none;
+		border: 1px solid var(--border);
+		background: var(--surface);
+		box-shadow: var(--shadow-pop);
+	}
+	.mentions li {
+		display: flex;
+		align-items: center;
+		gap: var(--s2);
+		padding: 6px var(--s2);
+		font-size: var(--fs-sm);
+		cursor: pointer;
+	}
+	.mentions li[aria-selected="true"] {
+		background: var(--surface-2);
+	}
+	.who {
+		font-weight: 600;
+	}
+	.handle {
+		color: var(--text-3);
+	}
+	.mention {
+		color: var(--brand);
+		font-weight: 600;
+		text-decoration: none;
+	}
+	.mention:hover {
+		text-decoration: underline;
 	}
 </style>

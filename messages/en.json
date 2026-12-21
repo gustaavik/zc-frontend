@@ -189,6 +189,8 @@
 	"mark_all_read": "Mark all as read",
 	"notif_comment": "{name} commented on your post",
 	"notif_reply": "{name} replied to your comment",
+	"notif_mention": "{name} mentioned you in a comment",
+	"mention_friends": "Mention friends",
 	"notif_reaction": "{name} reacted to your post",
 	"notif_share": "{name} shared your post",
 	"notif_friend_request": "{name} sent you a friend request",

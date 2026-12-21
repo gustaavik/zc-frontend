@@ -66,6 +66,7 @@
 	const icons = {
 		comment: MessageCircle,
 		reply: AtSign,
+		mention: AtSign,
 		reaction: Heart,
 		share: Repeat2,
 		friend_request: UserPlus,
