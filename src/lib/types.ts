@@ -99,6 +99,7 @@ export type Event = {
 	going: number;
 	interested: number;
 	my_rsvp: 'going' | 'interested' | null;
+	visibility: 'public' | 'invite_only';
 };
 
 export type Listing = {

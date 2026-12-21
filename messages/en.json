@@ -410,5 +410,16 @@
 	"profile_posts_hidden": "The posts on this profile are private",
 	"profile_friends_hidden": "The friends list is private",
 	"err_privacy_invalid": "Invalid privacy choice",
-	"err_friend_requests_closed": "This person isn't accepting friend requests"
+	"err_friend_requests_closed": "This person isn't accepting friend requests",
+	"event_invite_only": "Invite only",
+	"event_invite_only_hint": "Only you and the friends you invite can see the event",
+	"event_invite": "Invite",
+	"event_invited": "Invited",
+	"event_uninvite": "Remove invite",
+	"event_invites_sent": "Invites sent",
+	"notif_event_invite": "{name} invited you to an event",
+	"err_event_visibility_invalid": "Invalid event visibility",
+	"err_invite_count": "Pick between 1 and 50 people",
+	"err_event_end_before_start": "The end must be after the start",
+	"event_invite_only_hint_community": "Only you and the members of {name} you invite can see the event"
 }

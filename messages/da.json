@@ -410,5 +410,16 @@
 	"profile_posts_hidden": "Opslagene på denne profil er private",
 	"profile_friends_hidden": "Vennelisten er privat",
 	"err_privacy_invalid": "Ugyldigt valg af privatliv",
-	"err_friend_requests_closed": "Personen tager ikke imod venneanmodninger"
+	"err_friend_requests_closed": "Personen tager ikke imod venneanmodninger",
+	"event_invite_only": "Kun for inviterede",
+	"event_invite_only_hint": "Kun du og de venner du inviterer kan se arrangementet",
+	"event_invite": "Inviter",
+	"event_invited": "Inviteret",
+	"event_uninvite": "Fjern invitation",
+	"event_invites_sent": "Invitationer sendt",
+	"notif_event_invite": "{name} inviterede dig til et arrangement",
+	"err_event_visibility_invalid": "Ugyldig synlighed for arrangementet",
+	"err_invite_count": "Vælg mellem 1 og 50 personer",
+	"err_event_end_before_start": "Slutningen skal ligge efter starten",
+	"event_invite_only_hint_community": "Kun du og de medlemmer af {name} du inviterer kan se arrangementet"
 }
