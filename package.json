@@ -28,10 +28,10 @@
 		"@sveltejs/vite-plugin-svelte": "^7.3.3",
 		"@types/bun": "^1.5.0",
 		"@types/node": "^26.6.12",
-		"svelte": "^5.62.0",
+		"svelte": "^5.63.0",
 		"svelte-check": "^4.8.1",
 		"typescript": "^6.0.3",
-		"vite": "^8.4.4"
+		"vite": "^8.4.5"
 	},
 	"dependencies": {
 		"@noble/hashes": "^2.5.1",
