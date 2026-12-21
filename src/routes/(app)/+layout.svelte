@@ -119,14 +119,14 @@
 
 	const nav = $derived([
 		{ href: '/', label: m.nav_feed(), icon: House },
-		{ href: '/c', label: m.nav_communities(), icon: UsersRound },
 		{ href: '/events', label: m.nav_events(), icon: CalendarDays },
 		{ href: '/marketplace', label: m.nav_marketplace(), icon: Store },
 		{ href: '/messages', label: m.nav_messages(), icon: MessageSquare, count: live.messages },
 		{ href: '/notifications', label: m.nav_notifications(), icon: Bell, count: live.notifications }
 	]);
 	const active = (href: string) => (href === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(href));
-	const tabs = $derived([nav[0], nav[1], nav[3], nav[4]]);
+	// Communities left the sidebar (the profile card links to it) but keeps its phone tab
+	const tabs = $derived([nav[0], { href: '/c', label: m.nav_communities(), icon: UsersRound }, nav[2], nav[3]]);
 
 	// The sidebar's current marker slides between items
 	let navEl = $state<HTMLElement>();
