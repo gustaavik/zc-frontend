@@ -26,8 +26,7 @@ Private messages are end-to-end encrypted in the browser (`src/lib/e2e.svelte.ts
 private key sealed with an Argon2id passphrase). The server never sees plaintext, so anything that reads message
 bodies (previews, search, attachments) has to happen here. `tests/e2e.test.ts` covers it.
 
-Deploy: production runs on k3s with the API; `../deploy/deploy.sh` builds this folder's `Dockerfile` and ships it.
-See the deploy section in `../backend/README.md`. In production `ORIGIN` must be the public URL (`https://zencial.net`).
+In production `ORIGIN` must be the public URL (`https://zencial.net`).
 
 ## Open source
 
