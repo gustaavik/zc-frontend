@@ -3,14 +3,22 @@
 	import { untrack } from 'svelte';
 	import { errorText, mediaUrl, upload } from '#lib/api.ts';
 	import { categories, categoryLabel, conditionLabel, conditions } from '#lib/categories.ts';
+	import { flip, pop } from '#lib/motion.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { Listing } from '#lib/types.ts';
+	import { Button, Card, Field, Notice, Skeleton } from '#lib/ui/index.ts';
 
 	let {
 		initial,
 		submitLabel,
-		onsubmit
-	}: { initial?: Listing; submitLabel: string; onsubmit: (v: Record<string, unknown>) => Promise<void> } = $props();
+		onsubmit,
+		oncancel
+	}: {
+		initial?: Listing;
+		submitLabel: string;
+		onsubmit: (v: Record<string, unknown>) => Promise<void>;
+		oncancel?: () => void;
+	} = $props();
 
 	let f = $state(
 		untrack(() => ({
@@ -25,7 +33,15 @@
 	);
 	let photos = $state<string[]>(untrack(() => initial?.media.map((x) => x.id) ?? []));
 	let uploading = $state(0);
+	let busy = $state(false);
 	let error = $state('');
+	let touched = $state<Record<string, boolean>>({});
+
+	const priceOk = $derived(/^[0-9]+([.,][0-9]{1,2})?$/.test(f.price.trim()));
+	const errs = $derived({
+		title: !f.title.trim() ? m.err_listing_invalid() : '',
+		price: !priceOk ? m.err_listing_invalid() : ''
+	});
 
 	async function pick(e: Event) {
 		const input = e.currentTarget as HTMLInputElement;
@@ -44,147 +60,183 @@
 
 	async function submit(e: SubmitEvent) {
 		e.preventDefault();
+		touched = { title: true, price: true };
+		if (errs.title || errs.price) {
+			(e.currentTarget as HTMLFormElement).querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+			return;
+		}
 		error = '';
+		busy = true;
 		try {
 			const { price, ...rest } = f;
 			await onsubmit({ ...rest, price_minor: Math.round(Number(price.replace(',', '.')) * 100), media_ids: photos });
 		} catch (err) {
 			error = errorText(err);
+		} finally {
+			busy = false;
 		}
 	}
 </script>
 
-<form class="card pad stack" onsubmit={submit}>
-	<div class="stack photos-wrap">
-		<span class="lbl">{m.photos()}</span>
-		<ul class="photos">
-			{#each photos as id, i (id)}
-				<li>
-					<img src={mediaUrl(id)} alt="">
-					<button type="button" aria-label={m.remove()} onclick={() => photos.splice(i, 1)}><X size={14} /></button>
-				</li>
-			{/each}
-			{#each { length: uploading } as _, i (i)}
-				<li class="ph">…</li>
-			{/each}
-			{#if photos.length + uploading < 10}
-				<li>
-					<label class="add"
-						><ImagePlus size={22} /><input
-							type="file"
-							accept="image/*"
-							multiple
-							onchange={pick}
-							class="visually-hidden"
-						></label
-					>
-				</li>
-			{/if}
-		</ul>
-		<span class="hint">{m.photos_hint()}</span>
-	</div>
-	<label>{m.title()}<input bind:value={f.title} required maxlength="120"></label>
-	<div class="two">
-		<label
-			>{m.price()}<input inputmode="decimal" bind:value={f.price} required pattern={'[0-9]+([.,][0-9]{1,2})?'}></label
-		>
-		<label
-			>{m.currency()}<select bind:value={f.currency}>
-				<option>DKK</option>
-				<option>EUR</option>
-			</select></label
-		>
-		<label
-			>{m.category()}<select bind:value={f.category}>
-				{#each categories as c (c)}
-					<option value={c}>{categoryLabel(c)}</option>
+<Card>
+	<form class="form" onsubmit={submit} novalidate>
+		<div class="photos-wrap">
+			<span class="lbl">{m.photos()}</span>
+			<ul class="photos">
+				{#each photos as id, i (id)}
+					<li animate:flip transition:pop class={{ cover: i === 0 }}>
+						<img src={mediaUrl(id)} alt="">
+						<button type="button" aria-label={m.remove()} onclick={() => photos.splice(i, 1)}><X size={14} /></button>
+					</li>
 				{/each}
-			</select></label
-		>
-		<label
-			>{m.condition()}<select bind:value={f.condition}>
-				{#each conditions as c (c)}
-					<option value={c}>{conditionLabel(c)}</option>
+				{#each { length: uploading } as _, i (i)}
+					<li class="ph"><Skeleton h="100%" r="var(--r-sm)" /></li>
 				{/each}
-			</select></label
-		>
-	</div>
-	<label>{m.location()}<input bind:value={f.location} maxlength="120"></label>
-	<label>{m.description()}<textarea bind:value={f.description} rows="5" maxlength="5000"></textarea></label>
-	{#if error}
-		<p class="error">{error}</p>
-	{/if}
-	<div><button class="btn primary" disabled={uploading > 0}>{submitLabel}</button></div>
-</form>
+				{#if photos.length + uploading < 10}
+					<li>
+						<label class="add">
+							<ImagePlus size={24} />
+							<input type="file" accept="image/*" multiple onchange={pick} class="visually-hidden" aria-label={m.photos()}>
+						</label>
+					</li>
+				{/if}
+			</ul>
+			<span class="hint">{m.photos_hint()}</span>
+		</div>
+
+		<Field label={m.title()} error={touched.title ? errs.title : ''}>
+			{#snippet children(a)}
+				<input {...a} bind:value={f.title} maxlength="120" onblur={() => (touched.title = true)}>
+			{/snippet}
+		</Field>
+		<div class="two">
+			<Field label={m.price()} error={touched.price ? errs.price : ''}>
+				{#snippet children(a)}
+					<input {...a} inputmode="decimal" bind:value={f.price} onblur={() => (touched.price = true)}>
+				{/snippet}
+			</Field>
+			<Field label={m.currency()}>
+				{#snippet children(a)}
+					<select {...a} bind:value={f.currency}><option>DKK</option><option>EUR</option></select>
+				{/snippet}
+			</Field>
+			<Field label={m.category()}>
+				{#snippet children(a)}
+					<select {...a} bind:value={f.category}>
+						{#each categories as c (c)}<option value={c}>{categoryLabel(c)}</option>{/each}
+					</select>
+				{/snippet}
+			</Field>
+			<Field label={m.condition()}>
+				{#snippet children(a)}
+					<select {...a} bind:value={f.condition}>
+						{#each conditions as c (c)}<option value={c}>{conditionLabel(c)}</option>{/each}
+					</select>
+				{/snippet}
+			</Field>
+		</div>
+		<Field label={m.location()}>
+			{#snippet children(a)}<input {...a} bind:value={f.location} maxlength="120">{/snippet}
+		</Field>
+		<Field label={m.description()}>
+			{#snippet children(a)}<textarea {...a} bind:value={f.description} rows="5" maxlength="5000"></textarea>{/snippet}
+		</Field>
+		{#if error}<Notice tone="error">{error}</Notice>{/if}
+		<div class="acts">
+			{#if oncancel}<Button variant="ghost" type="button" onclick={oncancel}>{m.cancel()}</Button>{/if}
+			<Button variant="primary" loading={busy} disabled={uploading > 0}>{submitLabel}</Button>
+		</div>
+	</form>
+</Card>
 
 <style>
+	.form {
+		display: flex;
+		flex-direction: column;
+		gap: var(--s5);
+	}
 	.photos-wrap {
+		display: flex;
+		flex-direction: column;
 		gap: var(--s2);
 	}
 	.lbl {
-		font-size: 14px;
-		font-weight: 500;
-		color: var(--ink-2);
+		font-size: var(--fs-sm);
+		font-weight: 600;
+	}
+	.hint {
+		color: var(--text-3);
+		font-size: var(--fs-xs);
 	}
 	.photos {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
 		gap: var(--s2);
-		margin: 0;
-		padding: 0;
-		list-style: none;
 	}
 	.photos li {
 		position: relative;
 		aspect-ratio: 1;
-		border-radius: var(--r-sm);
-		background: var(--sunk);
 		overflow: hidden;
+		border-radius: var(--r-sm);
+		background: var(--surface-2);
 	}
-	.photos li:first-child {
-		outline: 2px solid var(--ink);
-		outline-offset: -2px;
-	}
-	.photos li:last-child:has(.add) {
-		outline: none;
+	.photos li.cover {
+		box-shadow: inset 0 0 0 3px var(--brand);
 	}
 	.photos img {
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
 	}
+	.cover img {
+		padding: 3px;
+		border-radius: var(--r-sm);
+	}
 	.photos button {
 		position: absolute;
-		top: 4px;
-		right: 4px;
+		top: 6px;
+		right: 6px;
 		display: grid;
 		place-items: center;
-		width: 24px;
-		height: 24px;
+		width: 26px;
+		height: 26px;
 		border: 0;
 		border-radius: 50%;
 		background: rgb(0 0 0 / 0.6);
 		color: #fff;
 		cursor: pointer;
 	}
-	.ph {
-		display: grid;
-		place-items: center;
-		color: var(--muted);
-	}
 	.add {
 		display: grid;
 		place-items: center;
 		width: 100%;
 		height: 100%;
-		border: 1px dashed var(--line);
+		border: 2px dashed var(--border-strong);
 		border-radius: var(--r-sm);
-		color: var(--muted);
+		color: var(--text-3);
 		cursor: pointer;
+		transition:
+			border-color var(--t-fast) var(--ease-out),
+			color var(--t-fast) var(--ease-out);
+	}
+	.add:hover,
+	.add:focus-within {
+		border-color: var(--brand);
+		color: var(--brand);
 	}
 	.two {
 		display: grid;
 		grid-template-columns: repeat(2, 1fr);
 		gap: var(--s4);
+	}
+	.acts {
+		display: flex;
+		justify-content: flex-end;
+		gap: var(--s2);
+	}
+	@media (max-width: 480px) {
+		.two {
+			grid-template-columns: 1fr;
+		}
 	}
 </style>

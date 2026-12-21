@@ -5,6 +5,7 @@
 	import { toLocalInput } from '#lib/format.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { Community, Event } from '#lib/types.ts';
+	import { Button, Card, Field, Notice } from '#lib/ui/index.ts';
 
 	type Values = {
 		title: string;
@@ -19,12 +20,14 @@
 		initial,
 		communities = [],
 		submitLabel,
-		onsubmit
+		onsubmit,
+		oncancel
 	}: {
 		initial?: Partial<Event> & { community_id?: string };
 		communities?: Community[];
 		submitLabel: string;
 		onsubmit: (v: Record<string, unknown>) => Promise<void>;
+		oncancel?: () => void;
 	} = $props();
 
 	let f = $state<Values>(
@@ -39,10 +42,22 @@
 		}))
 	);
 	let error = $state('');
+	let busy = $state(false);
+	let touched = $state<Record<string, boolean>>({});
+	const errs = $derived({
+		title: f.title.trim() ? '' : m.err_event_invalid(),
+		starts_at: f.starts_at ? '' : m.err_event_invalid()
+	});
 
 	async function submit(e: SubmitEvent) {
 		e.preventDefault();
+		touched = { title: true, starts_at: true };
+		if (errs.title || errs.starts_at) {
+			(e.currentTarget as HTMLFormElement).querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+			return;
+		}
 		error = '';
+		busy = true;
 		try {
 			await onsubmit({
 				...f,
@@ -52,40 +67,71 @@
 			});
 		} catch (err) {
 			error = errorText(err);
+		} finally {
+			busy = false;
 		}
 	}
 </script>
 
-<form class="card pad stack" onsubmit={submit}>
-	<ImageField bind:value={f.cover_id} label={m.cover()} wide />
-	<label>{m.title()}<input bind:value={f.title} required maxlength="120"></label>
-	<div class="two">
-		<label>{m.starts()}<input type="datetime-local" bind:value={f.starts_at} required></label>
-		<label>{m.ends()}<input type="datetime-local" bind:value={f.ends_at} min={f.starts_at}></label>
-	</div>
-	<label>{m.location()}<input bind:value={f.location} maxlength="200"></label>
-	<label>{m.description()}<textarea bind:value={f.description} maxlength="5000" rows="5"></textarea></label>
-	{#if communities.length}
-		<label>
-			{m.community_optional()}
-			<select bind:value={f.community_id}>
-				<option value="">{m.none()}</option>
-				{#each communities as c (c.id)}
-					<option value={c.id}>{c.name}</option>
-				{/each}
-			</select>
-		</label>
-	{/if}
-	{#if error}
-		<p class="error">{error}</p>
-	{/if}
-	<div><button class="btn primary">{submitLabel}</button></div>
-</form>
+<Card>
+	<form class="form" onsubmit={submit} novalidate>
+		<ImageField bind:value={f.cover_id} label={m.cover()} wide />
+		<Field label={m.title()} error={touched.title ? errs.title : ''}>
+			{#snippet children(a)}<input {...a} bind:value={f.title} maxlength="120" onblur={() => (touched.title = true)}>{/snippet}
+		</Field>
+		<div class="two">
+			<Field label={m.starts()} error={touched.starts_at ? errs.starts_at : ''}>
+				{#snippet children(a)}
+					<input {...a} type="datetime-local" bind:value={f.starts_at} onblur={() => (touched.starts_at = true)}>
+				{/snippet}
+			</Field>
+			<Field label={m.ends()}>
+				{#snippet children(a)}<input {...a} type="datetime-local" bind:value={f.ends_at} min={f.starts_at}>{/snippet}
+			</Field>
+		</div>
+		<Field label={m.location()}>
+			{#snippet children(a)}<input {...a} bind:value={f.location} maxlength="200">{/snippet}
+		</Field>
+		<Field label={m.description()}>
+			{#snippet children(a)}<textarea {...a} bind:value={f.description} maxlength="5000" rows="5"></textarea>{/snippet}
+		</Field>
+		{#if communities.length}
+			<Field label={m.community_optional()}>
+				{#snippet children(a)}
+					<select {...a} bind:value={f.community_id}>
+						<option value="">{m.none()}</option>
+						{#each communities as c (c.id)}<option value={c.id}>{c.name}</option>{/each}
+					</select>
+				{/snippet}
+			</Field>
+		{/if}
+		{#if error}<Notice tone="error">{error}</Notice>{/if}
+		<div class="acts">
+			{#if oncancel}<Button variant="ghost" type="button" onclick={oncancel}>{m.cancel()}</Button>{/if}
+			<Button variant="primary" loading={busy}>{submitLabel}</Button>
+		</div>
+	</form>
+</Card>
 
 <style>
+	.form {
+		display: flex;
+		flex-direction: column;
+		gap: var(--s5);
+	}
 	.two {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+		grid-template-columns: repeat(2, 1fr);
 		gap: var(--s4);
+	}
+	.acts {
+		display: flex;
+		justify-content: flex-end;
+		gap: var(--s2);
+	}
+	@media (max-width: 480px) {
+		.two {
+			grid-template-columns: 1fr;
+		}
 	}
 </style>

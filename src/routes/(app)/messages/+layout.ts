@@ -1,7 +1,8 @@
 import { api } from '#lib/api.ts';
 import type { Conversation } from '#lib/types.ts';
-import type { PageLoad } from './$types';
+import type { LayoutLoad } from './$types';
 
-export const load: PageLoad = async ({ fetch }) => ({
+// The inbox list sits beside every thread, so the layout loads it
+export const load: LayoutLoad = async ({ fetch }) => ({
 	conversations: await api<Conversation[]>('/conversations', { fetch })
 });

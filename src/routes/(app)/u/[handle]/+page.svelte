@@ -1,123 +1,351 @@
 <script lang="ts">
-	import { MapPin, MessageSquare } from '@lucide/svelte';
+	import { CalendarDays, MapPin, MessageSquare, Pencil, Users } from '@lucide/svelte';
 	import { untrack } from 'svelte';
 	import { goto } from '$app/navigation';
-	import { api, mediaUrl } from '#lib/api.ts';
-	import Avatar from '#lib/components/Avatar.svelte';
+	import { api, errorText, mediaUrl } from '#lib/api.ts';
 	import Composer from '#lib/components/Composer.svelte';
 	import FriendButton from '#lib/components/FriendButton.svelte';
 	import PostList from '#lib/components/PostList.svelte';
 	import Verified from '#lib/components/Verified.svelte';
 	import { dateShort } from '#lib/format.ts';
+	import { reduced } from '#lib/motion.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import type { Conversation } from '#lib/types.ts';
+	import { toast } from '#lib/toasts.svelte.ts';
+	import type { Conversation, UserRef } from '#lib/types.ts';
+	import { Avatar, Button, Card, Skeleton } from '#lib/ui/index.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 	let posts = $state(untrack(() => data.posts));
+	let friends = $state<UserRef[] | null>(null);
+	let messaging = $state(false);
 	$effect.pre(() => {
 		posts = data.posts;
 	});
 	const p = $derived(data.profile);
 
+	$effect(() => {
+		friends = null;
+		api<UserRef[]>(`/users/${p.id}/friends`).then(
+			(f) => (friends = f.slice(0, 9)),
+			() => (friends = [])
+		);
+	});
+
 	async function message() {
-		const c = await api<Conversation>('/conversations', { method: 'POST', body: { user_ids: [p.id] } });
-		goto(`/messages/${c.id}`);
+		messaging = true;
+		try {
+			const c = await api<Conversation>('/conversations', { method: 'POST', body: { user_ids: [p.id] } });
+			goto(`/messages/${c.id}`);
+		} catch (err) {
+			toast(errorText(err), { tone: 'error' });
+			messaging = false;
+		}
+	}
+
+	// The cover drifts at a third of the scroll speed while it's on screen
+	function parallax(node: HTMLElement) {
+		if (reduced()) return;
+		let frame = 0;
+		let visible = true;
+		const io = new IntersectionObserver((e) => (visible = e[0].isIntersecting));
+		io.observe(node.parentElement!);
+		const onscroll = () => {
+			if (!visible || frame) return;
+			frame = requestAnimationFrame(() => {
+				node.style.transform = `translate3d(0, ${scrollY * 0.3}px, 0) scale(1.08)`;
+				frame = 0;
+			});
+		};
+		addEventListener('scroll', onscroll, { passive: true });
+		return () => {
+			io.disconnect();
+			removeEventListener('scroll', onscroll);
+			cancelAnimationFrame(frame);
+		};
 	}
 </script>
 
 <svelte:head><title>{p.display_name} · Zencial</title></svelte:head>
 
-<section class="head card">
-	{#if p.cover_id}
-		<div class="cover" style:background-image={`url(${mediaUrl(p.cover_id)})`}></div>
-	{/if}
-	<div class={['info', !p.cover_id && 'bare']}>
-		<div class="av"><Avatar user={p} size={96} /></div>
-		<div class="actions row">
-			{#if p.friendship === 'self'}
-				<a class="btn" href="/settings">{m.edit_profile()}</a>
-			{:else}
-				<FriendButton userId={p.id} state={p.friendship} />
-				<button class="btn" onclick={message}><MessageSquare size={16} /> {m.message()}</button>
+<div class="profile wide-page">
+	<section class="hero">
+		<div class={['cover', !p.cover_id && 'spruce-field']}>
+			{#if p.cover_id}
+				<img src={mediaUrl(p.cover_id)} alt="" {@attach parallax}>
 			{/if}
+			<div class="shade"></div>
+			<div class="id">
+				<span class="av vt-profile"><Avatar user={p} size={120} ring /></span>
+				<div class="names">
+					<h1>{p.display_name}{#if p.verified}<Verified size={24} />{/if}</h1>
+					<p class="handle">@{p.handle}</p>
+				</div>
+			</div>
 		</div>
-		<h1>
-			{p.display_name}
-			{#if p.verified}
-				<Verified size={22} />
-			{/if}
-		</h1>
-		<p class="muted">@{p.handle}</p>
-		{#if p.bio}
-			<p class="bio">{p.bio}</p>
-		{/if}
-		<p class="meta row small muted">
-			{#if p.location}
-				<span class="row"><MapPin size={14} /> {p.location}</span> ·
-			{/if}
-			<a href="/friends?user={p.id}">{m.friends_count({ count: p.friend_count })}</a> ·
-			<span>{m.joined({ date: dateShort(p.created_at) })}</span>
-		</p>
-	</div>
-</section>
+		<div class="bar">
+			<p class="facts">
+				<a href="/friends?user={p.id}"><strong>{p.friend_count}</strong> {m.friends_label().toLowerCase()}</a>
+				{#if p.location}<span><MapPin size={14} /> {p.location}</span>{/if}
+				<span><CalendarDays size={14} /> {m.joined({ date: dateShort(p.created_at) })}</span>
+			</p>
+			<div class="actions">
+				{#if p.friendship === 'self'}
+					<Button href="/settings"><Pencil size={16} /> {m.edit_profile()}</Button>
+				{:else}
+					{#key p.id}<FriendButton userId={p.id} state={p.friendship} />{/key}
+					<Button loading={messaging} onclick={message}><MessageSquare size={16} /> {m.message()}</Button>
+				{/if}
+			</div>
+		</div>
+	</section>
 
-<div class="stack">
-	{#if p.friendship === 'self'}
-		<Composer onposted={(x) => posts.unshift(x)} />
-	{/if}
-	<PostList bind:posts path="/posts?target_type=profile&target_id={p.id}" me={data.me.id} />
+	<div class="body">
+		<aside class="intro">
+			{#if p.bio}
+				<Card title={m.about()}><p class="bio">{p.bio}</p></Card>
+			{/if}
+			<Card title={m.friends_label()} href="/friends?user={p.id}">
+				{#snippet action()}<span class="count">{p.friend_count}</span>{/snippet}
+				{#if friends === null}
+					<div class="fgrid">
+						{#each Array(6) as _}<Skeleton h="72px" r="var(--r-sm)" />{/each}
+					</div>
+				{:else if friends.length}
+					<ul class="fgrid">
+						{#each friends as f (f.id)}
+							<li>
+								<a href="/u/{f.handle}">
+									<Avatar user={f} size={56} />
+									<span>{f.display_name.split(' ')[0]}</span>
+								</a>
+							</li>
+						{/each}
+					</ul>
+				{:else}
+					<p class="muted"><Users size={16} /> {m.nothing_here()}</p>
+				{/if}
+			</Card>
+		</aside>
+
+		<div class="posts">
+			{#if p.friendship === 'self'}
+				<Composer onposted={(x) => posts.unshift(x)} />
+			{/if}
+			{#key p.id}
+				<PostList bind:posts path="/posts?target_type=profile&target_id={p.id}" me={data.me.id} />
+			{/key}
+		</div>
+	</div>
 </div>
 
 <style>
-	.head {
-		margin-bottom: var(--s5);
+	.profile {
+		display: flex;
+		flex-direction: column;
+		gap: var(--s5);
+	}
+
+	/* ── Cover hero ── */
+	.hero {
 		overflow: hidden;
+		border: 1px solid var(--border);
+		border-radius: var(--r-lg);
+		background: var(--surface);
 	}
 	.cover {
-		height: 180px;
-		background: var(--sunk) center / cover;
-	}
-	.info {
 		position: relative;
-		display: flow-root; /* keeps the avatar's negative margin inside, so the actions sit below the cover */
-		padding: 0 var(--s5) var(--s5);
+		height: 300px;
+		overflow: hidden;
+		isolation: isolate;
 	}
-	.bare {
-		padding-top: var(--s5);
+	.cover img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		transform: scale(1.08);
+		will-change: transform;
+		animation: cover-in 900ms var(--ease-out);
 	}
-	.bare .av {
-		margin-top: 0;
+	@keyframes cover-in {
+		from {
+			opacity: 0;
+			transform: scale(1.16);
+		}
+	}
+	.shade {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(180deg, transparent 35%, rgb(4 32 26 / 0.25) 60%, rgb(4 32 26 / 0.85) 100%);
+	}
+	.id {
+		position: absolute;
+		inset: auto var(--s7) var(--s5);
+		display: flex;
+		align-items: flex-end;
+		gap: var(--s5);
+		color: #fff;
 	}
 	.av {
-		margin-top: -48px;
-		width: fit-content;
-		border: 4px solid var(--surface);
+		flex: none;
 		border-radius: 50%;
+		view-transition-name: profile-av;
+		animation: av-in 600ms var(--ease-spring) 120ms both;
 	}
-	.actions {
-		position: absolute;
-		top: var(--s4);
-		right: var(--s5);
+	.av :global(.ring) {
+		box-shadow: 0 0 0 4px rgb(255 255 255 / 0.9);
+	}
+	@keyframes av-in {
+		from {
+			opacity: 0;
+			transform: scale(0.7);
+		}
+	}
+	.names {
+		min-width: 0;
+		padding-bottom: var(--s2);
+		animation: rise var(--t-slow) var(--ease-out) 220ms both;
 	}
 	h1 {
-		margin-top: var(--s3);
+		display: flex;
+		align-items: center;
+		gap: var(--s2);
+		font-size: var(--fs-3xl);
+		font-weight: 760;
+		letter-spacing: -0.035em;
+		text-shadow: 0 2px 16px rgb(0 0 0 / 0.3);
+	}
+	h1 :global(.v) {
+		color: #fff;
+	}
+	.handle {
+		color: rgb(255 255 255 / 0.85);
+		font-size: var(--fs-sm);
+	}
+	.bar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--s3) var(--s5);
+		padding: var(--s4) var(--s7);
+	}
+	.facts {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--s2) var(--s5);
+		color: var(--text-3);
+		font-size: var(--fs-sm);
+	}
+	.facts span,
+	.facts a {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		text-decoration: none;
+	}
+	.facts a:hover {
+		color: var(--brand);
+	}
+	.facts strong {
+		color: var(--text);
+		font-variant-numeric: tabular-nums;
+	}
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--s2);
+	}
+
+	/* ── Body ── */
+	.body {
+		display: grid;
+		gap: var(--s5);
+	}
+	.intro,
+	.posts {
+		display: flex;
+		flex-direction: column;
+		gap: var(--s4);
+		min-width: 0;
 	}
 	.bio {
-		margin-top: var(--s3);
 		white-space: pre-wrap;
+		color: var(--text-2);
 	}
-	.meta {
-		flex-wrap: wrap;
-		margin-top: var(--s3);
+	.muted {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		color: var(--text-3);
+		font-size: var(--fs-sm);
 	}
-	.meta a {
-		color: inherit;
+	.count {
+		color: var(--text-3);
+		font-size: var(--fs-sm);
+		font-variant-numeric: tabular-nums;
 	}
-	@media (max-width: 520px) {
-		.actions {
-			position: static;
-			margin-top: var(--s3);
+	.fgrid {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: var(--s2);
+	}
+	.fgrid a {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 6px;
+		padding: var(--s2) 0;
+		border-radius: var(--r-sm);
+		font-size: var(--fs-xs);
+		font-weight: 550;
+		text-decoration: none;
+		transition: background-color var(--t-fast) var(--ease-out);
+	}
+	.fgrid a:hover {
+		background: var(--surface-2);
+	}
+	.fgrid span {
+		max-width: 100%;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	/* The intro stays a single card row on small screens: bio first, friends after the posts would be lost */
+	@media (min-width: 1180px) {
+		.body {
+			grid-template-columns: 320px minmax(0, 1fr);
+			align-items: start;
+		}
+		.intro {
+			position: sticky;
+			top: calc(var(--topbar) + var(--s6));
+		}
+	}
+	@media (max-width: 640px) {
+		.hero {
+			margin: calc(var(--s4) * -1) calc(var(--s3) * -1) 0;
+			border-width: 0 0 1px;
+			border-radius: 0;
+		}
+		.cover {
+			height: 240px;
+		}
+		.id {
+			inset: auto var(--s4) var(--s4);
+			gap: var(--s3);
+		}
+		.av :global(.ui-av) {
+			--size: 84px !important;
+		}
+		h1 {
+			font-size: var(--fs-2xl);
+		}
+		.bar {
+			padding: var(--s4);
 		}
 	}
 </style>

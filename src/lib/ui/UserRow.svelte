@@ -1,7 +1,7 @@
 <!-- Avatar + name + sub line, linking somewhere. `trailing` sits at the right (a button, a badge). -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import Avatar from '#lib/components/Avatar.svelte';
+	import Avatar from './Avatar.svelte';
 	import Verified from '#lib/components/Verified.svelte';
 	import type { UserRef } from '#lib/types.ts';
 
@@ -9,7 +9,7 @@
 		user,
 		href = `/u/${user.handle}`,
 		sub,
-		size = 36,
+		size = 40,
 		bold = false,
 		trailing
 	}: {
@@ -22,28 +22,31 @@
 	} = $props();
 </script>
 
-<div class="user-row">
+<div class="ui-row">
 	<a class="main" {href}>
 		<Avatar {user} {size} />
 		<span class="txt">
 			<span class={['name', bold && 'bold']}
-				>{user.display_name}{#if user.verified}
-					&nbsp;<Verified />
-				{/if}</span
+				>{user.display_name}{#if user.verified}<Verified />{/if}</span
 			>
-			{#if sub}
-				<span class="sub small muted">{sub}</span>
-			{/if}
+			{#if sub}<span class="sub">{sub}</span>{/if}
 		</span>
 	</a>
 	{@render trailing?.()}
 </div>
 
 <style>
-	.user-row {
+	.ui-row {
 		display: flex;
 		align-items: center;
 		gap: var(--s2);
+		margin: 0 calc(var(--s2) * -1);
+		padding: 6px var(--s2);
+		border-radius: var(--r-sm);
+		transition: background-color var(--t-fast) var(--ease-out);
+	}
+	.ui-row:hover {
+		background: var(--surface-2);
 	}
 	.main {
 		display: flex;
@@ -66,13 +69,17 @@
 		white-space: nowrap;
 	}
 	.name {
-		font-size: 14px;
-		font-weight: 500;
+		display: flex;
+		align-items: center;
+		gap: 4px;
+		font-size: var(--fs-sm);
+		font-weight: 550;
 	}
 	.bold {
-		font-weight: 700;
+		font-weight: 750;
 	}
 	.sub {
-		font-size: 13px;
+		color: var(--text-3);
+		font-size: var(--fs-xs);
 	}
 </style>

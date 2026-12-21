@@ -1,16 +1,17 @@
 <script lang="ts">
-	import { Tabs } from '#lib/ui/index.ts';
-	import { Lock } from '@lucide/svelte';
+	import { CalendarPlus, Globe, Lock, LockKeyhole, Users } from '@lucide/svelte';
 	import { untrack } from 'svelte';
 	import { invalidateAll } from '$app/navigation';
 	import { api, errorText, mediaUrl } from '#lib/api.ts';
-	import Avatar from '#lib/components/Avatar.svelte';
 	import Composer from '#lib/components/Composer.svelte';
 	import EventRow from '#lib/components/EventRow.svelte';
 	import ImageField from '#lib/components/ImageField.svelte';
 	import PostList from '#lib/components/PostList.svelte';
+	import { fade } from '#lib/motion.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import type { Community } from '#lib/types.ts';
+	import { toast } from '#lib/toasts.svelte.ts';
+	import type { UserRef } from '#lib/types.ts';
+	import { Badge, Button, Card, Dialog, EmptyState, Field, Tabs, UserRow } from '#lib/ui/index.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -19,15 +20,19 @@
 		posts = data.posts;
 	});
 	const c = $derived(data.c);
-	let error = $state('');
+	let busy = $state('');
 
-	async function act(path: string, method = 'POST', body?: unknown) {
-		error = '';
+	async function act(key: string, path: string, method = 'POST', body?: unknown) {
+		busy = key;
 		try {
 			await api(path, { method, body });
 			await invalidateAll();
+			return true;
 		} catch (err) {
-			error = errorText(err);
+			toast(errorText(err), { tone: 'error' });
+			return false;
+		} finally {
+			busy = '';
 		}
 	}
 
@@ -40,11 +45,16 @@
 			cover_id: data.c.cover_id
 		}))
 	);
-	let saved = $state(false);
 	async function save(e: SubmitEvent) {
 		e.preventDefault();
-		await act(`/communities/${c.slug}`, 'PATCH', edit);
-		saved = !error;
+		if (await act('save', `/communities/${c.slug}`, 'PATCH', edit)) toast(m.saved());
+	}
+
+	let kicking = $state<UserRef | null>(null);
+	let kickOpen = $state(false);
+	async function kick() {
+		kickOpen = false;
+		if (kicking) await act('kick', `/communities/${c.slug}/members/${kicking.id}`, 'DELETE');
 	}
 
 	const roleLabel = (r: string) => ({ owner: m.role_owner(), moderator: m.role_moderator() })[r] ?? '';
@@ -57,185 +67,257 @@
 
 <svelte:head><title>{c.name} · Zencial</title></svelte:head>
 
-<section class="head card">
-	{#if c.cover_id}
-		<div class="cover" style:background-image={`url(${mediaUrl(c.cover_id as string)})`}></div>
-	{/if}
-	<div class="info stack">
-		<div class="spread">
-			<div>
-				<h1>{c.name}</h1>
-				<p class="muted small row">
-					{#if c.visibility === 'private'}
-						<Lock size={13} /> {m.private()}
-					{:else}
-						{m.public()}
-					{/if}
-					· {m.members_count({ count: c.member_count })}
-				</p>
-			</div>
+<section class="hero">
+	<div class={['cover', !c.cover_id && 'spruce-field']} style:background-image={c.cover_id ? `url(${mediaUrl(c.cover_id)})` : undefined}>
+		<div class="shade"></div>
+	</div>
+	<div class="info">
+		<span class="logo" style:background-image={c.avatar_id ? `url(${mediaUrl(c.avatar_id)})` : undefined}>
+			{#if !c.avatar_id}{c.name[0]}{/if}
+		</span>
+		<div class="title">
+			<h1>{c.name}</h1>
+			<p class="meta">
+				{#if c.visibility === 'private'}<Lock size={14} /> {m.private()}{:else}<Globe size={14} /> {m.public()}{/if}
+				<span>·</span>
+				<Users size={14} /> {m.members_count({ count: c.member_count })}
+			</p>
+		</div>
+		<div class="join">
 			{#if !c.my_role}
-				<button class="btn primary" onclick={() => act(`/communities/${c.slug}/join`)}>
+				<Button variant="primary" loading={busy === 'join'} onclick={() => act('join', `/communities/${c.slug}/join`)}>
 					{c.visibility === 'public' ? m.join() : m.request_join()}
-				</button>
+				</Button>
 			{:else if c.my_role === 'pending'}
-				<button class="btn" onclick={() => act(`/communities/${c.slug}/leave`)}>{m.pending()}</button>
+				<Button variant="soft" loading={busy === 'leave'} onclick={() => act('leave', `/communities/${c.slug}/leave`)}>{m.pending()}</Button>
 			{:else if c.my_role !== 'owner'}
-				<button class="btn" onclick={() => act(`/communities/${c.slug}/leave`)}>{m.leave()}</button>
+				<Button loading={busy === 'leave'} onclick={() => act('leave', `/communities/${c.slug}/leave`)}>{m.leave()}</Button>
+			{:else}
+				<Badge tone="soft">{m.role_owner()}</Badge>
 			{/if}
 		</div>
-		{#if c.description}
-			<p class="desc">{c.description}</p>
-		{/if}
-		{#if error}
-			<p class="error">{error}</p>
-		{/if}
 	</div>
-	<Tabs noscroll items={tabs.map(([key, label]) => ({ href: `?tab=${key}`, label, current: data.tab === key }))} />
+	{#if c.description}<p class="desc">{c.description}</p>{/if}
+	<div class="tabs">
+		<Tabs noscroll items={tabs.map(([key, label]) => ({ href: `?tab=${key}`, label, current: data.tab === key }))} />
+	</div>
 </section>
 
-{#if !data.canSee}
-	<p class="card pad muted locked">{m.private_locked()}</p>
-{:else if data.tab === 'posts'}
-	<div class="stack">
-		{#if data.member}
-			<Composer
-				targetType="community"
-				targetId={c.id}
-				placeholder={m.composer_placeholder_in({ name: c.name })}
-				onposted={(p) => posts.unshift(p)}
-			/>
+{#key data.tab}
+	<div class="body" in:fade={{ duration: 200 }}>
+		{#if !data.canSee}
+			<Card><EmptyState icon={LockKeyhole} text={m.private_locked()} /></Card>
+		{:else if data.tab === 'posts'}
+			{#if data.member}
+				<Composer
+					targetType="community"
+					targetId={c.id}
+					placeholder={m.composer_placeholder_in({ name: c.name })}
+					onposted={(p) => posts.unshift(p)}
+				/>
+			{/if}
+			<PostList bind:posts path="/posts?target_type=community&target_id={c.id}" me={data.me.id} />
+		{:else if data.tab === 'members'}
+			{#if data.pending.length}
+				<Card title={m.pending_members()}>
+					<ul class="people">
+						{#each data.pending as p (p.user.id)}
+							<li>
+								<UserRow user={p.user} size={40}>
+									{#snippet trailing()}
+										<Button size="sm" variant="primary" onclick={() => act('a' + p.user.id, `/communities/${c.slug}/members/${p.user.id}`, 'PUT', {})}
+											loading={busy === 'a' + p.user.id}>{m.approve()}</Button
+										>
+										<Button size="sm" onclick={() => act('d' + p.user.id, `/communities/${c.slug}/members/${p.user.id}`, 'DELETE')}
+											loading={busy === 'd' + p.user.id}>{m.decline()}</Button
+										>
+									{/snippet}
+								</UserRow>
+							</li>
+						{/each}
+					</ul>
+				</Card>
+			{/if}
+			<Card title={m.members()}>
+				{#snippet action()}<span class="count">{c.member_count}</span>{/snippet}
+				<ul class="people">
+					{#each data.members as mem (mem.user.id)}
+						<li>
+							<UserRow user={mem.user} sub={roleLabel(mem.role) || undefined} size={40}>
+								{#snippet trailing()}
+									{#if data.isMod && mem.role !== 'owner' && mem.user.id !== data.me.id}
+										{#if c.my_role === 'owner'}
+											<Button
+												size="sm"
+												variant="ghost"
+												loading={busy === 'r' + mem.user.id}
+												onclick={() =>
+													act('r' + mem.user.id, `/communities/${c.slug}/members/${mem.user.id}`, 'PUT', {
+														role: mem.role === 'moderator' ? 'member' : 'moderator'
+													})}
+											>
+												{mem.role === 'moderator' ? m.remove_mod() : m.make_mod()}
+											</Button>
+										{/if}
+										{#if mem.role === 'member' || c.my_role === 'owner'}
+											<Button size="sm" variant="danger" onclick={() => ((kicking = mem.user), (kickOpen = true))}>{m.kick()}</Button>
+										{/if}
+									{/if}
+								{/snippet}
+							</UserRow>
+						</li>
+					{/each}
+				</ul>
+			</Card>
+		{:else}
+			<Card title={m.events_title()} flush>
+				{#snippet action()}
+					{#if data.member}<Button size="sm" href="/events/new?community={c.id}"><CalendarPlus size={14} /> {m.new_event()}</Button>{/if}
+				{/snippet}
+				<ul class="events">
+					{#each data.events as e (e.id)}
+						<li><EventRow {e} /></li>
+					{:else}
+						<li><EmptyState compact text={m.nothing_here()} /></li>
+					{/each}
+				</ul>
+			</Card>
+			{#if data.isMod}
+				<Card title={m.settings_community()}>
+					<form class="form" onsubmit={save}>
+						<Field label={m.community_name()}>
+							{#snippet children(a)}<input {...a} bind:value={edit.name} required maxlength="80">{/snippet}
+						</Field>
+						<Field label={m.description()}>
+							{#snippet children(a)}<textarea {...a} bind:value={edit.description} maxlength="2000"></textarea>{/snippet}
+						</Field>
+						<Field label={m.visibility()}>
+							{#snippet children(a)}
+								<select {...a} bind:value={edit.visibility}>
+									<option value="public">{m.public()}</option>
+									<option value="private">{m.private()}</option>
+								</select>
+							{/snippet}
+						</Field>
+						<ImageField bind:value={edit.avatar_id} label={m.avatar()} />
+						<ImageField bind:value={edit.cover_id} label={m.cover()} wide />
+						<div><Button variant="primary" loading={busy === 'save'}>{m.save()}</Button></div>
+					</form>
+				</Card>
+			{/if}
 		{/if}
-		<PostList bind:posts path="/posts?target_type=community&target_id={c.id}" me={data.me.id} />
 	</div>
-{:else if data.tab === 'members'}
-	<div class="stack">
-		{#if data.pending.length}
-			<section class="card pad stack">
-				<h2>{m.pending_members()}</h2>
-				{#each data.pending as p (p.user.id)}
-					<div class="member">
-						<a href="/u/{p.user.handle}" class="who"><Avatar user={p.user} size={36} /> {p.user.display_name}</a>
-						<button
-							class="btn sm primary"
-							onclick={() => act(`/communities/${c.slug}/members/${p.user.id}`, 'PUT', {})}
-						>
-							{m.approve()}
-						</button>
-						<button class="btn sm" onclick={() => act(`/communities/${c.slug}/members/${p.user.id}`, 'DELETE')}>
-							{m.decline()}
-						</button>
-					</div>
-				{/each}
-			</section>
-		{/if}
-		<section class="card pad stack">
-			{#each data.members as mem (mem.user.id)}
-				<div class="member">
-					<a href="/u/{mem.user.handle}" class="who"><Avatar user={mem.user} size={36} /> {mem.user.display_name}</a>
-					<span class="small muted">{roleLabel(mem.role)}</span>
-					{#if data.isMod && mem.role !== 'owner' && mem.user.id !== data.me.id}
-						{#if c.my_role === 'owner'}
-							<button
-								class="btn sm ghost"
-								onclick={() =>
-									act(`/communities/${c.slug}/members/${mem.user.id}`, 'PUT', {
-										role: mem.role === 'moderator' ? 'member' : 'moderator'
-									})}
-							>
-								{mem.role === 'moderator' ? m.remove_mod() : m.make_mod()}
-							</button>
-						{/if}
-						{#if mem.role === 'member' || c.my_role === 'owner'}
-							<button
-								class="btn sm ghost danger"
-								onclick={() =>
-									confirm(m.kick() + '?') && act(`/communities/${c.slug}/members/${mem.user.id}`, 'DELETE')}
-							>
-								{m.kick()}
-							</button>
-						{/if}
-					{/if}
-				</div>
-			{/each}
-		</section>
-	</div>
-{:else}
-	<div class="stack">
-		<section class="card pad stack">
-			<div class="spread">
-				<h2>{m.events_title()}</h2>
-				{#if data.member}
-					<a class="btn sm" href="/events/new?community={c.id}">{m.new_event()}</a>
-				{/if}
-			</div>
-			{#each data.events as e (e.id)}
-				<EventRow {e} />
-			{:else}
-				<p class="muted">{m.nothing_here()}</p>
-			{/each}
-		</section>
-		{#if data.isMod}
-			<form class="card pad stack" onsubmit={save}>
-				<h2>{m.settings_community()}</h2>
-				<label>{m.community_name()}<input bind:value={edit.name} required maxlength="80"></label>
-				<label>{m.description()}<textarea bind:value={edit.description} maxlength="2000"></textarea></label>
-				<label
-					>{m.visibility()}
-					<select bind:value={edit.visibility}>
-						<option value="public">{m.public()}</option>
-						<option value="private">{m.private()}</option>
-					</select>
-				</label>
-				<ImageField bind:value={edit.avatar_id} label={m.avatar()} />
-				<ImageField bind:value={edit.cover_id} label={m.cover()} wide />
-				<div class="row">
-					<button class="btn primary">{m.save()}</button>{#if saved}
-						<span class="muted small">{m.saved()}</span>
-					{/if}
-				</div>
-			</form>
-		{/if}
-	</div>
-{/if}
+{/key}
+
+<Dialog bind:open={kickOpen} title={m.kick()}>
+	{#if kicking}<p>{kicking.display_name}</p>{/if}
+	{#snippet footer()}
+		<Button variant="ghost" onclick={() => (kickOpen = false)}>{m.cancel()}</Button>
+		<Button variant="danger" onclick={kick}>{m.kick()}</Button>
+	{/snippet}
+</Dialog>
 
 <style>
-	.head {
-		margin-bottom: var(--s5);
+	.hero {
+		margin-bottom: var(--s4);
 		overflow: hidden;
+		border: 1px solid var(--border);
+		border-radius: var(--r-lg);
+		background: var(--surface);
 	}
 	.cover {
-		height: 140px;
-		background: var(--sunk) center / cover;
+		position: relative;
+		height: 160px;
+		background-position: center;
+		background-size: cover;
+		animation: fade-in 700ms var(--ease-out);
+	}
+	@keyframes fade-in {
+		from {
+			opacity: 0;
+		}
+	}
+	.shade {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(180deg, transparent 50%, rgb(4 32 26 / 0.35));
 	}
 	.info {
-		padding: var(--s4) var(--s5) var(--s3);
-		gap: var(--s3);
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		gap: var(--s4);
+		padding: 0 var(--s5);
+	}
+	.logo {
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: 88px;
+		height: 88px;
+		margin-top: -44px;
+		border: 4px solid var(--surface);
+		border-radius: var(--r-lg);
+		background: var(--brand-soft) center / cover;
+		color: var(--brand);
+		font-size: var(--fs-2xl);
+		font-weight: 760;
+		animation: pop 500ms var(--ease-spring) 150ms both;
+	}
+	.title {
+		flex: 1;
+		min-width: 180px;
+	}
+	h1 {
+		font-size: var(--fs-xl);
+	}
+	.meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 6px;
+		color: var(--text-3);
+		font-size: var(--fs-sm);
 	}
 	.desc {
-		white-space: pre-wrap;
+		max-width: 68ch;
+		padding: var(--s3) var(--s5) 0;
+		color: var(--text-2);
 	}
-	.head :global(.tabs) {
+	.tabs {
+		margin-top: var(--s2);
 		padding: 0 var(--s5);
+	}
+	.tabs :global(.ui-tabs) {
 		border-bottom: 0;
-		border-top: 1px solid var(--line);
 	}
-	.locked {
-		text-align: center;
-		padding: var(--s6);
-	}
-	.member {
+	.body {
 		display: flex;
-		align-items: center;
-		gap: var(--s2);
+		flex-direction: column;
+		gap: var(--s4);
 	}
-	.who {
+	.people {
 		display: flex;
-		flex: 1;
-		align-items: center;
-		gap: var(--s3);
-		min-width: 0;
-		font-weight: 500;
-		text-decoration: none;
+		flex-direction: column;
+		gap: 2px;
+	}
+	.people :global(.ui-row) {
+		flex-wrap: wrap;
+	}
+	.count {
+		color: var(--text-3);
+		font-size: var(--fs-sm);
+		font-variant-numeric: tabular-nums;
+	}
+	.events li + li {
+		border-top: 1px solid var(--border);
+	}
+	.events {
+		padding-bottom: var(--s2);
+	}
+	.form {
+		display: flex;
+		flex-direction: column;
+		gap: var(--s4);
 	}
 </style>
