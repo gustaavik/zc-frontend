@@ -2,6 +2,7 @@
 	import { api, errorText, mediaUrl } from '#lib/api.ts';
 	import Logo from '#lib/components/Logo.svelte';
 	import Rail from '#lib/components/Rail.svelte';
+	import Verified from '#lib/components/Verified.svelte';
 	import { forget } from '#lib/e2e.svelte.ts';
 	import { reduced } from '#lib/motion.ts';
 	import { m } from '#lib/paraglide/messages.js';
@@ -9,7 +10,7 @@
 	import { connect, disconnect, live } from '#lib/realtime.svelte.ts';
 	import { toast } from '#lib/toasts.svelte.ts';
 	import type { Community } from '#lib/types.ts';
-	import { Avatar, Badge, Button, Menu, NavItem, Notice, SearchField, Sheet } from '#lib/ui/index.ts';
+	import { Avatar, Badge, Button, Menu, NavItem, Notice, SearchField, Sheet, Skeleton } from '#lib/ui/index.ts';
 	import { goto, onNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import {
@@ -36,6 +37,19 @@
 	let resent = $state(false);
 	let resending = $state(false);
 	let communities = $state<Community[]>([]);
+	let friendCount = $state<number | null>(null);
+	const loadFriendCount = () =>
+		api<{ friend_count: number }>(`/users/${data.me.handle}`).then(
+			(p) => (friendCount = p.friend_count),
+			() => {}
+		);
+	// Accepting or removing friends happens on /friends; refresh the count on the way out
+	let lastPath = '';
+	$effect(() => {
+		const path = page.url.pathname;
+		if (lastPath.startsWith('/friends') && !path.startsWith('/friends')) loadFriendCount();
+		lastPath = path;
+	});
 
 	async function resend() {
 		resending = true;
@@ -57,7 +71,9 @@
 	onMount(() => {
 		if (data.me.locale !== getLocale()) setLocale(data.me.locale); // follow the account's language across devices
 		connect(data.me.id);
-		api<Community[]>('/communities?mine=1&limit=5').then(
+		loadFriendCount();
+		// 50 is the API's page cap: enough to count them, the list shows the first 5
+		api<Community[]>('/communities?mine=1&limit=50').then(
 			(c) => (communities = c),
 			() => {}
 		);
@@ -190,6 +206,37 @@
 	</header>
 
 	<aside class="side">
+		<section class="card" aria-label={m.nav_profile()}>
+			<a class="card-link" href="/u/{data.me.handle}">
+				<span class={['strip', !data.me.cover_id && 'spruce-field']}>
+					{#if data.me.cover_id}
+						<img src={mediaUrl(data.me.cover_id)} alt="">
+					{/if}
+				</span>
+				<span class="card-av"><Avatar user={data.me} size={56} ring /></span>
+				<span class="card-name"
+					>{data.me.display_name}{#if data.me.verified}
+						<Verified size={16} />
+					{/if}</span
+				>
+				<span class="card-handle">@{data.me.handle}</span>
+			</a>
+			<p class="card-stats">
+				<a href="/friends">
+					{#if friendCount === null}
+						<Skeleton w="18px" h="12px" />
+					{:else}
+						<strong>{friendCount}</strong>
+					{/if}
+					{m.friends_label().toLowerCase()}
+				</a>
+				<a href="/c">
+					<strong>{communities.length >= 50 ? '50+' : communities.length}</strong>
+					{m.nav_communities().toLowerCase()}
+				</a>
+			</p>
+		</section>
+
 		<nav class="nav" aria-label="Zencial" bind:this={navEl}>
 			<span
 				class={['bar', barOn && 'on', barAnim && 'anim']}
@@ -205,7 +252,7 @@
 			<section class="mine">
 				<h2><a href="/c">{m.your_communities()}</a></h2>
 				<ul>
-					{#each communities as c (c.id)}
+					{#each communities.slice(0, 5) as c (c.id)}
 						<li>
 							<a href="/c/{c.slug}" aria-current={page.url.pathname === `/c/${c.slug}` ? 'page' : undefined}>
 								<span class="cav" style:background-image={c.avatar_id ? `url(${mediaUrl(c.avatar_id)})` : undefined}
@@ -564,6 +611,76 @@
 			overflow-y: auto;
 			border-right: 1px solid var(--border);
 			background: var(--surface);
+		}
+		.card {
+			flex-shrink: 0;
+			overflow: hidden;
+			border: 1px solid var(--border);
+			border-radius: var(--r-md);
+			background: var(--surface);
+		}
+		.card-link {
+			display: flex;
+			flex-direction: column;
+			color: inherit;
+			text-decoration: none;
+		}
+		.strip {
+			display: block;
+			height: 64px;
+			overflow: hidden;
+		}
+		.strip img {
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			transition: transform var(--t-slow) var(--ease-out);
+		}
+		.card-link:hover .strip img {
+			transform: scale(1.04);
+		}
+		.card-av {
+			display: block;
+			width: fit-content;
+			margin: -28px 0 0 var(--s4);
+		}
+		.card-name {
+			display: flex;
+			align-items: center;
+			gap: 4px;
+			margin: var(--s2) var(--s4) 0;
+			font-weight: 700;
+			line-height: 1.25;
+			transition: color var(--t-fast) var(--ease-out);
+		}
+		.card-link:hover .card-name {
+			color: var(--brand);
+		}
+		.card-handle {
+			margin: 0 var(--s4);
+			color: var(--text-3);
+			font-size: var(--fs-xs);
+		}
+		.card-stats {
+			display: flex;
+			gap: var(--s4);
+			margin: var(--s3) var(--s4) var(--s4);
+			padding-top: var(--s3);
+			border-top: 1px solid var(--border);
+			font-size: var(--fs-xs);
+		}
+		.card-stats a {
+			display: inline-flex;
+			align-items: center;
+			gap: 4px;
+			color: var(--text-3);
+			text-decoration: none;
+		}
+		.card-stats a:hover {
+			color: var(--brand);
+		}
+		.card-stats strong {
+			color: var(--text);
 		}
 		.nav {
 			position: relative;
