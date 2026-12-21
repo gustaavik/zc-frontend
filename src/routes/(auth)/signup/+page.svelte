@@ -6,7 +6,7 @@
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import { Button, Field, Notice } from '#lib/ui/index.ts';
 
-	let f = $state({ display_name: '', handle: '', email: '', password: '' });
+	let f = $state({ display_name: '', handle: '', email: '', password: '', accept_terms: false });
 	let touched = $state<Record<string, boolean>>({});
 	let error = $state('');
 	let busy = $state(false);
@@ -15,13 +15,14 @@
 		display_name: f.display_name.trim() ? '' : m.err_name_invalid(),
 		handle: /^[A-Za-z0-9_]{3,30}$/.test(f.handle) ? '' : m.err_handle_invalid(),
 		email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email) ? '' : m.err_email_invalid(),
-		password: f.password.length >= 10 ? '' : m.err_password_length()
+		password: f.password.length >= 10 ? '' : m.err_password_length(),
+		accept_terms: f.accept_terms ? '' : m.err_terms_required()
 	});
 	const show = (k: keyof typeof errs) => (touched[k] ? errs[k] : '');
 
 	async function submit(e: SubmitEvent) {
 		e.preventDefault();
-		touched = { display_name: true, handle: true, email: true, password: true };
+		touched = { display_name: true, handle: true, email: true, password: true, accept_terms: true };
 		if (Object.values(errs).some(Boolean)) {
 			(e.currentTarget as HTMLFormElement).querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
 			return;
@@ -43,7 +44,7 @@
 
 <form onsubmit={submit} novalidate>
 	<h1>{m.signup()}</h1>
-	<OAuthButtons next={'/settings?welcome=1'} />
+	<OAuthButtons next={'/settings?welcome=1'} note={m.oauth_consent()} />
 	<Field label={m.display_name()} error={show('display_name')}>
 		{#snippet children(a)}
 			<input
@@ -89,6 +90,21 @@
 			class={{ ok: f.password.length >= 10 }}
 		></span>
 	</div>
+	<div class="consent">
+		<label>
+			<input
+				type="checkbox"
+				bind:checked={f.accept_terms}
+				aria-invalid={show('accept_terms') ? 'true' : undefined}
+				aria-describedby="consent-err"
+			>
+			{m.accept_terms()}
+		</label>
+		<span class="docs"><a href="/terms">{m.terms_title()}</a> · <a href="/privacy">{m.privacy_title()}</a></span>
+		{#if show('accept_terms')}
+			<p class="err" id="consent-err" role="alert">{show('accept_terms')}</p>
+		{/if}
+	</div>
 	{#if error}
 		<Notice tone="error">{error}</Notice>
 	{/if}
@@ -99,6 +115,34 @@
 </form>
 
 <style>
+	.consent {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		font-size: var(--fs-sm);
+	}
+	.consent label {
+		display: flex;
+		align-items: flex-start;
+		gap: var(--s2);
+		cursor: pointer;
+	}
+	.consent input {
+		flex: none;
+		width: 18px;
+		height: 18px;
+		margin-top: 2px;
+		accent-color: var(--brand);
+	}
+	.docs {
+		padding-left: calc(18px + var(--s2));
+		color: var(--text-3);
+		font-size: var(--fs-xs);
+	}
+	.err {
+		color: var(--danger);
+		font-size: var(--fs-xs);
+	}
 	.meter {
 		height: 4px;
 		margin-top: calc(var(--s2) * -1);

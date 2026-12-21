@@ -21,17 +21,31 @@
 		</ul>
 		<h2>Moderation</h2>
 		<p>
-			Alle kan anmelde indhold. Vi gennemgår anmeldelser og fjerner indhold, der bryder vilkårene eller loven (EU's
-			forordning om digitale tjenester). Gentagne overtrædelser kan føre til lukning af kontoen.
+			Alle kan anmelde indhold med anmeld-knappen, eller uden konto ved at skrive til legal@zencial.net med link til
+			indholdet og hvorfor det er ulovligt. Et menneske gennemgår hver anmeldelse; vi bruger ikke automatisk moderation.
+			Fjerner vi dit indhold, får du en e-mail med begrundelsen, og den der anmeldte, får besked om afgørelsen. Gentagne
+			overtrædelser kan føre til lukning af kontoen. Private beskeder er end-to-end-krypterede, så vi kan kun se en
+			besked, hvis en deltager anmelder den.
+		</p>
+		<p>
+			Er du uenig i en afgørelse, så skriv til legal@zencial.net, så ser en anden på den. Du kan også gå til et
+			certificeret udenretsligt tvistbilæggelsesorgan efter forordningen om digitale tjenester (art. 21) eller til
+			domstolene.
 		</p>
 		<h2>Markedspladsen</h2>
 		<p>
-			Handler indgås mellem køber og sælger. Betaler du gennem Zencial, holdes pengene, til du bekræfter at have
-			modtaget varen eller 7 dage efter afsendelse. Zencial tager et gebyr på <span class="todo">[5]</span> % af
+			Du skal være mindst 18 år for at sælge. Handler indgås mellem køber og sælger. Betaler du gennem Zencial, holdes
+			pengene, til du bekræfter at have modtaget varen eller 7 dage efter afsendelse. Zencial tager et gebyr på 5 % af
 			salgsprisen fra sælger.
 		</p>
 		<h2>Ændringer</h2>
 		<p>Vi giver besked mindst 30 dage før væsentlige ændringer af vilkårene.</p>
+		<h2>Kontakt</h2>
+		<p>
+			<span class="todo">[Virksomhedsnavn, adresse, CVR-nr.]</span>. Kontaktpunkt for brugere og myndigheder (art. 11 og
+			12 i forordningen om digitale tjenester): legal@zencial.net, på dansk eller engelsk. Zencials kildekode er fri
+			software (AGPL-3.0): https://github.com/gustaavik/zc-frontend.
+		</p>
 	{:else}
 		<p>
 			Zencial is run by <span class="todo">[Company name, CVR no.]</span>. By creating an account you accept these
@@ -49,15 +63,28 @@
 		</ul>
 		<h2>Moderation</h2>
 		<p>
-			Anyone can report content. We review reports and remove content that breaks these terms or the law (EU Digital
-			Services Act). Repeated violations can lead to account closure.
+			Anyone can report content with the report button, or without an account by writing to legal@zencial.net with a
+			link to the content and why it's illegal. A person reviews every report; we don't use automated moderation. If we
+			remove your content, you get an email with the reasons, and whoever reported it hears the outcome. Repeated
+			violations can lead to account closure. Private messages are end-to-end encrypted, so we only see a message if
+			someone in the conversation reports it.
+		</p>
+		<p>
+			If you disagree with a decision, write to legal@zencial.net and someone else will review it. You can also turn to
+			a certified out-of-court dispute settlement body under the Digital Services Act (Art. 21), or to the courts.
 		</p>
 		<h2>Marketplace</h2>
 		<p>
-			Sales are between buyer and seller. If you pay through Zencial, the money is held until you confirm receipt or 7
-			days after shipping. Zencial charges sellers a fee of <span class="todo">[5]</span>% of the price.
+			You must be at least 18 to sell. Sales are between buyer and seller. If you pay through Zencial, the money is held
+			until you confirm receipt or 7 days after shipping. Zencial charges sellers a fee of 5 % of the price.
 		</p>
 		<h2>Changes</h2>
 		<p>We give at least 30 days' notice before material changes to these terms.</p>
+		<h2>Contact</h2>
+		<p>
+			<span class="todo">[Company name, address, CVR no.]</span>. Point of contact for users and authorities (Digital
+			Services Act Art. 11 and 12): legal@zencial.net, in Danish or English. Zencial's source code is free software
+			(AGPL-3.0): https://github.com/gustaavik/zc-frontend.
+		</p>
 	{/if}
 </LegalPage>

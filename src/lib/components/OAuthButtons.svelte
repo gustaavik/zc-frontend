@@ -5,7 +5,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { Button } from '#lib/ui/index.ts';
 
-	let { next = '/' }: { next?: string } = $props();
+	let { next = '/', note }: { next?: string; note?: string } = $props();
 	let providers = $state<string[]>([]);
 	onMount(
 		async () => (providers = (await api<string[]>('/auth/providers').catch(() => [])).filter((p) => p !== 'mitid'))
@@ -43,6 +43,9 @@
 				{label(p)}
 			</Button>
 		{/each}
+		{#if note}
+			<p class="note">{note}</p>
+		{/if}
 		<p class="or"><span>{m.or()}</span></p>
 	</div>
 {/if}
@@ -52,6 +55,10 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--s2);
+	}
+	.note {
+		color: var(--text-3);
+		font-size: var(--fs-xs);
 	}
 	.or {
 		display: flex;

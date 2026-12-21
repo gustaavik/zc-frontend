@@ -35,13 +35,20 @@
 		</p>
 		<h2>Hvor data ligger</h2>
 		<p>
-			Alt hostes i EU. Underdatabehandlere: hosting <span class="todo">[udbyder, land]</span>, Stripe (betalinger),
-			MitID-mægler <span class="todo">[navn]</span>, e-mail <span class="todo">[udbyder]</span>.
+			Servere, database og uploads ligger i EU hos <span class="todo">[udbyder, land]</span>. Databehandlere: Cloudflare
+			(beskytter og leverer siden; amerikansk selskab, overførsel efter EU-US Data Privacy Framework), Brevo (e-mails,
+			Frankrig), Stripe (betalinger) og MitID-mægleren <span class="todo">[navn]</span>.
+		</p>
+		<p>
+			Logger du ind med Google eller Apple, modtager vi din e-mail og dit navn fra dem; de behandler selv login efter
+			deres egne vilkår. Slår du notifikationer til, sender vi dem krypteret via din browsers push-tjeneste (Google,
+			Mozilla eller Apple), som ser, at der kommer en besked, men ikke hvad der står i den.
 		</p>
 		<h2>Opbevaring</h2>
 		<p>
 			Dine data gemmes, så længe du har en konto. Sletter du kontoen, fjernes profil, indhold og uploads straks.
-			Handelsoplysninger gemmes i 5 år efter bogføringsloven, uden kobling til din profil.
+			Handelsoplysninger gemmes i 5 år efter bogføringsloven, uden kobling til din profil. Sikkerhedskopier slettes
+			efter 14 dage, og serverlogs (med IP-adresser) efter højst 30 dage.
 		</p>
 		<h2>Dine rettigheder</h2>
 		<p>
@@ -76,13 +83,20 @@
 		</p>
 		<h2>Where data lives</h2>
 		<p>
-			Everything is hosted in the EU. Processors: hosting <span class="todo">[provider, country]</span>, Stripe
-			(payments), MitID broker <span class="todo">[name]</span>, email <span class="todo">[provider]</span>.
+			Servers, database and uploads are in the EU with <span class="todo">[provider, country]</span>. Processors:
+			Cloudflare (protects and delivers the site; a US company, transfers under the EU-US Data Privacy Framework), Brevo
+			(email, France), Stripe (payments) and the MitID broker <span class="todo">[name]</span>.
+		</p>
+		<p>
+			If you sign in with Google or Apple, they send us your email and name; they handle sign-in under their own terms.
+			If you turn on notifications, we send them encrypted through your browser's push service (Google, Mozilla or
+			Apple), which sees that a message arrives but not what it says.
 		</p>
 		<h2>Retention</h2>
 		<p>
 			We keep your data while you have an account. Deleting your account removes your profile, content and uploads
-			immediately. Order records are kept for 5 years under Danish bookkeeping law, unlinked from your profile.
+			immediately. Order records are kept for 5 years under Danish bookkeeping law, unlinked from your profile. Backups
+			are deleted after 14 days, and server logs (with IP addresses) after 30 days at most.
 		</p>
 		<h2>Your rights</h2>
 		<p>
