@@ -64,9 +64,15 @@
 		invalidate((u) => u.pathname === '/api/conversations');
 	}
 
+	// Reset only when this page's own data loads (another conversation). The inbox layout reloads on
+	// every new message, which hands us the same data.messages array; resetting then would drop live messages.
+	let loaded: Message[] | null = null;
 	$effect.pre(() => {
-		messages = data.messages;
+		const fresh = data.messages;
 		untrack(() => {
+			if (fresh === loaded) return;
+			loaded = fresh;
+			messages = fresh;
 			keys = null;
 			refreshKeys().catch(() => {});
 			reveal(messages);
@@ -82,7 +88,10 @@
 			reveal([msg]);
 			if (msg.sender.id !== data.me.id) {
 				live.messages = Math.max(0, live.messages - 1);
-				api(`/conversations/${c.id}/read`, { method: 'POST' });
+				// Refresh the inbox once the read is saved, or it shows this open thread as unread
+				api(`/conversations/${c.id}/read`, { method: 'POST' }).then(() =>
+					invalidate((u) => u.pathname === '/api/conversations')
+				);
 			}
 			// Follow the conversation unless the reader has scrolled up to read older messages
 			if (atBottom) toBottom(true);
@@ -122,8 +131,10 @@
 			if (payload) plain[msg.id] = payload;
 			const i = messages.findIndex((x) => x.id === temp.id);
 			// The socket may have delivered it already; then just drop the placeholder
-			if (messages.some((x) => x.id === msg.id)) messages.splice(i, 1);
-			else messages[i] = msg;
+			if (messages.some((x) => x.id === msg.id)) {
+				if (i >= 0) messages.splice(i, 1);
+			} else if (i >= 0) messages[i] = msg;
+			else messages.push(msg);
 		} catch (err) {
 			messages = messages.filter((x) => x.id !== temp.id);
 			body = draft;
