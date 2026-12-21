@@ -26,6 +26,29 @@ export const dateTime = (iso: string) =>
 		minute: '2-digit'
 	}).format(new Date(iso));
 
+/** "Today", "Yesterday", then "Monday 21 December" (with the year when it isn't this year). */
+export function dayLabel(iso: string): string {
+	const d = new Date(iso);
+	const midnight = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+	const days = Math.round((midnight(d) - midnight(new Date())) / 86400000);
+	if (days === 0 || days === -1) {
+		const s = new Intl.RelativeTimeFormat(tag(), { numeric: 'auto' }).format(days, 'day');
+		return s[0].toUpperCase() + s.slice(1);
+	}
+	return new Intl.DateTimeFormat(tag(), {
+		weekday: 'long',
+		day: 'numeric',
+		month: 'long',
+		year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric'
+	}).format(d);
+}
+
+export const clock = (iso: string) =>
+	new Intl.DateTimeFormat(tag(), { hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
+
+/** Same calendar day in the reader's time zone. */
+export const sameDay = (a: string, b: string) => new Date(a).toDateString() === new Date(b).toDateString();
+
 export const monthDay = (iso: string) => {
 	const d = new Date(iso);
 	return {

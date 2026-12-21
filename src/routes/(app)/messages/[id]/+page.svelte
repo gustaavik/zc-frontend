@@ -6,8 +6,8 @@
 	import { api, errorText, upload } from '#lib/api.ts';
 	import MediaGrid from '#lib/components/MediaGrid.svelte';
 	import { decrypt, encrypt, fileUrl, type Payload, publicKeys, uploadFile } from '#lib/e2e.svelte.ts';
-	import { dateTime } from '#lib/format.ts';
-	import { fade, fly, reduced } from '#lib/motion.ts';
+	import { clock, dateTime, dayLabel, sameDay } from '#lib/format.ts';
+	import { fade, fly, reduced, slide } from '#lib/motion.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { live, onMessage } from '#lib/realtime.svelte.ts';
 	import { toast } from '#lib/toasts.svelte.ts';
@@ -176,10 +176,18 @@
 		}
 	}
 
+	// The sent time shows under one message at a time, after tapping it
+	let timeFor = $state<string | null>(null);
+	function toggleTime(e: Event, id: string) {
+		if ((e.target as Element).closest('a, button, video')) return; // media keeps its own click
+		timeFor = timeFor === id ? null : id;
+	}
+
 	const mine = (x: Message) => x.sender.id === data.me.id;
-	// Group runs of messages from the same sender within 5 minutes.
+	const newDay = (i: number) => i === 0 || !sameDay(messages[i - 1].created_at, messages[i].created_at);
+	// Group runs of messages from the same sender within 5 minutes, never across days.
 	const startsRun = (i: number) =>
-		i === 0 ||
+		newDay(i) ||
 		messages[i - 1].sender.id !== messages[i].sender.id ||
 		Date.parse(messages[i].created_at) - Date.parse(messages[i - 1].created_at) > 300000;
 	const endsRun = (i: number) => i === messages.length - 1 || startsRun(i + 1);
@@ -216,14 +224,26 @@
 			<div class="older"><Button size="sm" loading={loadingOlder} onclick={older}>{m.load_more()}</Button></div>
 		{/if}
 		{#each messages as msg, i (msg.id)}
+			{#if newDay(i)}
+				<div class="day" role="separator"><span>{dayLabel(msg.created_at)}</span></div>
+			{/if}
 			<div
 				class={['msg', mine(msg) && 'mine', startsRun(i) && 'first', endsRun(i) && 'last', msg.pending && 'pending']}
 				in:fly={{ y: 12, x: mine(msg) ? 12 : -12, duration: 260 }}
 			>
-				{#if startsRun(i)}
-					<span class="stamp">{dateTime(msg.created_at)}</span>
-				{/if}
-				<div class="bubble">
+				<div
+					class="bubble"
+					role="button"
+					tabindex="0"
+					aria-expanded={timeFor === msg.id}
+					onclick={(e) => toggleTime(e, msg.id)}
+					onkeydown={(e) => {
+						if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+							e.preventDefault();
+							toggleTime(e, msg.id);
+						}
+					}}
+				>
 					{#if !msg.ciphertext}
 						{#if msg.media}
 							<div class="media"><MediaGrid media={[msg.media]} /></div>
@@ -246,6 +266,15 @@
 						<p class="dots" aria-busy="true"><span></span><span></span><span></span></p>
 					{/if}
 				</div>
+				{#if timeFor === msg.id}
+					<time
+						class="at"
+						datetime={msg.created_at}
+						title={dateTime(msg.created_at)}
+						transition:slide={{ duration: 160 }}
+						>{clock(msg.created_at)}</time
+					>
+				{/if}
 			</div>
 		{/each}
 	</div>
@@ -382,11 +411,31 @@
 	.first {
 		margin-top: var(--s3);
 	}
-	.stamp {
-		align-self: center;
-		margin-bottom: var(--s2);
-		color: var(--text-3);
+	.day {
+		position: sticky;
+		top: 0;
+		z-index: 1;
+		display: flex;
+		justify-content: center;
+		margin: var(--s5) 0 var(--s1);
+		pointer-events: none;
+	}
+	.day span {
+		padding: 4px var(--s3);
+		border: 1px solid var(--border);
+		border-radius: var(--r-pill);
+		background: var(--surface);
+		color: var(--text-2);
 		font-size: 12px;
+		font-weight: 600;
+	}
+	.bubble {
+		cursor: pointer;
+	}
+	.at {
+		margin: 4px 6px var(--s1);
+		color: var(--text-3);
+		font-size: 11px;
 	}
 	.bubble {
 		max-width: min(78%, 460px);
