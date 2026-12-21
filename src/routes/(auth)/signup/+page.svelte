@@ -5,13 +5,17 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import { Button, Field, Notice } from '#lib/ui/index.ts';
+	import type { PageProps } from './$types';
 
-	let f = $state({ display_name: '', handle: '', email: '', password: '', accept_terms: false });
+	let { data }: PageProps = $props();
+	// svelte-ignore state_referenced_locally
+	let f = $state({ invite: data.invite, display_name: '', handle: '', email: '', password: '', accept_terms: false });
 	let touched = $state<Record<string, boolean>>({});
 	let error = $state('');
 	let busy = $state(false);
 
 	const errs = $derived({
+		invite: !data.inviteOnly || f.invite.trim() ? '' : m.err_invite_required(),
 		display_name: f.display_name.trim() ? '' : m.err_name_invalid(),
 		handle: /^[A-Za-z0-9_]{3,30}$/.test(f.handle) ? '' : m.err_handle_invalid(),
 		email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email) ? '' : m.err_email_invalid(),
@@ -22,7 +26,7 @@
 
 	async function submit(e: SubmitEvent) {
 		e.preventDefault();
-		touched = { display_name: true, handle: true, email: true, password: true, accept_terms: true };
+		touched = { invite: true, display_name: true, handle: true, email: true, password: true, accept_terms: true };
 		if (Object.values(errs).some(Boolean)) {
 			(e.currentTarget as HTMLFormElement).querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
 			return;
@@ -44,7 +48,22 @@
 
 <form onsubmit={submit} novalidate>
 	<h1>{m.signup()}</h1>
-	<OAuthButtons next={'/settings?welcome=1'} note={m.oauth_consent()} />
+	{#if data.inviteOnly}
+		<Notice>{m.invite_hint()}</Notice>
+		<Field label={m.invite_code()} error={show('invite')}>
+			{#snippet children(a)}
+				<input
+					{...a}
+					bind:value={f.invite}
+					autocomplete="off"
+					autocapitalize="characters"
+					spellcheck="false"
+					onblur={() => (touched.invite = true)}
+				>
+			{/snippet}
+		</Field>
+	{/if}
+	<OAuthButtons next={'/settings?welcome=1'} note={m.oauth_consent()} invite={f.invite} />
 	<Field label={m.display_name()} error={show('display_name')}>
 		{#snippet children(a)}
 			<input

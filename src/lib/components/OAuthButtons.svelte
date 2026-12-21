@@ -5,7 +5,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { Button } from '#lib/ui/index.ts';
 
-	let { next = '/', note }: { next?: string; note?: string } = $props();
+	let { next = '/', note, invite = '' }: { next?: string; note?: string; invite?: string } = $props();
 	let providers = $state<string[]>([]);
 	onMount(
 		async () => (providers = (await api<string[]>('/auth/providers').catch(() => [])).filter((p) => p !== 'mitid'))
@@ -16,7 +16,11 @@
 {#if providers.length}
 	<div class="oauth" in:fade>
 		{#each providers.sort() as p (p)}
-			<Button full href="/api/auth/oauth/{p}?next={encodeURIComponent(next)}" data-sveltekit-reload>
+			<Button
+				full
+				href="/api/auth/oauth/{p}?next={encodeURIComponent(next)}&invite={encodeURIComponent(invite)}"
+				data-sveltekit-reload
+			>
 				{#if p === 'google'}
 					<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
 						<path

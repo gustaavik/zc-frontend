@@ -1,16 +1,58 @@
 <script lang="ts">
-	import { ExternalLink, Flag, ShieldCheck, Trash2, X } from '@lucide/svelte';
+	import { Ban, Copy, ExternalLink, Flag, Plus, ShieldCheck, Trash2, X } from '@lucide/svelte';
 	import { invalidateAll } from '$app/navigation';
 	import { api, errorText } from '#lib/api.ts';
 	import Time from '#lib/components/Time.svelte';
 	import { flip, slide } from '#lib/motion.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { toast } from '#lib/toasts.svelte.ts';
-	import { Badge, Button, Card, EmptyState, PageHeader } from '#lib/ui/index.ts';
+	import { Badge, Button, Card, EmptyState, Field, PageHeader } from '#lib/ui/index.ts';
+	import type { Invite } from './+page.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 	let busy = $state('');
+	let invite = $state({ note: '', max_uses: 1, days: 30 });
+
+	async function createInvite(e: SubmitEvent) {
+		e.preventDefault();
+		busy = 'invite';
+		try {
+			const x = await api<{ code: string }>('/admin/invites', { method: 'POST', body: invite });
+			invite.note = '';
+			await invalidateAll();
+			await copyLink(x.code);
+		} catch (err) {
+			toast(errorText(err), { tone: 'error' });
+		} finally {
+			busy = '';
+		}
+	}
+
+	async function copyLink(code: string) {
+		try {
+			await navigator.clipboard.writeText(`${location.origin}/signup?invite=${code}`);
+			toast(m.invite_copied());
+		} catch {
+			// no clipboard permission: the code is on screen to copy by hand
+		}
+	}
+
+	async function revoke(id: string) {
+		busy = id + 'revoke';
+		try {
+			await api(`/admin/invites/${id}`, { method: 'DELETE' });
+			await invalidateAll();
+		} catch (err) {
+			toast(errorText(err), { tone: 'error' });
+		} finally {
+			busy = '';
+		}
+	}
+
+	const pretty = (code: string) => `${code.slice(0, 4)}-${code.slice(4)}`;
+	const expired = (x: Invite) => x.expires_at !== null && new Date(x.expires_at) < new Date();
+	const dead = (x: Invite) => x.revoked_at !== null || expired(x) || x.uses >= x.max_uses;
 
 	async function resolve(id: string, action: 'remove' | 'dismiss') {
 		busy = id + action;
@@ -66,7 +108,112 @@
 	{/each}
 </div>
 
+<h2 class="section">{m.admin_invites()}</h2>
+<Card>
+	<form class="new" onsubmit={createInvite}>
+		<Field label={m.invite_note()}>
+			{#snippet children(a)}
+				<input {...a} bind:value={invite.note} maxlength="200">
+			{/snippet}
+		</Field>
+		<div class="nums">
+			<Field label={m.invite_uses()}>
+				{#snippet children(a)}
+					<input {...a} type="number" min="1" max="1000" bind:value={invite.max_uses}>
+				{/snippet}
+			</Field>
+			<Field label={m.invite_days()}>
+				{#snippet children(a)}
+					<input {...a} type="number" min="0" max="365" bind:value={invite.days}>
+				{/snippet}
+			</Field>
+		</div>
+		<Button variant="primary" loading={busy === 'invite'}><Plus size={16} /> {m.invite_create()}</Button>
+	</form>
+</Card>
+
+<ul class="invites">
+	{#each data.invites as x (x.id)}
+		<li class={{ dead: dead(x) }} animate:flip>
+			<div class="what">
+				<code>{pretty(x.code)}</code>
+				{#if x.note}
+					<span class="note">{x.note}</span>
+				{/if}
+				<span class="meta">
+					{m.invite_used({ uses: x.uses, max: x.max_uses })}
+					{#if x.revoked_at}
+						· <Badge tone="neutral">{m.invite_revoked()}</Badge>
+					{:else if expired(x)}
+						· <Badge tone="neutral">{m.invite_expired()}</Badge>
+					{:else if x.expires_at}
+						· {m.invite_expires()} <Time iso={x.expires_at} />
+					{/if}
+				</span>
+			</div>
+			{#if !dead(x)}
+				<div class="acts">
+					<Button variant="ghost" onclick={() => copyLink(x.code)}><Copy size={16} /> {m.invite_copy()}</Button>
+					<Button variant="ghost" loading={busy === x.id + 'revoke'} onclick={() => revoke(x.id)}>
+						<Ban size={16} /> {m.invite_revoke()}
+					</Button>
+				</div>
+			{/if}
+		</li>
+	{/each}
+</ul>
+
 <style>
+	.section {
+		margin: var(--s6) 0 var(--s3);
+		font-size: var(--fs-lg);
+	}
+	.new {
+		display: flex;
+		flex-direction: column;
+		gap: var(--s3);
+	}
+	.nums {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: var(--s3);
+	}
+	.invites {
+		display: flex;
+		flex-direction: column;
+		margin: var(--s3) 0 0;
+		padding: 0;
+		list-style: none;
+	}
+	.invites li {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--s2);
+		padding: var(--s3) 0;
+		border-bottom: 1px solid var(--border);
+	}
+	.invites .dead {
+		opacity: 0.55;
+	}
+	.what {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: var(--s2) var(--s3);
+	}
+	code {
+		font-size: var(--fs-lg);
+		font-weight: 600;
+		letter-spacing: 0.05em;
+	}
+	.note {
+		font-weight: 600;
+	}
+	.invites .meta {
+		font-size: var(--fs-xs);
+	}
 	.list {
 		display: flex;
 		flex-direction: column;

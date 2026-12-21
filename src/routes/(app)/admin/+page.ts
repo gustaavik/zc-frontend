@@ -13,7 +13,22 @@ type Report = {
 	subject: { text: string; author: string; link: string | null } | null;
 };
 
+export type Invite = {
+	id: string;
+	code: string;
+	note: string;
+	max_uses: number;
+	uses: number;
+	expires_at: string | null;
+	revoked_at: string | null;
+	created_at: string;
+};
+
 export const load: PageLoad = async ({ fetch, parent }) => {
 	if (!(await parent()).me.is_admin) error(403, 'forbidden');
-	return { reports: await api<Report[]>('/admin/reports', { fetch }) };
+	const [reports, invites] = await Promise.all([
+		api<Report[]>('/admin/reports', { fetch }),
+		api<Invite[]>('/admin/invites', { fetch })
+	]);
+	return { reports, invites };
 };
