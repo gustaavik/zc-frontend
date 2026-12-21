@@ -62,6 +62,12 @@ export const price = (minor: number, currency: string) =>
 		minor / 100
 	);
 
+/** "19,99" or "19.99" to minor units (1999), in whole numbers so no float rounding; null unless a plain amount. */
+export function toMinor(s: string): number | null {
+	const x = /^([0-9]+)(?:[.,]([0-9]{1,2}))?$/.exec(s.trim());
+	return x ? Number(x[1]) * 100 + Number((x[2] ?? '').padEnd(2, '0')) : null;
+}
+
 /** For <input type="datetime-local">: local time without zone. */
 export function toLocalInput(iso: string | null): string {
 	if (!iso) return '';

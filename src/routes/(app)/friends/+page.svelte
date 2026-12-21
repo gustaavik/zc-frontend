@@ -21,8 +21,13 @@
 		clearTimeout(timer);
 		searching = q.trim().length >= 2;
 		timer = setTimeout(async () => {
-			results =
-				q.trim().length < 2 ? [] : await api<typeof results>(`/users?q=${encodeURIComponent(q)}`).catch(() => []);
+			const asked = q;
+			const found =
+				asked.trim().length < 2
+					? []
+					: await api<typeof results>(`/users?q=${encodeURIComponent(asked)}`).catch(() => []);
+			if (asked !== q) return; // a newer search is on its way; don't let this slower reply overwrite it
+			results = found;
 			searching = false;
 		}, 250);
 	}

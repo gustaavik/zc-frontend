@@ -15,7 +15,7 @@
 	import { onMount, untrack } from 'svelte';
 	import { invalidateAll } from '$app/navigation';
 	import { page } from '$app/state';
-	import { forget } from '#lib/e2e.svelte.ts';
+	import { logout } from '#lib/e2e.svelte.ts';
 	import { api, ApiError, errorText } from '#lib/api.ts';
 	import ImageField from '#lib/components/ImageField.svelte';
 	import Verified from '#lib/components/Verified.svelte';
@@ -125,12 +125,6 @@
 			deleteError = errorText(err);
 			deleting = false;
 		}
-	}
-
-	async function logout() {
-		await api('/auth/logout', { method: 'POST' });
-		forget();
-		location.href = '/login';
 	}
 
 	const sections = $derived([

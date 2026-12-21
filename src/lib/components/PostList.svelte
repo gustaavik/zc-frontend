@@ -2,7 +2,7 @@
      More load by themselves when the end comes into view (the button stays as a fallback). -->
 <script lang="ts">
 	import { Newspaper, WifiOff } from '@lucide/svelte';
-	import { onMount, type Snippet } from 'svelte';
+	import { onMount, type Snippet, untrack } from 'svelte';
 	import { api } from '#lib/api.ts';
 	import { flip, fly, rise, slide } from '#lib/motion.ts';
 	import { m } from '#lib/paraglide/messages.js';
@@ -26,8 +26,8 @@
 	let busy = $state(false);
 	let failed = $state(false);
 	$effect(() => {
-		void path;
-		more = posts.length >= 20;
+		void path; // only a new list resets it; deleting or loading posts must not
+		more = untrack(() => posts.length) >= 20;
 	});
 
 	async function loadMore() {

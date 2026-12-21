@@ -26,7 +26,13 @@
 			error = errorText(err);
 		});
 	});
-	onMount(() => onMessage(() => invalidate((u) => u.pathname === '/api/conversations')));
+	onMount(() =>
+		onMessage((msg) => {
+			// The open thread refreshes the inbox itself, once it has marked the message read
+			if (msg.conversation_id === page.params.id && msg.sender.id !== data.me.id) return;
+			invalidate((u) => u.pathname === '/api/conversations');
+		})
+	);
 
 	const setup = $derived(e2e.status === 'none' || starting_over);
 	const open = $derived(page.params.id);
@@ -51,10 +57,16 @@
 
 	type Convo = (typeof data.conversations)[number];
 	const names = (c: Convo) => c.members.map((u) => u.display_name).join(', ');
-	async function preview({ id, last_message: x }: Convo) {
+	// By ciphertext: the inbox reloads on every message, and decrypting each preview again blocks the page.
+	const previews = new Map<string, Promise<string>>();
+	function preview({ id, last_message: x }: Convo) {
 		if (!x?.ciphertext) return x?.body || m.photo();
-		const p = await decrypt(id, x.sender_id, x.ciphertext, x.key);
-		return p ? p.body || m.photo() : m.e2e_unreadable();
+		let text = previews.get(x.ciphertext);
+		if (!text) {
+			text = decrypt(id, x.sender_id, x.ciphertext, x.key).then((p) => (p ? p.body || m.photo() : m.e2e_unreadable()));
+			previews.set(x.ciphertext, text);
+		}
+		return text;
 	}
 </script>
 

@@ -1,4 +1,18 @@
 <!-- Comments under a post, one level of replies. Deleting offers Undo for a few seconds before it's final. -->
+<script module lang="ts">
+	// Deletes waiting out their Undo window, by comment id. Leaving the page sends them at once,
+	// or a comment the UI showed as deleted would stay up.
+	const pending = new Map<string, ReturnType<typeof setTimeout>>();
+	if (typeof window !== 'undefined')
+		addEventListener('pagehide', () => {
+			for (const [id, t] of pending) {
+				clearTimeout(t);
+				fetch(`/api/comments/${id}`, { method: 'DELETE', keepalive: true });
+			}
+			pending.clear();
+		});
+</script>
+
 <script lang="ts">
 	import { SendHorizontal, X } from '@lucide/svelte';
 	import { onMount } from 'svelte';
@@ -70,9 +84,8 @@
 		const before = comments;
 		comments = comments.filter((x) => x.id !== c.id && x.parent_id !== c.id);
 		oncount(comments.length);
-		let undone = false;
 		const t = setTimeout(async () => {
-			if (undone) return;
+			pending.delete(c.id);
 			try {
 				await api(`/comments/${c.id}`, { method: 'DELETE' });
 			} catch (err) {
@@ -81,11 +94,12 @@
 				toast(errorText(err), { tone: 'error' });
 			}
 		}, 6000);
+		pending.set(c.id, t);
 		toast(m.deleted(), {
 			action: {
 				label: m.undo(),
 				run: () => {
-					undone = true;
+					if (!pending.delete(c.id)) return; // already sent
 					clearTimeout(t);
 					comments = before;
 					oncount(comments.length);

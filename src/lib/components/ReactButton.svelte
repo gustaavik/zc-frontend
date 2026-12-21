@@ -28,13 +28,16 @@
 	let pressed = false;
 	let picker = $state<HTMLDivElement>();
 
+	let sending = false;
 	export async function set(kind: ReactionKind | null) {
 		picking = false;
 		const prev = mine;
-		if (prev === kind) return;
+		// One request at a time: two in flight can land in either order and leave the server out of step
+		if (prev === kind || sending) return;
 		if (prev) counts[prev] = (counts[prev] ?? 1) - 1;
 		if (kind) counts[kind] = (counts[kind] ?? 0) + 1;
 		mine = kind;
+		sending = true;
 		try {
 			await api(`/reactions/${subject}/${id}`, kind ? { method: 'PUT', body: { kind } } : { method: 'DELETE' });
 		} catch (err) {
@@ -42,6 +45,8 @@
 			if (kind) counts[kind]!--;
 			if (prev) counts[prev] = (counts[prev] ?? 0) + 1;
 			toast(errorText(err), { tone: 'error' });
+		} finally {
+			sending = false;
 		}
 	}
 

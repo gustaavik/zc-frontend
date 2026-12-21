@@ -44,6 +44,12 @@
 	const canPost = $derived(!busy && !uploading && (body.trim() !== '' || files.some((f) => f.media)));
 	const open = $derived(focused || body !== '' || files.length > 0);
 
+	// Previews hold the picked file in memory until their URL is revoked
+	function drop(list: Pending[]) {
+		for (const f of list) if (f.preview) URL.revokeObjectURL(f.preview);
+		files = files.filter((f) => !list.includes(f));
+	}
+
 	function pick(e: Event) {
 		const input = e.currentTarget as HTMLInputElement;
 		for (const file of Array.from(input.files ?? []).slice(0, 10 - files.length)) {
@@ -78,7 +84,7 @@
 				}
 			});
 			body = '';
-			files = [];
+			drop(files);
 			area.blur();
 			onposted(post);
 			toast(m.posted());
@@ -137,12 +143,7 @@
 							aria-label={m.uploading({ pct: Math.round(f.progress * 100) })}
 						></span>
 					{/if}
-					<button
-						type="button"
-						class="rm"
-						aria-label={m.remove()}
-						onclick={() => (files = files.filter((x) => x.key !== f.key))}
-					>
+					<button type="button" class="rm" aria-label={m.remove()} onclick={() => drop([f])}>
 						<X size={14} />
 					</button>
 				</li>

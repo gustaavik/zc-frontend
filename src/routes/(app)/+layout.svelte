@@ -4,7 +4,7 @@
 	import Rail from '#lib/components/Rail.svelte';
 	import NotificationBell from '#lib/components/NotificationBell.svelte';
 	import Verified from '#lib/components/Verified.svelte';
-	import { forget } from '#lib/e2e.svelte.ts';
+	import { logout } from '#lib/e2e.svelte.ts';
 	import { reduced } from '#lib/motion.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale, setLocale } from '#lib/paraglide/runtime.js';
@@ -112,13 +112,6 @@
 			t.finished.finally(() => delete root.dataset.morph);
 		});
 	});
-
-	async function logout() {
-		await api('/auth/logout', { method: 'POST' });
-		forget();
-		disconnect();
-		location.href = '/login';
-	}
 
 	const nav = $derived([
 		{ href: '/', label: m.nav_feed(), icon: House },

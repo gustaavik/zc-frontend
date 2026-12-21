@@ -3,6 +3,7 @@
 	import { untrack } from 'svelte';
 	import { errorText, mediaUrl, upload } from '#lib/api.ts';
 	import { categories, categoryLabel, conditionLabel, conditions } from '#lib/categories.ts';
+	import { toMinor } from '#lib/format.ts';
 	import { flip, pop } from '#lib/motion.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { Listing } from '#lib/types.ts';
@@ -37,10 +38,10 @@
 	let error = $state('');
 	let touched = $state<Record<string, boolean>>({});
 
-	const priceOk = $derived(/^[0-9]+([.,][0-9]{1,2})?$/.test(f.price.trim()));
+	const priceMinor = $derived(toMinor(f.price));
 	const errs = $derived({
 		title: !f.title.trim() ? m.err_listing_invalid() : '',
-		price: !priceOk ? m.err_listing_invalid() : ''
+		price: priceMinor === null ? m.err_listing_invalid() : ''
 	});
 
 	async function pick(e: Event) {
@@ -69,7 +70,7 @@
 		busy = true;
 		try {
 			const { price, ...rest } = f;
-			await onsubmit({ ...rest, price_minor: Math.round(Number(price.replace(',', '.')) * 100), media_ids: photos });
+			await onsubmit({ ...rest, price_minor: priceMinor!, media_ids: photos });
 		} catch (err) {
 			error = errorText(err);
 		} finally {

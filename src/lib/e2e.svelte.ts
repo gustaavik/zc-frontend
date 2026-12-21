@@ -13,6 +13,7 @@
 import { argon2idAsync } from '@noble/hashes/argon2.js';
 import { ml_kem768_x25519 as xwing } from '@noble/post-quantum/hybrid.js';
 import { ApiError, api, mediaUrl, upload } from '#lib/api.ts';
+import { disconnect } from '#lib/realtime.svelte.ts';
 
 type KeyPair = { public_key: string; sealed_key: string; salt: string };
 
@@ -107,6 +108,15 @@ export function forget() {
 	for (const k of Object.keys(localStorage)) if (k.startsWith('e2e:')) localStorage.removeItem(k);
 	seed = null;
 	e2e.status = 'loading';
+}
+
+/** Wipes this browser's key first, so it goes even when the API can't be reached. */
+export function logout() {
+	forget();
+	disconnect();
+	api('/auth/logout', { method: 'POST' })
+		.catch(() => {})
+		.finally(() => (location.href = '/login'));
 }
 
 /** Public keys of the conversation's members who have one, by user id. */

@@ -1,3 +1,4 @@
+import { error } from '@sveltejs/kit';
 import { m } from '#lib/paraglide/messages.js';
 import type { Media } from '#lib/types.ts';
 
@@ -12,7 +13,8 @@ export class ApiError extends Error {
 
 type Opts = { method?: string; body?: unknown; fetch?: typeof fetch };
 
-/** Calls the Go API. Pass SvelteKit's `fetch` from load functions. */
+/** Calls the Go API. Pass SvelteKit's `fetch` from load functions: failures there throw SvelteKit's `error`,
+ * so a missing listing shows the 404 page instead of a 500. */
 export async function api<T = unknown>(
 	path: string,
 	{ method = 'GET', body, fetch: f = fetch }: Opts = {}
@@ -24,7 +26,9 @@ export async function api<T = unknown>(
 	});
 	if (!res.ok) {
 		const data = await res.json().catch(() => ({}));
-		throw new ApiError(res.status, data.error ?? 'server_error');
+		const code: string = data.error ?? 'server_error';
+		if (f !== fetch) error(res.status, code, { code });
+		throw new ApiError(res.status, code);
 	}
 	return (res.status === 204 ? undefined : await res.json()) as T;
 }

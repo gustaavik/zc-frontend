@@ -20,7 +20,9 @@
 			await api('/auth/login', { method: 'POST', body: { email, password } });
 			await invalidateAll();
 			const next = page.url.searchParams.get('next');
-			goto(next?.startsWith('/') && !next.startsWith('//') ? next : '/');
+			// Resolve it like the browser would: "/\evil.com" passes a startsWith('/') check but leaves the site
+			const to = new URL(next ?? '/', location.origin);
+			goto(to.origin === location.origin ? to.pathname + to.search + to.hash : '/');
 		} catch (err) {
 			error = errorText(err);
 			busy = false;

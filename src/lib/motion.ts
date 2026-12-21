@@ -1,5 +1,5 @@
 // Every animation in the app goes through here, so reduced motion is honoured in one place.
-import { cubicOut, backOut } from 'svelte/easing';
+import { cubicOut } from 'svelte/easing';
 import { fade as sFade, fly as sFly, scale as sScale, slide as sSlide } from 'svelte/transition';
 import { flip as sFlip } from 'svelte/animate';
 import type { FlipParams } from 'svelte/animate';
@@ -17,8 +17,6 @@ export const pop = (n: Element, p: ScaleParams = {}) =>
 	sScale(n, { start: 0.96, easing: cubicOut, ...p, duration: d(p.duration ?? 160) });
 export const slide = (n: Element, p: SlideParams = {}) =>
 	sSlide(n, { easing: cubicOut, ...p, duration: d(p.duration ?? 220) });
-export const springIn = (n: Element, p: ScaleParams = {}) =>
-	sScale(n, { start: 0.6, easing: backOut, ...p, duration: d(p.duration ?? 260) });
 export const flip = (n: Element, a: { from: DOMRect; to: DOMRect }, p: FlipParams = {}) =>
 	sFlip(n, a, { easing: cubicOut, ...p, duration: d(typeof p.duration === 'number' ? p.duration : 260) });
 
