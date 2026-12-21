@@ -330,6 +330,24 @@ input[type="radio"] {
 ::view-transition-new(root) {
 	animation: none;
 }
+/* Clicked avatar / sidebar card → profile hero */
+::view-transition-group(profile-cover),
+::view-transition-group(profile-av) {
+	animation-duration: 480ms;
+	animation-timing-function: var(--ease-out);
+}
+/* Layers stack in DOM order of the old page, where the sidebar card comes before main; lift them above it */
+::view-transition-group(profile-cover) {
+	z-index: 1;
+}
+::view-transition-group(profile-av) {
+	z-index: 2;
+}
+::view-transition-old(profile-cover),
+::view-transition-new(profile-cover) {
+	height: 100%;
+	object-fit: cover;
+}
 ::view-transition-group(*) {
 	animation-duration: var(--t-slow);
 	animation-timing-function: var(--ease-out);

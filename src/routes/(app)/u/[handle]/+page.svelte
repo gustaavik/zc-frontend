@@ -23,6 +23,8 @@
 		posts = data.posts;
 	});
 	const p = $derived(data.profile);
+	// Arriving by a morph from a clicked avatar: skip the entrance animations, the morph is the entrance
+	const arrived = typeof document !== 'undefined' && !!document.documentElement.dataset.morph;
 
 	$effect(() => {
 		friends = null;
@@ -69,14 +71,14 @@
 <svelte:head><title>{p.display_name} · Zencial</title></svelte:head>
 
 <div class="profile wide-page">
-	<section class="hero">
+	<section class={['hero', arrived && 'arrived']}>
 		<div class={['cover', !p.cover_id && 'spruce-field']}>
 			{#if p.cover_id}
 				<img src={mediaUrl(p.cover_id)} alt="" {@attach parallax}>
 			{/if}
 			<div class="shade"></div>
 			<div class="id">
-				<span class="av vt-profile"><Avatar user={p} size={120} ring /></span>
+				<span class="av"><Avatar user={p} size={120} ring /></span>
 				<div class="names">
 					<h1>
 						{p.display_name}{#if p.verified}
@@ -168,8 +170,19 @@
 	.cover {
 		position: relative;
 		height: 300px;
+		border-radius: var(--r-lg) var(--r-lg) 0 0;
 		overflow: hidden;
 		isolation: isolate;
+	}
+	:global(:root[data-morph]) .av {
+		view-transition-name: profile-av;
+	}
+	:global(:root[data-morph~='cover']) .cover {
+		view-transition-name: profile-cover;
+	}
+	.arrived .av,
+	.arrived .cover img {
+		animation: none;
 	}
 	.cover img {
 		position: absolute;
@@ -203,7 +216,6 @@
 	.av {
 		flex: none;
 		border-radius: 50%;
-		view-transition-name: profile-av;
 		animation: av-in 600ms var(--ease-spring) 120ms both;
 	}
 	.av :global(.ring) {
@@ -345,6 +357,7 @@
 		}
 		.cover {
 			height: 240px;
+			border-radius: 0;
 		}
 		.id {
 			inset: auto var(--s4) var(--s4);

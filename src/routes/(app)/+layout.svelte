@@ -81,32 +81,34 @@
 	});
 
 	// Page changes cross-fade the centre column; the shell stays put. Same-path changes (tabs, filters) swap in place.
-	// Clicking someone's avatar morphs it into the big one on their profile.
-	let clickedAv: HTMLElement | null = null;
+	// Clicking someone's avatar morphs it into the big one on their profile; the sidebar card's strip also grows into the cover.
+	let clickedLink: HTMLElement | null = null;
 	function track(e: MouseEvent) {
-		clickedAv = (e.target as Element).closest('a[href^="/u/"]')?.querySelector<HTMLElement>('.ui-av') ?? null;
+		clickedLink = (e.target as Element).closest<HTMLElement>('a[href^="/u/"]');
 	}
 	onNavigate((nav) => {
 		sheet = false;
-		const av = clickedAv;
-		clickedAv = null;
+		const link = clickedLink;
+		clickedLink = null;
 		if (!document.startViewTransition || reduced()) return;
 		if (nav.from?.url.pathname === nav.to?.url.pathname) return;
-		const toProfile = !!av && nav.to?.route.id === '/(app)/u/[handle]';
-		const named = [...document.querySelectorAll<HTMLElement>('.vt-profile')];
-		if (toProfile) {
-			named.forEach((n) => (n.style.viewTransitionName = 'none')); // names must be unique in each snapshot
-			av.style.viewTransitionName = 'profile-av';
-		}
+		const toProfile = !!link && nav.to?.route.id === '/(app)/u/[handle]';
+		const av = toProfile ? link.querySelector<HTMLElement>('.ui-av') : null;
+		const cover = toProfile ? link.querySelector<HTMLElement>('[data-vt-cover]') : null;
+		// Old snapshot: only the clicked pieces carry the names
+		if (av) av.style.viewTransitionName = 'profile-av';
+		if (cover) cover.style.viewTransitionName = 'profile-cover';
+		const root = document.documentElement;
 		return new Promise((resolve) => {
-			document.startViewTransition(async () => {
+			const t = document.startViewTransition(async () => {
+				// New snapshot: the profile page takes the names (its CSS keys off data-morph), the clicked pieces give them up
+				if (av) root.dataset.morph = cover ? 'av cover' : 'av';
 				resolve();
 				await nav.complete;
-				if (toProfile) {
-					av.style.viewTransitionName = '';
-					named.forEach((n) => (n.style.viewTransitionName = ''));
-				}
+				if (av) av.style.viewTransitionName = '';
+				if (cover) cover.style.viewTransitionName = '';
 			});
+			t.finished.finally(() => delete root.dataset.morph);
 		});
 	});
 
@@ -208,7 +210,7 @@
 	<aside class="side">
 		<section class="card" aria-label={m.nav_profile()}>
 			<a class="card-link" href="/u/{data.me.handle}">
-				<span class={['strip', !data.me.cover_id && 'spruce-field']}>
+				<span class={['strip', !data.me.cover_id && 'spruce-field']} data-vt-cover>
 					{#if data.me.cover_id}
 						<img src={mediaUrl(data.me.cover_id)} alt="">
 					{/if}
