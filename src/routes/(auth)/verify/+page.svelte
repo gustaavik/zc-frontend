@@ -25,7 +25,13 @@
 <div class="flow">
 	{#key status}
 		<span class={['ic', status]}>
-			{#if status === 'working'}<MailOpen size={28} />{:else if status === 'done'}<CircleCheck size={28} />{:else}<CircleAlert size={28} />{/if}
+			{#if status === 'working'}
+				<MailOpen size={28} />
+			{:else if status === 'done'}
+				<CircleCheck size={28} />
+			{:else}
+				<CircleAlert size={28} />
+			{/if}
 		</span>
 	{/key}
 	<h1>{m.verify_email_title()}</h1>

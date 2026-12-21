@@ -11,7 +11,9 @@
 		<circle cx="10" cy="10" r="3.6" class="dot" />
 		<circle cx="22" cy="22" r="3.6" class="dot" />
 	</svg>
-	{#if !mark}<span class="word">zencial</span>{/if}
+	{#if !mark}
+		<span class="word">zencial</span>
+	{/if}
 </span>
 
 <style>

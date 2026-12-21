@@ -93,13 +93,24 @@
 	>
 		{#key mine}
 			<span class={['g', mine && 'bounce']}>
-				{#if current}{current.glyph}{:else}<ThumbsUp size={small ? 15 : 18} />{/if}
+				{#if current}
+					{current.glyph}
+				{:else}
+					<ThumbsUp size={small ? 15 : 18} />
+				{/if}
 			</span>
 		{/key}
 		<span>{current ? current.label() : kinds[0].label()}</span>
 	</button>
 	{#if picking}
-		<div class="picker" role="menu" tabindex="-1" bind:this={picker} onkeydown={pickerKeys} transition:pop={{ start: 0.85 }}>
+		<div
+			class="picker"
+			role="menu"
+			tabindex="-1"
+			bind:this={picker}
+			onkeydown={pickerKeys}
+			transition:pop={{ start: 0.85 }}
+		>
 			{#each kinds as k, i (k.kind)}
 				<button
 					role="menuitem"
@@ -107,8 +118,10 @@
 					aria-label={k.label()}
 					class={{ sel: k.kind === mine }}
 					style:animation-delay="{i * 30}ms"
-					onclick={() => set(k.kind === mine ? null : k.kind)}>{k.glyph}</button
+					onclick={() => set(k.kind === mine ? null : k.kind)}
 				>
+					{k.glyph}
+				</button>
 			{/each}
 		</div>
 	{/if}

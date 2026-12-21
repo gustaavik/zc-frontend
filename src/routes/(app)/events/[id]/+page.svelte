@@ -74,10 +74,14 @@
 		}}
 	/>
 {:else}
-	<div class="back"><Button variant="ghost" size="sm" href="/events"><ArrowLeft size={16} /> {m.events_title()}</Button></div>
+	<div class="back">
+		<Button variant="ghost" size="sm" href="/events"><ArrowLeft size={16} /> {m.events_title()}</Button>
+	</div>
 	<article class="event">
 		<div class={['cover', !e.cover_id && 'spruce-field']}>
-			{#if e.cover_id}<img src={mediaUrl(e.cover_id)} alt="">{/if}
+			{#if e.cover_id}
+				<img src={mediaUrl(e.cover_id)} alt="">
+			{/if}
 			<span class="tile"><span class="mo">{d.month}</span><b>{d.day}</b></span>
 		</div>
 		<div class="body">
@@ -87,42 +91,69 @@
 					<Menu label={m.nav_more()}>
 						<button role="menuitem" onclick={() => (editing = true)}><Pencil size={18} /> {m.edit()}</button>
 						<hr>
-						<button role="menuitem" class="danger" onclick={() => (confirmDelete = true)}><Trash2 size={18} /> {m.delete()}</button>
+						<button role="menuitem" class="danger" onclick={() => (confirmDelete = true)}>
+							<Trash2 size={18} /> {m.delete()}
+						</button>
 					</Menu>
 				{/if}
 			</div>
 			<ul class="facts">
-				<li><Clock size={18} /> <span>{dateTime(e.starts_at)}{#if e.ends_at}&nbsp;– {dateTime(e.ends_at)}{/if}</span></li>
-				{#if e.location}<li><MapPin size={18} /> <span>{e.location}</span></li>{/if}
+				<li>
+					<Clock size={18} />
+					<span
+						>{dateTime(e.starts_at)}{#if e.ends_at}
+							&nbsp;– {dateTime(e.ends_at)}
+						{/if}</span
+					>
+				</li>
+				{#if e.location}
+					<li><MapPin size={18} /> <span>{e.location}</span></li>
+				{/if}
 				<li>
 					<Avatar user={e.host} size={20} />
 					<span>
-						{m.hosted_by({ name: e.host.display_name })}{#if e.community}&nbsp;· <a href="/c/{e.community.slug}">{e.community.name}</a>{/if}
+						{m.hosted_by({ name: e.host.display_name })}{#if e.community}
+							&nbsp;· <a href="/c/{e.community.slug}">{e.community.name}</a>
+						{/if}
 					</span>
 				</li>
 			</ul>
 
 			<div class="rsvp" role="group" aria-label={m.going()}>
-				<button class={['opt', mine === 'going' && 'on']} aria-pressed={mine === 'going'} onclick={() => rsvp(mine === 'going' ? null : 'going')}>
+				<button
+					class={['opt', mine === 'going' && 'on']}
+					aria-pressed={mine === 'going'}
+					onclick={() => rsvp(mine === 'going' ? null : 'going')}
+				>
 					<Check size={18} /> {m.going()}
 					<span class="n">{counts.going}</span>
 				</button>
-				<button class={['opt', mine === 'interested' && 'on']} aria-pressed={mine === 'interested'} onclick={() => rsvp(mine === 'interested' ? null : 'interested')}>
+				<button
+					class={['opt', mine === 'interested' && 'on']}
+					aria-pressed={mine === 'interested'}
+					onclick={() => rsvp(mine === 'interested' ? null : 'interested')}
+				>
 					<Star size={18} /> {m.interested()}
 					<span class="n">{counts.interested}</span>
 				</button>
 			</div>
 
-			{#if e.description}<p class="desc">{e.description}</p>{/if}
+			{#if e.description}
+				<p class="desc">{e.description}</p>
+			{/if}
 
 			{#if going.length}
 				<div class="faces">
 					<span class="faces-label"><UsersRound size={16} /> {m.attendees()}</span>
 					<div class="stack-av">
 						{#each going.slice(0, 12) as a, i (a.user.id)}
-							<a href="/u/{a.user.handle}" title={a.user.display_name} style:z-index={12 - i}><Avatar user={a.user} size={36} /></a>
+							<a href="/u/{a.user.handle}" title={a.user.display_name} style:z-index={12 - i}
+								><Avatar user={a.user} size={36} /></a
+							>
 						{/each}
-						{#if going.length > 12}<span class="more">+{going.length - 12}</span>{/if}
+						{#if going.length > 12}
+							<span class="more">+{going.length - 12}</span>
+						{/if}
 					</div>
 				</div>
 			{/if}

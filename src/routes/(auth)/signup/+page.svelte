@@ -46,12 +46,25 @@
 	<OAuthButtons next={'/settings?welcome=1'} />
 	<Field label={m.display_name()} error={show('display_name')}>
 		{#snippet children(a)}
-			<input {...a} bind:value={f.display_name} maxlength="80" autocomplete="name" onblur={() => (touched.display_name = true)}>
+			<input
+				{...a}
+				bind:value={f.display_name}
+				maxlength="80"
+				autocomplete="name"
+				onblur={() => (touched.display_name = true)}
+			>
 		{/snippet}
 	</Field>
 	<Field label={m.handle()} hint={m.handle_hint()} error={show('handle')}>
 		{#snippet children(a)}
-			<input {...a} bind:value={f.handle} autocomplete="username" autocapitalize="off" spellcheck="false" onblur={() => (touched.handle = true)}>
+			<input
+				{...a}
+				bind:value={f.handle}
+				autocomplete="username"
+				autocapitalize="off"
+				spellcheck="false"
+				onblur={() => (touched.handle = true)}
+			>
 		{/snippet}
 	</Field>
 	<Field label={m.email()} error={show('email')}>
@@ -61,13 +74,28 @@
 	</Field>
 	<Field label={m.password()} hint={m.password_hint()} error={show('password')}>
 		{#snippet children(a)}
-			<input {...a} type="password" bind:value={f.password} autocomplete="new-password" onblur={() => (touched.password = true)}>
+			<input
+				{...a}
+				type="password"
+				bind:value={f.password}
+				autocomplete="new-password"
+				onblur={() => (touched.password = true)}
+			>
 		{/snippet}
 	</Field>
-	<div class="meter" aria-hidden="true"><span style:transform="scaleX({Math.min(f.password.length / 16, 1)})" class={{ ok: f.password.length >= 10 }}></span></div>
-	{#if error}<Notice tone="error">{error}</Notice>{/if}
+	<div class="meter" aria-hidden="true">
+		<span
+			style:transform="scaleX({Math.min(f.password.length / 16, 1)})"
+			class={{ ok: f.password.length >= 10 }}
+		></span>
+	</div>
+	{#if error}
+		<Notice tone="error">{error}</Notice>
+	{/if}
 	<Button variant="primary" full loading={busy}>{m.signup()}</Button>
-	<p class="links"><span>{m.have_account()} <a href="/login">{m.login()}</a></span></p>
+	<p class="links">
+		<span>{m.have_account()} <a href="/login">{m.login()}</a></span>
+	</p>
 </form>
 
 <style>

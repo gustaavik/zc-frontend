@@ -13,8 +13,6 @@
 		display: grid;
 		flex: 1;
 		place-items: center;
-		background:
-			radial-gradient(circle at 50% 40%, var(--brand-soft), transparent 60%),
-			var(--surface);
+		background: radial-gradient(circle at 50% 40%, var(--brand-soft), transparent 60%), var(--surface);
 	}
 </style>

@@ -1,6 +1,12 @@
 <!-- An on/off switch built on a checkbox, so it works with forms and keyboards. -->
 <script lang="ts">
-	let { checked = $bindable(false), label, hint, disabled = false, onchange }: {
+	let {
+		checked = $bindable(false),
+		label,
+		hint,
+		disabled = false,
+		onchange
+	}: {
 		checked?: boolean;
 		label: string;
 		hint?: string;
@@ -12,7 +18,9 @@
 <label class="ui-switch">
 	<span class="txt">
 		<span class="label">{label}</span>
-		{#if hint}<span class="hint">{hint}</span>{/if}
+		{#if hint}
+			<span class="hint">{hint}</span>
+		{/if}
 	</span>
 	<input type="checkbox" role="switch" bind:checked {disabled} onchange={() => onchange?.(checked)}>
 	<span class="track" aria-hidden="true"><span class="thumb"></span></span>

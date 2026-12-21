@@ -1,5 +1,17 @@
 <script lang="ts">
-	import { Bell, Check, CreditCard, Download, Globe, KeyRound, LogOut, Shield, Trash2, User, Users } from '@lucide/svelte';
+	import {
+		Bell,
+		Check,
+		CreditCard,
+		Download,
+		Globe,
+		KeyRound,
+		LogOut,
+		Shield,
+		Trash2,
+		User,
+		Users
+	} from '@lucide/svelte';
 	import { onMount, untrack } from 'svelte';
 	import { invalidateAll } from '$app/navigation';
 	import { page } from '$app/state';
@@ -167,10 +179,14 @@
 		{#if page.url.searchParams.get('welcome')}
 			<Notice>
 				{m.edit_profile()}
-				{#snippet action()}<Button size="sm" variant="primary" href="/friends"><Users size={14} /> {m.find_people()}</Button>{/snippet}
+				{#snippet action()}
+					<Button size="sm" variant="primary" href="/friends"><Users size={14} /> {m.find_people()}</Button>
+				{/snippet}
 			</Notice>
 		{/if}
-		{#if oauthError}<Notice tone="error">{errorText(new ApiError(400, oauthError))}</Notice>{/if}
+		{#if oauthError}
+			<Notice tone="error">{errorText(new ApiError(400, oauthError))}</Notice>
+		{/if}
 
 		<section id="profile">
 			<Card title={m.profile_section()}>
@@ -178,15 +194,23 @@
 					<ImageField bind:value={f.cover_id} label={m.cover()} wide />
 					<ImageField bind:value={f.avatar_id} label={m.avatar()} />
 					<Field label={m.display_name()}>
-						{#snippet children(a)}<input {...a} bind:value={f.display_name} required maxlength="80">{/snippet}
+						{#snippet children(a)}
+							<input {...a} bind:value={f.display_name} required maxlength="80">
+						{/snippet}
 					</Field>
 					<Field label={m.bio()}>
-						{#snippet children(a)}<textarea {...a} bind:value={f.bio} maxlength="500"></textarea>{/snippet}
+						{#snippet children(a)}
+							<textarea {...a} bind:value={f.bio} maxlength="500"></textarea>
+						{/snippet}
 					</Field>
 					<Field label={m.location()}>
-						{#snippet children(a)}<input {...a} bind:value={f.location} maxlength="80">{/snippet}
+						{#snippet children(a)}
+							<input {...a} bind:value={f.location} maxlength="80">
+						{/snippet}
 					</Field>
-					{#if error}<Notice tone="error">{error}</Notice>{/if}
+					{#if error}
+						<Notice tone="error">{error}</Notice>
+					{/if}
 					<div class="acts">
 						<Button variant="ghost" href="/u/{me.handle}">{m.nav_profile()}</Button>
 						<Button variant="primary" loading={saving}>{m.save()}</Button>
@@ -203,7 +227,9 @@
 					{:else}
 						<p class="muted">{m.verify_hint()}</p>
 						<div class="acts start">
-							<Button variant="primary" href="/api/auth/oauth/mitid?next=/settings" data-sveltekit-reload>{m.verify_mitid()}</Button>
+							<Button variant="primary" href="/api/auth/oauth/mitid?next=/settings" data-sveltekit-reload
+								>{m.verify_mitid()}</Button
+							>
 						</div>
 					{/if}
 				</Card>
@@ -235,7 +261,9 @@
 							</Button>
 						</div>
 					{/if}
-					<div class="acts start"><Button variant="ghost" size="sm" href="/marketplace/orders">{m.orders_title()}</Button></div>
+					<div class="acts start">
+						<Button variant="ghost" size="sm" href="/marketplace/orders">{m.orders_title()}</Button>
+					</div>
 				</Card>
 			</section>
 		{/if}
@@ -267,7 +295,9 @@
 						<p class="muted">{resetSent ? m.forgot_sent() : m.change_password_hint({ email: me.email })}</p>
 					</div>
 					<Button loading={resetting} disabled={resetSent} onclick={resetPassword}>
-						{#if resetSent}<Check size={16} />{/if}{m.change_password()}
+						{#if resetSent}
+							<Check size={16} />
+						{/if}{m.change_password()}
 					</Button>
 				</div>
 				{#if providers.some((p) => p !== 'mitid')}
@@ -278,7 +308,9 @@
 								{#if me.providers.includes(p)}
 									<Button variant="soft" disabled><Check size={16} /> {p === 'google' ? 'Google' : 'Apple'}</Button>
 								{:else}
-									<Button href="/api/auth/oauth/{p}?next=/settings" data-sveltekit-reload>{p === 'google' ? m.link_google() : m.link_apple()}</Button>
+									<Button href="/api/auth/oauth/{p}?next=/settings" data-sveltekit-reload
+										>{p === 'google' ? m.link_google() : m.link_apple()}</Button
+									>
 								{/if}
 							{/each}
 						</div>
@@ -301,13 +333,17 @@
 						<strong>{m.delete_account()}</strong>
 						<p class="muted">{m.delete_account_hint()}</p>
 					</div>
-					<Button variant="danger" onclick={() => (deleteOpen = true)}><Trash2 size={16} /> {m.delete_account()}</Button>
+					<Button variant="danger" onclick={() => (deleteOpen = true)}
+						><Trash2 size={16} /> {m.delete_account()}</Button
+					>
 				</div>
 			</Card>
 		</section>
 
 		<div class="bottom">
-			{#if me.is_admin}<Button variant="ghost" href="/admin"><Shield size={16} /> {m.admin_title()}</Button>{/if}
+			{#if me.is_admin}
+				<Button variant="ghost" href="/admin"><Shield size={16} /> {m.admin_title()}</Button>
+			{/if}
 			<Button variant="danger" onclick={logout}><LogOut size={16} /> {m.logout()}</Button>
 		</div>
 	</div>
@@ -316,7 +352,9 @@
 <Dialog bind:open={deleteOpen} title={m.delete_account()}>
 	<p>{m.delete_account_hint()}</p>
 	<Field label={m.delete_account_confirm()} hint="@{me.handle}" error={deleteError}>
-		{#snippet children(a)}<input {...a} bind:value={confirmHandle} autocomplete="off" placeholder={me.handle}>{/snippet}
+		{#snippet children(a)}
+			<input {...a} bind:value={confirmHandle} autocomplete="off" placeholder={me.handle}>
+		{/snippet}
 	</Field>
 	{#snippet footer()}
 		<Button variant="ghost" onclick={() => (deleteOpen = false)}>{m.cancel()}</Button>

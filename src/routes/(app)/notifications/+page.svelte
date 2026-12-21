@@ -15,7 +15,10 @@
 
 	// Marked read on arrival; the unread tint fades a moment later so the reader still sees what's new
 	onMount(() => {
-		api('/notifications/read', { method: 'POST' }).then(() => (live.notifications = 0), () => {});
+		api('/notifications/read', { method: 'POST' }).then(
+			() => (live.notifications = 0),
+			() => {}
+		);
 		const t = setTimeout(() => (seen = true), 2500);
 		return () => clearTimeout(t);
 	});
@@ -53,7 +56,9 @@
 	);
 </script>
 
-{#snippet kindIcon(Icon: typeof Bell)}<Icon size={12} strokeWidth={2.5} />{/snippet}
+{#snippet kindIcon(Icon: typeof Bell)}
+	<Icon size={12} strokeWidth={2.5} />
+{/snippet}
 
 <svelte:head><title>{m.notifications_title()} · Zencial</title></svelte:head>
 
@@ -69,14 +74,20 @@
 						<li {@attach (el) => rise(el, gi * 3 + i)}>
 							<a class={['n', !n.read && !seen && 'new']} href={href(n)}>
 								<span class="av">
-									{#if n.actor}<Avatar user={n.actor} size={44} />{:else}<span class="sys"><Bell size={20} /></span>{/if}
+									{#if n.actor}
+										<Avatar user={n.actor} size={44} />
+									{:else}
+										<span class="sys"><Bell size={20} /></span>
+									{/if}
 									<span class={['kind', n.kind]}>{@render kindIcon(icons[n.kind] ?? Bell)}</span>
 								</span>
 								<span class="txt">
 									<span>{text(n)}</span>
 									<span class="when"><Time iso={n.created_at} /></span>
 								</span>
-								{#if !n.read}<span class={['dot', seen && 'gone']} aria-hidden="true"></span>{/if}
+								{#if !n.read}
+									<span class={['dot', seen && 'gone']} aria-hidden="true"></span>
+								{/if}
 							</a>
 						</li>
 					{/each}

@@ -96,7 +96,14 @@
 					<li>
 						<label class="add">
 							<ImagePlus size={24} />
-							<input type="file" accept="image/*" multiple onchange={pick} class="visually-hidden" aria-label={m.photos()}>
+							<input
+								type="file"
+								accept="image/*"
+								multiple
+								onchange={pick}
+								class="visually-hidden"
+								aria-label={m.photos()}
+							>
 						</label>
 					</li>
 				{/if}
@@ -117,33 +124,48 @@
 			</Field>
 			<Field label={m.currency()}>
 				{#snippet children(a)}
-					<select {...a} bind:value={f.currency}><option>DKK</option><option>EUR</option></select>
+					<select {...a} bind:value={f.currency}>
+						<option>DKK</option>
+						<option>EUR</option>
+					</select>
 				{/snippet}
 			</Field>
 			<Field label={m.category()}>
 				{#snippet children(a)}
 					<select {...a} bind:value={f.category}>
-						{#each categories as c (c)}<option value={c}>{categoryLabel(c)}</option>{/each}
+						{#each categories as c (c)}
+							<option value={c}>{categoryLabel(c)}</option>
+						{/each}
 					</select>
 				{/snippet}
 			</Field>
 			<Field label={m.condition()}>
 				{#snippet children(a)}
 					<select {...a} bind:value={f.condition}>
-						{#each conditions as c (c)}<option value={c}>{conditionLabel(c)}</option>{/each}
+						{#each conditions as c (c)}
+							<option value={c}>{conditionLabel(c)}</option>
+						{/each}
 					</select>
 				{/snippet}
 			</Field>
 		</div>
 		<Field label={m.location()}>
-			{#snippet children(a)}<input {...a} bind:value={f.location} maxlength="120">{/snippet}
+			{#snippet children(a)}
+				<input {...a} bind:value={f.location} maxlength="120">
+			{/snippet}
 		</Field>
 		<Field label={m.description()}>
-			{#snippet children(a)}<textarea {...a} bind:value={f.description} rows="5" maxlength="5000"></textarea>{/snippet}
+			{#snippet children(a)}
+				<textarea {...a} bind:value={f.description} rows="5" maxlength="5000"></textarea>
+			{/snippet}
 		</Field>
-		{#if error}<Notice tone="error">{error}</Notice>{/if}
+		{#if error}
+			<Notice tone="error">{error}</Notice>
+		{/if}
 		<div class="acts">
-			{#if oncancel}<Button variant="ghost" type="button" onclick={oncancel}>{m.cancel()}</Button>{/if}
+			{#if oncancel}
+				<Button variant="ghost" type="button" onclick={oncancel}>{m.cancel()}</Button>
+			{/if}
 			<Button variant="primary" loading={busy} disabled={uploading > 0}>{submitLabel}</Button>
 		</div>
 	</form>

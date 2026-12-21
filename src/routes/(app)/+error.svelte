@@ -13,7 +13,9 @@
 	<EmptyState icon={missing ? SearchX : CloudOff} text={missing ? m.err_not_found() : m.err_server_error()}>
 		{#snippet action()}
 			<div class="acts">
-				{#if !missing}<Button onclick={() => location.reload()}>{m.try_again()}</Button>{/if}
+				{#if !missing}
+					<Button onclick={() => location.reload()}>{m.try_again()}</Button>
+				{/if}
 				<Button variant="primary" href="/">{m.nav_feed()}</Button>
 			</div>
 		{/snippet}

@@ -17,7 +17,7 @@
 <svelte:head><title>{post.author.display_name} · Zencial</title></svelte:head>
 
 <div class="page">
-	<Button variant="ghost" size="sm" onclick={() => history.length > 1 ? history.back() : goto('/')}>
+	<Button variant="ghost" size="sm" onclick={() => (history.length > 1 ? history.back() : goto('/'))}>
 		<ArrowLeft size={16} /> {m.back()}
 	</Button>
 	<PostCard bind:post me={data.me.id} openComments ondelete={() => goto('/')} />

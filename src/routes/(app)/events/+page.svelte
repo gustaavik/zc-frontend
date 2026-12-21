@@ -17,11 +17,17 @@
 <svelte:head><title>{m.events_title()} · Zencial</title></svelte:head>
 
 <PageHeader title={m.events_title()}>
-	{#snippet actions()}<Button variant="primary" href="/events/new"><CalendarPlus size={16} /> {m.new_event()}</Button>{/snippet}
+	{#snippet actions()}
+		<Button variant="primary" href="/events/new"><CalendarPlus size={16} /> {m.new_event()}</Button>
+	{/snippet}
 </PageHeader>
 
 <div class="tabs">
-	<Tabs variant="pill" noscroll items={tabs.map(([key, label]) => ({ href: `?tab=${key}`, label, current: data.tab === key }))} />
+	<Tabs
+		variant="pill"
+		noscroll
+		items={tabs.map(([key, label]) => ({ href: `?tab=${key}`, label, current: data.tab === key }))}
+	/>
 </div>
 
 {#key data.tab}
@@ -33,7 +39,9 @@
 				{:else}
 					<li>
 						<EmptyState icon={CalendarDays} text={m.nothing_here()}>
-							{#snippet action()}<Button variant="primary" href="/events/new">{m.new_event()}</Button>{/snippet}
+							{#snippet action()}
+								<Button variant="primary" href="/events/new">{m.new_event()}</Button>
+							{/snippet}
 						</EmptyState>
 					</li>
 				{/each}

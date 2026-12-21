@@ -9,15 +9,21 @@
 
 <a class="cc" href="/c/{c.slug}">
 	<span class="logo" style:background-image={c.avatar_id ? `url(${mediaUrl(c.avatar_id)})` : undefined}>
-		{#if !c.avatar_id}{c.name[0]}{/if}
+		{#if !c.avatar_id}
+			{c.name[0]}
+		{/if}
 	</span>
 	<span class="txt">
 		<strong>
 			{c.name}
-			{#if c.visibility === 'private'}<Lock size={13} aria-label={m.private()} />{/if}
+			{#if c.visibility === 'private'}
+				<Lock size={13} aria-label={m.private()} />
+			{/if}
 		</strong>
 		<span class="sub">{m.members_count({ count: c.member_count })}</span>
-		{#if c.description}<span class="desc">{c.description}</span>{/if}
+		{#if c.description}
+			<span class="desc">{c.description}</span>
+		{/if}
 	</span>
 </a>
 

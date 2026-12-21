@@ -41,7 +41,13 @@
 >
 	<Search size={22} />
 	<!-- svelte-ignore a11y_autofocus -->
-	<input type="search" bind:value={q} placeholder={m.search_placeholder()} aria-label={m.nav_search()} autofocus={!data.q}>
+	<input
+		type="search"
+		bind:value={q}
+		placeholder={m.search_placeholder()}
+		aria-label={m.nav_search()}
+		autofocus={!data.q}
+	>
 </form>
 
 {#if r}
@@ -68,9 +74,15 @@
 			{/if}
 
 			{#if show('communities') && r.communities.length}
-				<Card title={data.type ? undefined : m.search_communities()} href={data.type ? undefined : link('communities')} flush>
+				<Card
+					title={data.type ? undefined : m.search_communities()}
+					href={data.type ? undefined : link('communities')}
+					flush
+				>
 					<ul class="divided">
-						{#each r.communities as c (c.id)}<li><CommunityCard c={c as unknown as Community} /></li>{/each}
+						{#each r.communities as c (c.id)}
+							<li><CommunityCard c={c as unknown as Community} /></li>
+						{/each}
 					</ul>
 				</Card>
 			{/if}
@@ -84,7 +96,11 @@
 									<span class="ic"><CalendarDays size={20} /></span>
 									<span>
 										<strong>{e.title}</strong>
-										<span class="sub">{dateTime(e.starts_at)}{#if e.location}&nbsp;· {e.location}{/if}</span>
+										<span class="sub"
+											>{dateTime(e.starts_at)}{#if e.location}
+												&nbsp;· {e.location}
+											{/if}</span
+										>
 									</span>
 								</a>
 							</li>
@@ -95,16 +111,22 @@
 
 			{#if show('listings') && r.listings.length}
 				<section>
-					{#if !data.type}<h2 class="h"><a href={link('listings')}>{m.search_listings()}</a></h2>{/if}
+					{#if !data.type}
+						<h2 class="h"><a href={link('listings')}>{m.search_listings()}</a></h2>
+					{/if}
 					<ul class="grid">
-						{#each r.listings as l, i (l.id)}<li {@attach (n) => rise(n, i)}><ListingCard l={l as Listing} /></li>{/each}
+						{#each r.listings as l, i (l.id)}
+							<li {@attach (n) => rise(n, i)}><ListingCard l={l as Listing} /></li>
+						{/each}
 					</ul>
 				</section>
 			{/if}
 
 			{#if show('posts') && r.posts.length}
 				<section class="posts">
-					{#if !data.type}<h2 class="h"><a href={link('posts')}>{m.search_posts()}</a></h2>{/if}
+					{#if !data.type}
+						<h2 class="h"><a href={link('posts')}>{m.search_posts()}</a></h2>
+					{/if}
 					{#each r.posts as post, i (post.id)}
 						<PostCard bind:post={r.posts[i]} me={data.me.id} />
 					{/each}

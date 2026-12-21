@@ -18,13 +18,23 @@
 		<strong>{e.title}</strong>
 		<span class="when">{dateTime(e.starts_at)}</span>
 		<span class="meta">
-			{#if e.location}<span class="loc"><MapPin size={13} /> {e.location}</span>{/if}
-			<span>{m.going_count({ count: e.going })}{#if e.community}&nbsp;· {e.community.name}{/if}</span>
+			{#if e.location}
+				<span class="loc"><MapPin size={13} /> {e.location}</span>
+			{/if}
+			<span
+				>{m.going_count({ count: e.going })}{#if e.community}
+					&nbsp;· {e.community.name}
+				{/if}</span
+			>
 		</span>
 	</span>
 	{#if e.my_rsvp}
 		<span class="rsvp">
-			{#if e.my_rsvp === 'going'}<Check size={14} /> {m.going()}{:else}<Star size={14} /> {m.interested()}{/if}
+			{#if e.my_rsvp === 'going'}
+				<Check size={14} /> {m.going()}
+			{:else}
+				<Star size={14} /> {m.interested()}
+			{/if}
 		</span>
 	{/if}
 </a>

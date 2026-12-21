@@ -22,14 +22,19 @@
 		<p class="fine">
 			{m.cookie_note()}<br>
 			<a href="/privacy">{m.footer_privacy()}</a> · <a href="/terms">{m.footer_terms()}</a> ·
-			<a href="https://github.com/gustaavik/zc-frontend">web</a> · <a href="https://github.com/gustaavik/zc-backend">API</a>
+			<a href="https://github.com/gustaavik/zc-frontend">web</a> ·
+			<a href="https://github.com/gustaavik/zc-backend">API</a>
 		</p>
 	</section>
 	<section class="form">
 		<div class="box">{@render children()}</div>
 		<div class="lang" role="group" aria-label="Language">
-			<button class={{ on: getLocale() === 'da' }} aria-pressed={getLocale() === 'da'} onclick={() => setLocale('da')}>Dansk</button>
-			<button class={{ on: getLocale() === 'en' }} aria-pressed={getLocale() === 'en'} onclick={() => setLocale('en')}>English</button>
+			<button class={{ on: getLocale() === 'da' }} aria-pressed={getLocale() === 'da'} onclick={() => setLocale('da')}>
+				Dansk
+			</button>
+			<button class={{ on: getLocale() === 'en' }} aria-pressed={getLocale() === 'en'} onclick={() => setLocale('en')}>
+				English
+			</button>
 		</div>
 	</section>
 </div>

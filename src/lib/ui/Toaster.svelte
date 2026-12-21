@@ -31,7 +31,9 @@
 				else drag = null;
 			}}
 		>
-			{#if t.tone === 'error'}<CircleAlert size={18} />{/if}
+			{#if t.tone === 'error'}
+				<CircleAlert size={18} />
+			{/if}
 			<span class="text">{t.text}</span>
 			{#if t.action}
 				<button
@@ -39,8 +41,10 @@
 					onclick={() => {
 						t.action!.run();
 						dismiss(t.id);
-					}}>{t.action.label}</button
+					}}
 				>
+					{t.action.label}
+				</button>
 			{/if}
 			<button class="x" aria-label={m.close()} onclick={() => dismiss(t.id)}><X size={16} /></button>
 		</li>

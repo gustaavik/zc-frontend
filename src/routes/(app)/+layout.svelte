@@ -1,4 +1,17 @@
 <script lang="ts">
+	import { api, errorText, mediaUrl } from '#lib/api.ts';
+	import Logo from '#lib/components/Logo.svelte';
+	import Rail from '#lib/components/Rail.svelte';
+	import { forget } from '#lib/e2e.svelte.ts';
+	import { reduced } from '#lib/motion.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { getLocale, setLocale } from '#lib/paraglide/runtime.js';
+	import { connect, disconnect, live } from '#lib/realtime.svelte.ts';
+	import { toast } from '#lib/toasts.svelte.ts';
+	import type { Community } from '#lib/types.ts';
+	import { Avatar, Badge, Button, Menu, NavItem, Notice, SearchField, Sheet } from '#lib/ui/index.ts';
+	import { goto, onNavigate } from '$app/navigation';
+	import { page } from '$app/state';
 	import {
 		Bell,
 		CalendarDays,
@@ -16,19 +29,6 @@
 		UsersRound
 	} from '@lucide/svelte';
 	import { onMount } from 'svelte';
-	import { goto, onNavigate } from '$app/navigation';
-	import { page } from '$app/state';
-	import { forget } from '#lib/e2e.svelte.ts';
-	import { api, errorText, mediaUrl } from '#lib/api.ts';
-	import Logo from '#lib/components/Logo.svelte';
-	import Rail from '#lib/components/Rail.svelte';
-	import { reduced } from '#lib/motion.ts';
-	import { toast } from '#lib/toasts.svelte.ts';
-	import { Avatar, Badge, Button, Menu, NavItem, Notice, SearchField, Sheet } from '#lib/ui/index.ts';
-	import { m } from '#lib/paraglide/messages.js';
-	import { getLocale, setLocale } from '#lib/paraglide/runtime.js';
-	import { connect, disconnect, live } from '#lib/realtime.svelte.ts';
-	import type { Community } from '#lib/types.ts';
 	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();

@@ -10,7 +10,8 @@
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
-	const tone = (s: string) => (s === 'completed' ? 'success' : s === 'cancelled' || s === 'refunded' ? 'neutral' : 'soft');
+	const tone = (s: string) =>
+		s === 'completed' ? 'success' : s === 'cancelled' || s === 'refunded' ? 'neutral' : 'soft';
 </script>
 
 <svelte:head><title>{m.orders_title()} · Zencial</title></svelte:head>
@@ -20,7 +21,10 @@
 <Card flush>
 	{#each data.orders as o, i (o.id)}
 		<a class="o" href="/marketplace/orders/{o.id}" {@attach (n) => rise(n, i)}>
-			<span class="thumb" style:background-image={o.listing.media[0] ? `url(${mediaUrl(o.listing.media[0].id)})` : undefined}></span>
+			<span
+				class="thumb"
+				style:background-image={o.listing.media[0] ? `url(${mediaUrl(o.listing.media[0].id)})` : undefined}
+			></span>
 			<span class="txt">
 				<strong>{o.listing.title}</strong>
 				<span class="sub">{o.role === 'buyer' ? m.bought() : m.sold()} · <Time iso={o.created_at} /></span>
@@ -32,7 +36,9 @@
 		</a>
 	{:else}
 		<EmptyState icon={Package} text={m.nothing_here()}>
-			{#snippet action()}<Button variant="primary" href="/marketplace">{m.market_title()}</Button>{/snippet}
+			{#snippet action()}
+				<Button variant="primary" href="/marketplace">{m.market_title()}</Button>
+			{/snippet}
 		</EmptyState>
 	{/each}
 </Card>

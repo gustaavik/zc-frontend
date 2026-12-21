@@ -51,7 +51,9 @@
 			<button type="button" class="x" aria-label={m.close()} onclick={() => (open = false)}><X size={20} /></button>
 		</header>
 		<div class="body">{@render children()}</div>
-		{#if footer}<footer>{@render footer()}</footer>{/if}
+		{#if footer}
+			<footer>{@render footer()}</footer>
+		{/if}
 	</div>
 </dialog>
 

@@ -68,17 +68,26 @@
 <svelte:head><title>{c.name} · Zencial</title></svelte:head>
 
 <section class="hero">
-	<div class={['cover', !c.cover_id && 'spruce-field']} style:background-image={c.cover_id ? `url(${mediaUrl(c.cover_id)})` : undefined}>
+	<div
+		class={['cover', !c.cover_id && 'spruce-field']}
+		style:background-image={c.cover_id ? `url(${mediaUrl(c.cover_id)})` : undefined}
+	>
 		<div class="shade"></div>
 	</div>
 	<div class="info">
 		<span class="logo" style:background-image={c.avatar_id ? `url(${mediaUrl(c.avatar_id)})` : undefined}>
-			{#if !c.avatar_id}{c.name[0]}{/if}
+			{#if !c.avatar_id}
+				{c.name[0]}
+			{/if}
 		</span>
 		<div class="title">
 			<h1>{c.name}</h1>
 			<p class="meta">
-				{#if c.visibility === 'private'}<Lock size={14} /> {m.private()}{:else}<Globe size={14} /> {m.public()}{/if}
+				{#if c.visibility === 'private'}
+					<Lock size={14} /> {m.private()}
+				{:else}
+					<Globe size={14} /> {m.public()}
+				{/if}
 				<span>·</span>
 				<Users size={14} /> {m.members_count({ count: c.member_count })}
 			</p>
@@ -89,15 +98,21 @@
 					{c.visibility === 'public' ? m.join() : m.request_join()}
 				</Button>
 			{:else if c.my_role === 'pending'}
-				<Button variant="soft" loading={busy === 'leave'} onclick={() => act('leave', `/communities/${c.slug}/leave`)}>{m.pending()}</Button>
+				<Button variant="soft" loading={busy === 'leave'} onclick={() => act('leave', `/communities/${c.slug}/leave`)}
+					>{m.pending()}</Button
+				>
 			{:else if c.my_role !== 'owner'}
-				<Button loading={busy === 'leave'} onclick={() => act('leave', `/communities/${c.slug}/leave`)}>{m.leave()}</Button>
+				<Button loading={busy === 'leave'} onclick={() => act('leave', `/communities/${c.slug}/leave`)}
+					>{m.leave()}</Button
+				>
 			{:else}
 				<Badge tone="soft">{m.role_owner()}</Badge>
 			{/if}
 		</div>
 	</div>
-	{#if c.description}<p class="desc">{c.description}</p>{/if}
+	{#if c.description}
+		<p class="desc">{c.description}</p>
+	{/if}
 	<div class="tabs">
 		<Tabs noscroll items={tabs.map(([key, label]) => ({ href: `?tab=${key}`, label, current: data.tab === key }))} />
 	</div>
@@ -125,11 +140,18 @@
 							<li>
 								<UserRow user={p.user} size={40}>
 									{#snippet trailing()}
-										<Button size="sm" variant="primary" onclick={() => act('a' + p.user.id, `/communities/${c.slug}/members/${p.user.id}`, 'PUT', {})}
-											loading={busy === 'a' + p.user.id}>{m.approve()}</Button
+										<Button
+											size="sm"
+											variant="primary"
+											onclick={() => act('a' + p.user.id, `/communities/${c.slug}/members/${p.user.id}`, 'PUT', {})}
+											loading={busy === 'a' + p.user.id}
+											>{m.approve()}</Button
 										>
-										<Button size="sm" onclick={() => act('d' + p.user.id, `/communities/${c.slug}/members/${p.user.id}`, 'DELETE')}
-											loading={busy === 'd' + p.user.id}>{m.decline()}</Button
+										<Button
+											size="sm"
+											onclick={() => act('d' + p.user.id, `/communities/${c.slug}/members/${p.user.id}`, 'DELETE')}
+											loading={busy === 'd' + p.user.id}
+											>{m.decline()}</Button
 										>
 									{/snippet}
 								</UserRow>
@@ -139,7 +161,9 @@
 				</Card>
 			{/if}
 			<Card title={m.members()}>
-				{#snippet action()}<span class="count">{c.member_count}</span>{/snippet}
+				{#snippet action()}
+					<span class="count">{c.member_count}</span>
+				{/snippet}
 				<ul class="people">
 					{#each data.members as mem (mem.user.id)}
 						<li>
@@ -160,7 +184,9 @@
 											</Button>
 										{/if}
 										{#if mem.role === 'member' || c.my_role === 'owner'}
-											<Button size="sm" variant="danger" onclick={() => ((kicking = mem.user), (kickOpen = true))}>{m.kick()}</Button>
+											<Button size="sm" variant="danger" onclick={() => ((kicking = mem.user), (kickOpen = true))}
+												>{m.kick()}</Button
+											>
 										{/if}
 									{/if}
 								{/snippet}
@@ -172,7 +198,9 @@
 		{:else}
 			<Card title={m.events_title()} flush>
 				{#snippet action()}
-					{#if data.member}<Button size="sm" href="/events/new?community={c.id}"><CalendarPlus size={14} /> {m.new_event()}</Button>{/if}
+					{#if data.member}
+						<Button size="sm" href="/events/new?community={c.id}"><CalendarPlus size={14} /> {m.new_event()}</Button>
+					{/if}
 				{/snippet}
 				<ul class="events">
 					{#each data.events as e (e.id)}
@@ -186,10 +214,14 @@
 				<Card title={m.settings_community()}>
 					<form class="form" onsubmit={save}>
 						<Field label={m.community_name()}>
-							{#snippet children(a)}<input {...a} bind:value={edit.name} required maxlength="80">{/snippet}
+							{#snippet children(a)}
+								<input {...a} bind:value={edit.name} required maxlength="80">
+							{/snippet}
 						</Field>
 						<Field label={m.description()}>
-							{#snippet children(a)}<textarea {...a} bind:value={edit.description} maxlength="2000"></textarea>{/snippet}
+							{#snippet children(a)}
+								<textarea {...a} bind:value={edit.description} maxlength="2000"></textarea>
+							{/snippet}
 						</Field>
 						<Field label={m.visibility()}>
 							{#snippet children(a)}
@@ -210,7 +242,9 @@
 {/key}
 
 <Dialog bind:open={kickOpen} title={m.kick()}>
-	{#if kicking}<p>{kicking.display_name}</p>{/if}
+	{#if kicking}
+		<p>{kicking.display_name}</p>
+	{/if}
 	{#snippet footer()}
 		<Button variant="ghost" onclick={() => (kickOpen = false)}>{m.cancel()}</Button>
 		<Button variant="danger" onclick={kick}>{m.kick()}</Button>

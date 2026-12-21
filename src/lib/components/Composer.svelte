@@ -101,7 +101,9 @@
 
 <form class={['composer', open && 'open']} onsubmit={submit}>
 	<div class="head">
-		{#if page.data.me}<Avatar user={page.data.me} size={44} />{/if}
+		{#if page.data.me}
+			<Avatar user={page.data.me} size={44} />
+		{/if}
 		<textarea
 			bind:this={area}
 			bind:value={body}
@@ -121,13 +123,26 @@
 		<ul class="files" transition:slide>
 			{#each files as f (f.key)}
 				<li animate:flip transition:pop>
-					{#if f.preview}<img src={f.preview} alt="">{:else}<span class="vid">{f.name}</span>{/if}
+					{#if f.preview}
+						<img src={f.preview} alt="">
+					{:else}
+						<span class="vid">{f.name}</span>
+					{/if}
 					{#if f.error}
 						<span class="state err">{f.error}</span>
 					{:else if !f.media}
-						<span class="prog" style:--p={f.progress} aria-label={m.uploading({ pct: Math.round(f.progress * 100) })}></span>
+						<span
+							class="prog"
+							style:--p={f.progress}
+							aria-label={m.uploading({ pct: Math.round(f.progress * 100) })}
+						></span>
 					{/if}
-					<button type="button" class="rm" aria-label={m.remove()} onclick={() => (files = files.filter((x) => x.key !== f.key))}>
+					<button
+						type="button"
+						class="rm"
+						aria-label={m.remove()}
+						onclick={() => (files = files.filter((x) => x.key !== f.key))}
+					>
 						<X size={14} />
 					</button>
 				</li>
@@ -135,13 +150,22 @@
 		</ul>
 	{/if}
 
-	{#if error}<p class="error" role="alert" transition:slide>{error}</p>{/if}
+	{#if error}
+		<p class="error" role="alert" transition:slide>{error}</p>
+	{/if}
 
 	<div class="bar">
 		<label class="attach">
 			<ImagePlus size={20} />
 			<span>{m.add_media()}</span>
-			<input type="file" accept="image/*,video/*" multiple onchange={pick} class="visually-hidden" disabled={files.length >= 10}>
+			<input
+				type="file"
+				accept="image/*,video/*"
+				multiple
+				onchange={pick}
+				class="visually-hidden"
+				disabled={files.length >= 10}
+			>
 		</label>
 		<Button variant="primary" size="sm" loading={busy} disabled={!canPost}>{m.post()}</Button>
 	</div>

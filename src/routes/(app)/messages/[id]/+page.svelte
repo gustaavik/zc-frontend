@@ -178,14 +178,22 @@
 
 <div class="thread">
 	<header>
-		<Button variant="ghost" icon round href="/messages" class="back" aria-label={m.back()}><ArrowLeft size={20} /></Button>
+		<Button variant="ghost" icon round href="/messages" class="back" aria-label={m.back()}
+			><ArrowLeft size={20} /></Button
+		>
 		<a href="/u/{c.members[0]?.handle}" class="who">
-			{#if c.members[0]}<Avatar user={c.members[0]} size={40} />{/if}
+			{#if c.members[0]}
+				<Avatar user={c.members[0]} size={40} />
+			{/if}
 			<span>
 				<strong>{c.members.map((x) => x.display_name).join(', ')}</strong>
 				{#if keys !== null}
 					<span class={['seal', !sealed && 'open']} transition:fade>
-						{#if sealed}<LockKeyhole size={12} /> {m.e2e_badge()}{:else}<LockKeyholeOpen size={12} />{/if}
+						{#if sealed}
+							<LockKeyhole size={12} /> {m.e2e_badge()}
+						{:else}
+							<LockKeyholeOpen size={12} />
+						{/if}
 					</span>
 				{/if}
 			</span>
@@ -206,8 +214,12 @@
 				{/if}
 				<div class="bubble">
 					{#if !msg.ciphertext}
-						{#if msg.media}<div class="media"><MediaGrid media={[msg.media]} /></div>{/if}
-						{#if msg.body}<p>{msg.body}</p>{/if}
+						{#if msg.media}
+							<div class="media"><MediaGrid media={[msg.media]} /></div>
+						{/if}
+						{#if msg.body}
+							<p>{msg.body}</p>
+						{/if}
 					{:else if plain[msg.id] === null}
 						<p class="unreadable"><em>{m.e2e_unreadable()}</em></p>
 					{:else if plain[msg.id]}
@@ -216,7 +228,9 @@
 						{:else if msg.media}
 							<div class="media"><MediaGrid media={[msg.media]} /></div>
 						{/if}
-						{#if plain[msg.id]?.body}<p>{plain[msg.id]?.body}</p>{/if}
+						{#if plain[msg.id]?.body}
+							<p>{plain[msg.id]?.body}</p>
+						{/if}
 					{:else}
 						<p class="dots" aria-busy="true"><span></span><span></span><span></span></p>
 					{/if}

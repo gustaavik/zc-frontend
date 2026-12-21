@@ -6,7 +6,11 @@
 </script>
 
 <div class={['ui-notice', tone]} role={tone === 'error' ? 'alert' : 'status'}>
-	{#if tone === 'error'}<CircleAlert size={18} />{:else}<Info size={18} />{/if}
+	{#if tone === 'error'}
+		<CircleAlert size={18} />
+	{:else}
+		<Info size={18} />
+	{/if}
 	<p>{@render children()}</p>
 	{@render action?.()}
 </div>

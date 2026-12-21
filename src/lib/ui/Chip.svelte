@@ -14,7 +14,9 @@
 		>{@render children()}</a
 	>
 {:else}
-	<button type="button" class={['ui-chip', selected && 'on']} aria-pressed={selected} {onclick}>{@render children()}</button>
+	<button type="button" class={['ui-chip', selected && 'on']} aria-pressed={selected} {onclick}>
+		{@render children()}
+	</button>
 {/if}
 
 <style>

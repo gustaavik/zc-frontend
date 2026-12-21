@@ -53,7 +53,14 @@
 					<li animate:flip out:slide>
 						<UserRow user={u} size={36}>
 							{#snippet trailing()}
-								<Button size="sm" variant="primary" icon round onclick={() => accept(u)} aria-label="{m.accept()} {u.display_name}">
+								<Button
+									size="sm"
+									variant="primary"
+									icon
+									round
+									onclick={() => accept(u)}
+									aria-label="{m.accept()} {u.display_name}"
+								>
 									<UserPlus size={16} />
 								</Button>
 							{/snippet}
@@ -111,7 +118,9 @@
 			{#each events as e (e.id)}
 				<li>
 					<a class="event" href="/events/{e.id}">
-						<span class="date"><span class="mo">{monthDay(e.starts_at).month}</span><b>{monthDay(e.starts_at).day}</b></span>
+						<span class="date"
+							><span class="mo">{monthDay(e.starts_at).month}</span><b>{monthDay(e.starts_at).day}</b></span
+						>
 						<span class="info"><strong>{e.title}</strong><span>{e.location || e.host.display_name}</span></span>
 					</a>
 				</li>

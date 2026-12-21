@@ -8,7 +8,13 @@
 		label,
 		hotkey = false,
 		onsubmit
-	}: { value?: string; placeholder: string; label: string; hotkey?: boolean; onsubmit?: (q: string) => void } = $props();
+	}: {
+		value?: string;
+		placeholder: string;
+		label: string;
+		hotkey?: boolean;
+		onsubmit?: (q: string) => void;
+	} = $props();
 	let input: HTMLInputElement;
 
 	function key(e: KeyboardEvent) {
@@ -32,7 +38,9 @@
 >
 	<Search size={18} aria-hidden="true" />
 	<input type="search" bind:this={input} bind:value {placeholder} aria-label={label}>
-	{#if hotkey}<kbd aria-hidden="true">/</kbd>{/if}
+	{#if hotkey}
+		<kbd aria-hidden="true">/</kbd>
+	{/if}
 </form>
 
 <style>

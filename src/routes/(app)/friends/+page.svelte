@@ -21,7 +21,8 @@
 		clearTimeout(timer);
 		searching = q.trim().length >= 2;
 		timer = setTimeout(async () => {
-			results = q.trim().length < 2 ? [] : await api<typeof results>(`/users?q=${encodeURIComponent(q)}`).catch(() => []);
+			results =
+				q.trim().length < 2 ? [] : await api<typeof results>(`/users?q=${encodeURIComponent(q)}`).catch(() => []);
 			searching = false;
 		}, 250);
 	}
@@ -29,7 +30,10 @@
 
 <svelte:head><title>{m.nav_friends()} · Zencial</title></svelte:head>
 
-<PageHeader title={data.own ? m.nav_friends() : m.friends_label()} sub={m.friends_count({ count: data.friends.length })} />
+<PageHeader
+	title={data.own ? m.nav_friends() : m.friends_label()}
+	sub={m.friends_count({ count: data.friends.length })}
+/>
 
 {#if data.own}
 	<div class="tabs">
@@ -52,11 +56,20 @@
 				<label class="q">
 					<Search size={18} />
 					<!-- svelte-ignore a11y_autofocus -->
-					<input type="search" bind:value={q} oninput={search} placeholder={m.find_people_ph()} aria-label={m.find_people()} autofocus>
+					<input
+						type="search"
+						bind:value={q}
+						oninput={search}
+						placeholder={m.find_people_ph()}
+						aria-label={m.find_people()}
+						autofocus
+					>
 				</label>
 				{#if searching}
 					<ul class="people">
-						{#each Array(3) as _}<li class="sk"><Skeleton circle h="44px" /><Skeleton w="40%" /></li>{/each}
+						{#each Array(3) as _}
+							<li class="sk"><Skeleton circle h="44px" /><Skeleton w="40%" /></li>
+						{/each}
 					</ul>
 				{:else if results.length}
 					<ul class="people">
@@ -64,7 +77,9 @@
 							<li {@attach (n) => rise(n, i)}>
 								<UserRow user={r.user} sub="@{r.user.handle}" size={44}>
 									{#snippet trailing()}
-										{#if r.friendship !== 'self'}<FriendButton userId={r.user.id} state={r.friendship} size="sm" />{/if}
+										{#if r.friendship !== 'self'}
+											<FriendButton userId={r.user.id} state={r.friendship} size="sm" />
+										{/if}
 									{/snippet}
 								</UserRow>
 							</li>
@@ -81,7 +96,9 @@
 						{#each incoming as u (u.id)}
 							<li>
 								<UserRow user={u} sub="@{u.handle}" size={44}>
-									{#snippet trailing()}<FriendButton userId={u.id} state="incoming" size="sm" />{/snippet}
+									{#snippet trailing()}
+										<FriendButton userId={u.id} state="incoming" size="sm" />
+									{/snippet}
 								</UserRow>
 							</li>
 						{/each}
@@ -96,7 +113,9 @@
 						{#each data.requests.outgoing as u (u.id)}
 							<li>
 								<UserRow user={u} sub="@{u.handle}" size={44}>
-									{#snippet trailing()}<FriendButton userId={u.id} state="outgoing" size="sm" />{/snippet}
+									{#snippet trailing()}
+										<FriendButton userId={u.id} state="outgoing" size="sm" />
+									{/snippet}
 								</UserRow>
 							</li>
 						{/each}
@@ -119,7 +138,9 @@
 			<Card>
 				<EmptyState icon={Users} text={m.nothing_here()}>
 					{#snippet action()}
-						{#if data.own}<Button variant="primary" onclick={() => (tab = 'find')}><Search size={16} /> {m.find_people()}</Button>{/if}
+						{#if data.own}
+							<Button variant="primary" onclick={() => (tab = 'find')}><Search size={16} /> {m.find_people()}</Button>
+						{/if}
 					{/snippet}
 				</EmptyState>
 			</Card>

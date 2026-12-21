@@ -25,12 +25,16 @@
 		{:else}
 			<ImageOff size={28} strokeWidth={1.5} aria-hidden="true" />
 		{/if}
-		{#if l.status !== 'active'}<span class="status {l.status}">{statusLabel(l.status)}</span>{/if}
+		{#if l.status !== 'active'}
+			<span class="status {l.status}">{statusLabel(l.status)}</span>
+		{/if}
 	</div>
 	<div class="body">
 		<strong class="price">{price(l.price_minor, l.currency)}</strong>
 		<span class="title">{l.title}</span>
-		{#if l.location}<span class="loc">{l.location}</span>{/if}
+		{#if l.location}
+			<span class="loc">{l.location}</span>
+		{/if}
 	</div>
 </a>
 

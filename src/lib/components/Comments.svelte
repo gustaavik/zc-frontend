@@ -117,11 +117,15 @@
 		{#if replyTo}
 			<p class="replying" transition:slide>
 				{m.reply()} → <strong>{replyTo.author.display_name}</strong>
-				<button type="button" class="x" aria-label={m.cancel()} onclick={() => (replyTo = null)}><X size={14} /></button>
+				<button type="button" class="x" aria-label={m.cancel()} onclick={() => (replyTo = null)}>
+					<X size={14} />
+				</button>
 			</p>
 		{/if}
 		<div class="field">
-			{#if page.data.me}<Avatar user={page.data.me} size={32} />{/if}
+			{#if page.data.me}
+				<Avatar user={page.data.me} size={32} />
+			{/if}
 			<input
 				bind:this={input}
 				bind:value={body}
@@ -148,7 +152,9 @@
 			<div class="meta">
 				<Time iso={c.created_at} />
 				<ReactButton subject="comment" id={c.id} bind:mine={c.my_reaction} bind:counts={c.reactions} small />
-				{#if !c.parent_id}<button class="link" onclick={() => reply(c)}>{m.reply()}</button>{/if}
+				{#if !c.parent_id}
+					<button class="link" onclick={() => reply(c)}>{m.reply()}</button>
+				{/if}
 				{#if c.author.id === me || postAuthor === me}
 					<button class="link" onclick={() => remove(c)}>{m.delete()}</button>
 				{/if}

@@ -44,15 +44,29 @@
 				data-current={t.current || undefined}
 				data-sveltekit-noscroll={noscroll || undefined}
 			>
-				{t.label}{#if t.count}<span class="count">{t.count}</span>{/if}
+				{t.label}{#if t.count}
+					<span class="count">{t.count}</span>
+				{/if}
 			</a>
 		{:else}
-			<button type="button" aria-pressed={t.current} data-current={t.current || undefined} onclick={() => onselect?.(t.key!)}>
-				{t.label}{#if t.count}<span class="count">{t.count}</span>{/if}
+			<button
+				type="button"
+				aria-pressed={t.current}
+				data-current={t.current || undefined}
+				onclick={() => onselect?.(t.key!)}
+			>
+				{t.label}{#if t.count}
+					<span class="count">{t.count}</span>
+				{/if}
 			</button>
 		{/if}
 	{/each}
-	<span class={['ind', ready && 'anim']} style:transform="translateX({x}px)" style:width="{w}px" aria-hidden="true"></span>
+	<span
+		class={['ind', ready && 'anim']}
+		style:transform="translateX({x}px)"
+		style:width="{w}px"
+		aria-hidden="true"
+	></span>
 </nav>
 
 <style>

@@ -7,9 +7,13 @@
 <header class="ui-ph">
 	<div>
 		<h1>{title}</h1>
-		{#if sub}<p>{sub}</p>{/if}
+		{#if sub}
+			<p>{sub}</p>
+		{/if}
 	</div>
-	{#if actions}<div class="actions">{@render actions()}</div>{/if}
+	{#if actions}
+		<div class="actions">{@render actions()}</div>
+	{/if}
 </header>
 
 <style>

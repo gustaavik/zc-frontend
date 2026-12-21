@@ -15,7 +15,10 @@ export function dismiss(id: number) {
 /** Starts (or restarts, after hover) the auto-close timer. */
 export function arm(id: number, ms = 4500) {
 	clearTimeout(timers.get(id));
-	timers.set(id, setTimeout(() => dismiss(id), ms));
+	timers.set(
+		id,
+		setTimeout(() => dismiss(id), ms)
+	);
 }
 export const hold = (id: number) => clearTimeout(timers.get(id));
 

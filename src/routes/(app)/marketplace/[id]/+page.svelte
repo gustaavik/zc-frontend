@@ -1,5 +1,15 @@
 <script lang="ts">
-	import { ArrowLeft, ChevronLeft, ChevronRight, Flag, MapPin, MessageSquare, Pencil, ShieldCheck, Trash2 } from '@lucide/svelte';
+	import {
+		ArrowLeft,
+		ChevronLeft,
+		ChevronRight,
+		Flag,
+		MapPin,
+		MessageSquare,
+		Pencil,
+		ShieldCheck,
+		Trash2
+	} from '@lucide/svelte';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { api, errorText, mediaUrl } from '#lib/api.ts';
 	import { categoryLabel, conditionLabel, statusLabel } from '#lib/categories.ts';
@@ -85,7 +95,9 @@
 			}}
 		/>
 	{:else}
-		<div class="back"><Button variant="ghost" size="sm" href="/marketplace"><ArrowLeft size={16} /> {m.market_title()}</Button></div>
+		<div class="back">
+			<Button variant="ghost" size="sm" href="/marketplace"><ArrowLeft size={16} /> {m.market_title()}</Button>
+		</div>
 		<article class="listing">
 			<div class="gallery">
 				{#if l.media.length}
@@ -94,15 +106,26 @@
 							<img src={mediaUrl(l.media[current]?.id ?? l.media[0].id)} alt={l.title} in:fade={{ duration: 240 }}>
 						{/key}
 						{#if l.media.length > 1}
-							<button class="nav prev" aria-label={m.prev_photo()} onclick={() => step(-1)}><ChevronLeft size={22} /></button>
-							<button class="nav next" aria-label={m.next_photo()} onclick={() => step(1)}><ChevronRight size={22} /></button>
+							<button class="nav prev" aria-label={m.prev_photo()} onclick={() => step(-1)}>
+								<ChevronLeft size={22} />
+							</button>
+							<button class="nav next" aria-label={m.next_photo()} onclick={() => step(1)}>
+								<ChevronRight size={22} />
+							</button>
 						{/if}
-						{#if l.status !== 'active'}<span class="status"><Badge tone="neutral">{statusLabel(l.status)}</Badge></span>{/if}
+						{#if l.status !== 'active'}
+							<span class="status"><Badge tone="neutral">{statusLabel(l.status)}</Badge></span>
+						{/if}
 					</div>
 					{#if l.media.length > 1}
 						<div class="thumbs">
 							{#each l.media as x, i (x.id)}
-								<button class={{ on: i === current }} onclick={() => (current = i)} aria-label="{m.photo()} {i + 1}" aria-pressed={i === current}>
+								<button
+									class={{ on: i === current }}
+									onclick={() => (current = i)}
+									aria-label="{m.photo()} {i + 1}"
+									aria-pressed={i === current}
+								>
 									<img src={mediaUrl(x.id)} alt="">
 								</button>
 							{/each}
@@ -124,7 +147,9 @@
 						<span class="cond">{conditionLabel(l.condition)}</span>
 					</div>
 					<p class="meta">
-						{#if l.location}<span><MapPin size={14} /> {l.location}</span>{/if}
+						{#if l.location}
+							<span><MapPin size={14} /> {l.location}</span>
+						{/if}
 						<span><Time iso={l.created_at} /></span>
 					</p>
 
@@ -140,11 +165,25 @@
 						</div>
 					{:else}
 						<div class="owner">
-							{#if l.status !== 'reserved'}<Button size="sm" loading={busy === 'reserved'} onclick={() => setStatus('reserved')}>{m.mark_reserved()}</Button>{/if}
-							{#if l.status !== 'sold'}<Button size="sm" loading={busy === 'sold'} onclick={() => setStatus('sold')}>{m.mark_sold()}</Button>{/if}
-							{#if l.status !== 'active'}<Button size="sm" loading={busy === 'active'} onclick={() => setStatus('active')}>{m.mark_active()}</Button>{/if}
-							<Button size="sm" variant="ghost" onclick={() => (editing = true)}><Pencil size={14} /> {m.edit()}</Button>
-							<Button size="sm" variant="danger" onclick={() => (confirmDelete = true)}><Trash2 size={14} /> {m.delete()}</Button>
+							{#if l.status !== 'reserved'}
+								<Button size="sm" loading={busy === 'reserved'} onclick={() => setStatus('reserved')}
+									>{m.mark_reserved()}</Button
+								>
+							{/if}
+							{#if l.status !== 'sold'}
+								<Button size="sm" loading={busy === 'sold'} onclick={() => setStatus('sold')}>{m.mark_sold()}</Button>
+							{/if}
+							{#if l.status !== 'active'}
+								<Button size="sm" loading={busy === 'active'} onclick={() => setStatus('active')}
+									>{m.mark_active()}</Button
+								>
+							{/if}
+							<Button size="sm" variant="ghost" onclick={() => (editing = true)}
+								><Pencil size={14} /> {m.edit()}</Button
+							>
+							<Button size="sm" variant="danger" onclick={() => (confirmDelete = true)}
+								><Trash2 size={14} /> {m.delete()}</Button
+							>
 						</div>
 					{/if}
 				</Card>

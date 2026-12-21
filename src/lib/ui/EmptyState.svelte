@@ -6,11 +6,18 @@
 		text,
 		action,
 		compact = false
-	}: { icon?: Component<{ size?: number; strokeWidth?: number }>; text: string; action?: Snippet; compact?: boolean } = $props();
+	}: {
+		icon?: Component<{ size?: number; strokeWidth?: number }>;
+		text: string;
+		action?: Snippet;
+		compact?: boolean;
+	} = $props();
 </script>
 
 <div class={['ui-empty', compact && 'compact']}>
-	{#if Icon}<span class="ic"><Icon size={compact ? 20 : 26} strokeWidth={1.6} /></span>{/if}
+	{#if Icon}
+		<span class="ic"><Icon size={compact ? 20 : 26} strokeWidth={1.6} /></span>
+	{/if}
 	<p>{text}</p>
 	{@render action?.()}
 </div>

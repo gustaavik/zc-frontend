@@ -44,7 +44,9 @@
 {:else if rel === 'outgoing'}
 	<Button variant="soft" {size} onclick={remove} title={m.cancel()}>{m.request_sent()} <X size={14} /></Button>
 {:else if rel === 'friends'}
-	<Button {size} onclick={() => (confirming = true)} title={m.unfriend()}><Check size={16} /> {m.friends_label()}</Button>
+	<Button {size} onclick={() => (confirming = true)} title={m.unfriend()}
+		><Check size={16} /> {m.friends_label()}</Button
+	>
 	<Dialog bind:open={confirming} title={m.unfriend()}>
 		<p>{m.confirm_delete()}</p>
 		{#snippet footer()}

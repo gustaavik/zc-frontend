@@ -56,9 +56,14 @@
 
 <div class="list">
 	{#each posts as post, i (post.id)}
-		<div animate:flip in:fly={{ y: -16 }} out:slide {@attach (n) => {
-			if (!entered) rise(n, i);
-		}}>
+		<div
+			animate:flip
+			in:fly={{ y: -16 }}
+			out:slide
+			{@attach (n) => {
+				if (!entered) rise(n, i);
+			}}
+		>
 			<PostCard bind:post={posts[i]} {me} ondelete={() => posts.splice(i, 1)} />
 		</div>
 	{:else}
@@ -70,11 +75,16 @@
 	{#if more && posts.length}
 		{#if failed}
 			<EmptyState compact icon={WifiOff} text={m.load_failed()}>
-				{#snippet action()}<Button size="sm" onclick={loadMore}>{m.try_again()}</Button>{/snippet}
+				{#snippet action()}
+					<Button size="sm" onclick={loadMore}>{m.try_again()}</Button>
+				{/snippet}
 			</EmptyState>
 		{:else}
 			<div class="sk" {@attach sentinel} aria-busy={busy}>
-				<div class="sk-head"><Skeleton circle h="44px" /><div class="sk-lines"><Skeleton w="40%" /><Skeleton w="20%" h="10px" /></div></div>
+				<div class="sk-head">
+					<Skeleton circle h="44px" />
+					<div class="sk-lines"><Skeleton w="40%" /><Skeleton w="20%" h="10px" /></div>
+				</div>
 				<Skeleton h="14px" w="90%" />
 				<Skeleton h="14px" w="70%" />
 				<button class="visually-hidden" onclick={loadMore}>{m.load_more()}</button>

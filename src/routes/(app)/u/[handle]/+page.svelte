@@ -78,7 +78,11 @@
 			<div class="id">
 				<span class="av vt-profile"><Avatar user={p} size={120} ring /></span>
 				<div class="names">
-					<h1>{p.display_name}{#if p.verified}<Verified size={24} />{/if}</h1>
+					<h1>
+						{p.display_name}{#if p.verified}
+							<Verified size={24} />
+						{/if}
+					</h1>
 					<p class="handle">@{p.handle}</p>
 				</div>
 			</div>
@@ -86,14 +90,18 @@
 		<div class="bar">
 			<p class="facts">
 				<a href="/friends?user={p.id}"><strong>{p.friend_count}</strong> {m.friends_label().toLowerCase()}</a>
-				{#if p.location}<span><MapPin size={14} /> {p.location}</span>{/if}
+				{#if p.location}
+					<span><MapPin size={14} /> {p.location}</span>
+				{/if}
 				<span><CalendarDays size={14} /> {m.joined({ date: dateShort(p.created_at) })}</span>
 			</p>
 			<div class="actions">
 				{#if p.friendship === 'self'}
 					<Button href="/settings"><Pencil size={16} /> {m.edit_profile()}</Button>
 				{:else}
-					{#key p.id}<FriendButton userId={p.id} state={p.friendship} />{/key}
+					{#key p.id}
+						<FriendButton userId={p.id} state={p.friendship} />
+					{/key}
 					<Button loading={messaging} onclick={message}><MessageSquare size={16} /> {m.message()}</Button>
 				{/if}
 			</div>
@@ -106,10 +114,14 @@
 				<Card title={m.about()}><p class="bio">{p.bio}</p></Card>
 			{/if}
 			<Card title={m.friends_label()} href="/friends?user={p.id}">
-				{#snippet action()}<span class="count">{p.friend_count}</span>{/snippet}
+				{#snippet action()}
+					<span class="count">{p.friend_count}</span>
+				{/snippet}
 				{#if friends === null}
 					<div class="fgrid">
-						{#each Array(6) as _}<Skeleton h="72px" r="var(--r-sm)" />{/each}
+						{#each Array(6) as _}
+							<Skeleton h="72px" r="var(--r-sm)" />
+						{/each}
 					</div>
 				{:else if friends.length}
 					<ul class="fgrid">

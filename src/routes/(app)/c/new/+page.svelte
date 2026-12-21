@@ -76,7 +76,9 @@
 			{/snippet}
 		</Field>
 		<Field label={m.description()}>
-			{#snippet children(a)}<textarea {...a} bind:value={f.description} maxlength="2000"></textarea>{/snippet}
+			{#snippet children(a)}
+				<textarea {...a} bind:value={f.description} maxlength="2000"></textarea>
+			{/snippet}
 		</Field>
 		<fieldset>
 			<legend>{m.visibility()}</legend>
@@ -93,7 +95,9 @@
 				</label>
 			</div>
 		</fieldset>
-		{#if error}<Notice tone="error">{error}</Notice>{/if}
+		{#if error}
+			<Notice tone="error">{error}</Notice>
+		{/if}
 		<div class="acts">
 			<Button variant="ghost" type="button" onclick={() => history.back()}>{m.cancel()}</Button>
 			<Button variant="primary" loading={busy}>{m.create()}</Button>

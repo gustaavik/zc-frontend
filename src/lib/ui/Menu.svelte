@@ -55,7 +55,11 @@
 		aria-expanded={open}
 		onclick={(e) => toggle(e.detail === 0)}
 	>
-		{#if trigger}{@render trigger()}{:else}<Ellipsis size={20} />{/if}
+		{#if trigger}
+			{@render trigger()}
+		{:else}
+			<Ellipsis size={20} />
+		{/if}
 	</button>
 	{#if open}
 		<!-- svelte-ignore a11y_click_events_have_key_events -->

@@ -1,9 +1,5 @@
 <!-- Messages: unlock gate, then the inbox beside the open thread (wide screens), or one of the two (phones). -->
 <script lang="ts">
-	import { LockKeyhole, ShieldCheck } from '@lucide/svelte';
-	import { onMount } from 'svelte';
-	import { invalidate } from '$app/navigation';
-	import { page } from '$app/state';
 	import { errorText } from '#lib/api.ts';
 	import Time from '#lib/components/Time.svelte';
 	import { create, decrypt, e2e, init, unlock } from '#lib/e2e.svelte.ts';
@@ -11,6 +7,10 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { onMessage } from '#lib/realtime.svelte.ts';
 	import { Avatar, Badge, Button, EmptyState, Field } from '#lib/ui/index.ts';
+	import { invalidate } from '$app/navigation';
+	import { page } from '$app/state';
+	import { LockKeyhole, ShieldCheck } from '@lucide/svelte';
+	import { onMount } from 'svelte';
 	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();

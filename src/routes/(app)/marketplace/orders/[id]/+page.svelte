@@ -56,16 +56,28 @@
 		<div class="head">
 			<p class="kind">{o.role === 'buyer' ? m.bought() : m.sold()}</p>
 			<h1>
-				{#if o.listing.id}<a href="/marketplace/{o.listing.id}">{o.listing.title}</a>{:else}{o.listing.title}{/if}
+				{#if o.listing.id}
+					<a href="/marketplace/{o.listing.id}">{o.listing.title}</a>
+				{:else}
+					{o.listing.title}
+				{/if}
 			</h1>
 		</div>
 
 		<ol class={['steps', stopped && 'stopped']} style:--done={stopped ? 0 : reached / (steps.length - 1)}>
 			{#each steps as s, i}
 				<li class={{ done: !stopped && i <= reached, now: !stopped && i === reached }}>
-					<span class="dot">{#if !stopped && i <= reached}<Check size={14} strokeWidth={3} />{:else}{i + 1}{/if}</span>
+					<span class="dot"
+						>{#if !stopped && i <= reached}
+							<Check size={14} strokeWidth={3} />
+						{:else}
+							{i + 1}
+						{/if}</span
+					>
 					<span class="lbl">{s.label}</span>
-					{#if s.at}<span class="at">{dateTime(s.at)}</span>{/if}
+					{#if s.at}
+						<span class="at">{dateTime(s.at)}</span>
+					{/if}
 				</li>
 			{/each}
 		</ol>
@@ -106,7 +118,11 @@
 </div>
 
 <Dialog bind:open={asking} title={confirming === 'cancel' ? m.cancel_refund() : m.confirm_received()}>
-	<p>{confirming === 'confirm' ? m.confirm_received_hint({ date: o.auto_release_at ? dateShort(o.auto_release_at) : '' }) : m.confirm_delete()}</p>
+	<p>
+		{confirming === 'confirm'
+			? m.confirm_received_hint({ date: o.auto_release_at ? dateShort(o.auto_release_at) : '' })
+			: m.confirm_delete()}
+	</p>
 	{#snippet footer()}
 		<Button variant="ghost" onclick={() => (asking = false)}>{m.cancel()}</Button>
 		<Button variant={confirming === 'cancel' ? 'danger' : 'primary'} onclick={() => act(confirming)}>

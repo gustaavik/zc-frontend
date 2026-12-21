@@ -27,9 +27,13 @@
 		<Avatar {user} {size} />
 		<span class="txt">
 			<span class={['name', bold && 'bold']}
-				>{user.display_name}{#if user.verified}<Verified />{/if}</span
+				>{user.display_name}{#if user.verified}
+					<Verified />
+				{/if}</span
 			>
-			{#if sub}<span class="sub">{sub}</span>{/if}
+			{#if sub}
+				<span class="sub">{sub}</span>
+			{/if}
 		</span>
 	</a>
 	{@render trailing?.()}

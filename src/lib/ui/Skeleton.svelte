@@ -8,7 +8,13 @@
 	}: { w?: string; h?: string; r?: string; circle?: boolean } = $props();
 </script>
 
-<span class="ui-skel" style:width={circle ? h : w} style:height={h} style:border-radius={circle ? '50%' : r} aria-hidden="true"></span>
+<span
+	class="ui-skel"
+	style:width={circle ? h : w}
+	style:height={h}
+	style:border-radius={circle ? '50%' : r}
+	aria-hidden="true"
+></span>
 
 <style>
 	.ui-skel {

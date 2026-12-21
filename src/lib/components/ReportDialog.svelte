@@ -34,7 +34,9 @@
 <Dialog bind:open title={m.report_title()}>
 	<form id={formId} onsubmit={submit}>
 		<Field label={m.report_reason()} {error}>
-			{#snippet children(a)}<textarea {...a} bind:value={reason} required maxlength="1000"></textarea>{/snippet}
+			{#snippet children(a)}
+				<textarea {...a} bind:value={reason} required maxlength="1000"></textarea>
+			{/snippet}
 		</Field>
 	</form>
 	{#snippet footer()}

@@ -39,9 +39,13 @@
 		<h1>{m.forgot_title()}</h1>
 		<p class="sub">{m.forgot_body()}</p>
 		<Field label={m.email()}>
-			{#snippet children(a)}<input {...a} type="email" bind:value={email} required autocomplete="email">{/snippet}
+			{#snippet children(a)}
+				<input {...a} type="email" bind:value={email} required autocomplete="email">
+			{/snippet}
 		</Field>
-		{#if error}<Notice tone="error">{error}</Notice>{/if}
+		{#if error}
+			<Notice tone="error">{error}</Notice>
+		{/if}
 		<Button variant="primary" full loading={busy}>{m.forgot_send()}</Button>
 		<p class="links"><a href="/login">{m.back()}</a></p>
 	</form>

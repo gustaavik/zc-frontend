@@ -14,14 +14,18 @@
 <svelte:head><title>{m.communities_title()} · Zencial</title></svelte:head>
 
 <PageHeader title={m.communities_title()}>
-	{#snippet actions()}<Button variant="primary" href="/c/new"><Plus size={16} /> {m.new_community()}</Button>{/snippet}
+	{#snippet actions()}
+		<Button variant="primary" href="/c/new"><Plus size={16} /> {m.new_community()}</Button>
+	{/snippet}
 </PageHeader>
 
 <div class="page">
 	{#if data.mine.length && !data.q}
 		<Card title={m.my_communities()} flush>
 			<ul class="list">
-				{#each data.mine as c, i (c.id)}<li {@attach (n) => rise(n, i)}><CommunityCard {c} /></li>{/each}
+				{#each data.mine as c, i (c.id)}
+					<li {@attach (n) => rise(n, i)}><CommunityCard {c} /></li>
+				{/each}
 			</ul>
 		</Card>
 	{/if}

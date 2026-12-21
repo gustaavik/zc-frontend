@@ -133,12 +133,16 @@
 		<img bind:this={big} src={mediaUrl(images[open].id)} alt="">
 		<button class="lb-btn close" aria-label={m.close()} onclick={() => (open = null)}><X size={22} /></button>
 		{#if images.length > 1}
-			<button class="lb-btn prev" aria-label={m.prev_photo()} onclick={() => (open = (open! - 1 + images.length) % images.length)}
-				><ChevronLeft size={26} /></button
+			<button
+				class="lb-btn prev"
+				aria-label={m.prev_photo()}
+				onclick={() => (open = (open! - 1 + images.length) % images.length)}
 			>
-			<button class="lb-btn next" aria-label={m.next_photo()} onclick={() => (open = (open! + 1) % images.length)}
-				><ChevronRight size={26} /></button
-			>
+				<ChevronLeft size={26} />
+			</button>
+			<button class="lb-btn next" aria-label={m.next_photo()} onclick={() => (open = (open! + 1) % images.length)}>
+				<ChevronRight size={26} />
+			</button>
 			<span class="count">{open + 1} / {images.length}</span>
 		{/if}
 	</div>

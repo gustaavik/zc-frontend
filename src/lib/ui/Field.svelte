@@ -5,12 +5,8 @@
 	import { slide } from '#lib/motion.ts';
 
 	type A = { id: string; 'aria-describedby'?: string; 'aria-invalid'?: 'true' };
-	let {
-		label,
-		hint,
-		error,
-		children
-	}: { label: string; hint?: string; error?: string; children: Snippet<[A]> } = $props();
+	let { label, hint, error, children }: { label: string; hint?: string; error?: string; children: Snippet<[A]> } =
+		$props();
 
 	const id = $props.id();
 	const describedby = $derived([hint && `${id}-h`, error && `${id}-e`].filter(Boolean).join(' ') || undefined);
@@ -19,8 +15,12 @@
 <div class="ui-field">
 	<label for={id}>{label}</label>
 	{@render children({ id, 'aria-describedby': describedby, 'aria-invalid': error ? 'true' : undefined })}
-	{#if hint}<p class="hint" id="{id}-h">{hint}</p>{/if}
-	{#if error}<p class="err" id="{id}-e" role="alert" transition:slide>{error}</p>{/if}
+	{#if hint}
+		<p class="hint" id="{id}-h">{hint}</p>
+	{/if}
+	{#if error}
+		<p class="err" id="{id}-e" role="alert" transition:slide>{error}</p>
+	{/if}
 </div>
 
 <style>

@@ -37,7 +37,10 @@
 	let react: ReturnType<typeof ReactButton>;
 
 	const total = $derived(Object.values(post.reactions).reduce((a, b) => a + (b ?? 0), 0));
-	const shownTotal = new Tween(untrack(() => total), { duration: 400, easing: cubicOut });
+	const shownTotal = new Tween(
+		untrack(() => total),
+		{ duration: 400, easing: cubicOut }
+	);
 	$effect(() => {
 		shownTotal.set(total, { duration: reduced() ? 0 : 400 });
 	});
@@ -106,7 +109,9 @@
 		<div class="who">
 			<p class="line">
 				<a class="name" href="/u/{post.author.handle}">{post.author.display_name}</a>
-				{#if post.author.verified}<Verified />{/if}
+				{#if post.author.verified}
+					<Verified />
+				{/if}
 				{#if post.target_type === 'community' && post.target}
 					<span class="target">› <a href="/c/{post.target.slug}">{post.target.name}</a></span>
 				{:else if post.target_type === 'event' && post.target}
@@ -114,15 +119,21 @@
 				{/if}
 			</p>
 			<a class="time" href="/p/{post.id}"
-				><Time iso={post.created_at} />{#if post.edited_at}&nbsp;· {m.edited()}{/if}</a
+				><Time iso={post.created_at} />{#if post.edited_at}
+					&nbsp;· {m.edited()}
+				{/if}</a
 			>
 		</div>
 		<Menu label={m.nav_more()}>
 			<button role="menuitem" onclick={copyLink}><Link size={18} /> {m.copy_link()}</button>
 			{#if post.author.id === me}
-				<button role="menuitem" onclick={() => ((draft = post.body), (editing = true))}><Pencil size={18} /> {m.edit()}</button>
+				<button role="menuitem" onclick={() => ((draft = post.body), (editing = true))}>
+					<Pencil size={18} /> {m.edit()}
+				</button>
 				<hr>
-				<button role="menuitem" class="danger" onclick={() => (confirmDelete = true)}><Trash2 size={18} /> {m.delete()}</button>
+				<button role="menuitem" class="danger" onclick={() => (confirmDelete = true)}>
+					<Trash2 size={18} /> {m.delete()}
+				</button>
 			{:else}
 				<button role="menuitem" onclick={() => (reporting = true)}><Flag size={18} /> {m.report()}</button>
 			{/if}
@@ -139,7 +150,11 @@
 			}}
 		>
 			<!-- svelte-ignore a11y_autofocus -->
-			<textarea bind:value={draft} aria-label={m.edit()} autofocus onkeydown={(e) => e.key === 'Escape' && (editing = false)}
+			<textarea
+				bind:value={draft}
+				aria-label={m.edit()}
+				autofocus
+				onkeydown={(e) => e.key === 'Escape' && (editing = false)}
 			></textarea>
 			<div class="acts">
 				<Button variant="ghost" size="sm" type="button" onclick={() => (editing = false)}>{m.cancel()}</Button>
@@ -161,8 +176,12 @@
 				<strong>{post.shared.author.display_name}</strong>
 				<span class="time"><Time iso={post.shared.created_at} /></span>
 			</span>
-			{#if post.shared.body}<p class="text">{post.shared.body}</p>{/if}
-			{#if post.shared.media.length}<MediaGrid media={post.shared.media} />{/if}
+			{#if post.shared.body}
+				<p class="text">{post.shared.body}</p>
+			{/if}
+			{#if post.shared.media.length}
+				<MediaGrid media={post.shared.media} />
+			{/if}
 		</a>
 	{/if}
 
@@ -171,7 +190,9 @@
 			<span class="rx">
 				{#if total}
 					<span class="glyphs">
-						{#each topKinds as [k] (k)}<span>{glyph(k)}</span>{/each}
+						{#each topKinds as [k] (k)}
+							<span>{glyph(k)}</span>
+						{/each}
 					</span>
 					<span class="num">{Math.round(shownTotal.current)}</span>
 				{/if}
@@ -182,13 +203,21 @@
 						{m.comment_count({ count: post.comment_count })}
 					</button>
 				{/if}
-				{#if post.share_count}<span>{m.share_count({ count: post.share_count })}</span>{/if}
+				{#if post.share_count}
+					<span>{m.share_count({ count: post.share_count })}</span>
+				{/if}
 			</span>
 		</div>
 	{/if}
 
 	<footer>
-		<ReactButton bind:this={react} subject="post" id={post.id} bind:mine={post.my_reaction} bind:counts={post.reactions} />
+		<ReactButton
+			bind:this={react}
+			subject="post"
+			id={post.id}
+			bind:mine={post.my_reaction}
+			bind:counts={post.reactions}
+		/>
 		<button class="act" onclick={() => (showComments = !showComments)} aria-expanded={showComments}>
 			<MessageCircle size={18} /> <span>{m.comment()}</span>
 		</button>

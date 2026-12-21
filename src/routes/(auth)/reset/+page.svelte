@@ -38,7 +38,7 @@
 {:else}
 	<form onsubmit={submit}>
 		<h1>{m.forgot_title()}</h1>
-		<Field label={m.new_password()} hint={m.password_hint()} error={error}>
+		<Field label={m.new_password()} hint={m.password_hint()} {error}>
 			{#snippet children(a)}
 				<input {...a} type="password" bind:value={password} required minlength="10" autocomplete="new-password">
 			{/snippet}

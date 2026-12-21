@@ -44,7 +44,9 @@
 					<blockquote>
 						<p class="who">@{r.subject.author}</p>
 						<p class="text">{r.subject.text}</p>
-						{#if r.subject.link}<a href={r.subject.link}><ExternalLink size={14} /> {m.open()}</a>{/if}
+						{#if r.subject.link}
+							<a href={r.subject.link}><ExternalLink size={14} /> {m.open()}</a>
+						{/if}
 					</blockquote>
 				{:else}
 					<p class="gone">{m.err_not_found()}</p>

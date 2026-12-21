@@ -28,18 +28,29 @@
 
 <div class="field">
 	<span class="lbl" id="{id}-l">{label}</span>
-	<label class={['drop', wide && 'wide', value && 'has']} style:background-image={value ? `url(${mediaUrl(value)})` : undefined}>
+	<label
+		class={['drop', wide && 'wide', value && 'has']}
+		style:background-image={value ? `url(${mediaUrl(value)})` : undefined}
+	>
 		{#if progress !== null}
 			<span class="prog" style:--p={progress} transition:fade></span>
 		{:else}
 			<span class="hint">
-				{#if value}<Camera size={20} /> {m.change()}{:else}<ImagePlus size={24} />{/if}
+				{#if value}
+					<Camera size={20} /> {m.change()}
+				{:else}
+					<ImagePlus size={24} />
+				{/if}
 			</span>
 		{/if}
 		<input type="file" accept="image/*" onchange={pick} class="visually-hidden" aria-labelledby="{id}-l">
 	</label>
-	{#if value}<button type="button" class="clear" onclick={() => (value = '')}>{m.remove()}</button>{/if}
-	{#if error}<p class="error" role="alert">{error}</p>{/if}
+	{#if value}
+		<button type="button" class="clear" onclick={() => (value = '')}>{m.remove()}</button>
+	{/if}
+	{#if error}
+		<p class="error" role="alert">{error}</p>
+	{/if}
 </div>
 
 <style>

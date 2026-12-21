@@ -8,8 +8,12 @@
 		size = 40,
 		ring = false,
 		vt = false
-	}: { user: Pick<UserRef, 'display_name' | 'avatar_id'> & { id?: string }; size?: number; ring?: boolean; vt?: boolean } =
-		$props();
+	}: {
+		user: Pick<UserRef, 'display_name' | 'avatar_id'> & { id?: string };
+		size?: number;
+		ring?: boolean;
+		vt?: boolean;
+	} = $props();
 
 	// Palette tints: spruce mist, lichen, lingon blush, birch, cloudberry, fjord
 	const tones = [

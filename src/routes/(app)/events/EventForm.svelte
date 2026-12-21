@@ -77,7 +77,9 @@
 	<form class="form" onsubmit={submit} novalidate>
 		<ImageField bind:value={f.cover_id} label={m.cover()} wide />
 		<Field label={m.title()} error={touched.title ? errs.title : ''}>
-			{#snippet children(a)}<input {...a} bind:value={f.title} maxlength="120" onblur={() => (touched.title = true)}>{/snippet}
+			{#snippet children(a)}
+				<input {...a} bind:value={f.title} maxlength="120" onblur={() => (touched.title = true)}>
+			{/snippet}
 		</Field>
 		<div class="two">
 			<Field label={m.starts()} error={touched.starts_at ? errs.starts_at : ''}>
@@ -86,28 +88,40 @@
 				{/snippet}
 			</Field>
 			<Field label={m.ends()}>
-				{#snippet children(a)}<input {...a} type="datetime-local" bind:value={f.ends_at} min={f.starts_at}>{/snippet}
+				{#snippet children(a)}
+					<input {...a} type="datetime-local" bind:value={f.ends_at} min={f.starts_at}>
+				{/snippet}
 			</Field>
 		</div>
 		<Field label={m.location()}>
-			{#snippet children(a)}<input {...a} bind:value={f.location} maxlength="200">{/snippet}
+			{#snippet children(a)}
+				<input {...a} bind:value={f.location} maxlength="200">
+			{/snippet}
 		</Field>
 		<Field label={m.description()}>
-			{#snippet children(a)}<textarea {...a} bind:value={f.description} maxlength="5000" rows="5"></textarea>{/snippet}
+			{#snippet children(a)}
+				<textarea {...a} bind:value={f.description} maxlength="5000" rows="5"></textarea>
+			{/snippet}
 		</Field>
 		{#if communities.length}
 			<Field label={m.community_optional()}>
 				{#snippet children(a)}
 					<select {...a} bind:value={f.community_id}>
 						<option value="">{m.none()}</option>
-						{#each communities as c (c.id)}<option value={c.id}>{c.name}</option>{/each}
+						{#each communities as c (c.id)}
+							<option value={c.id}>{c.name}</option>
+						{/each}
 					</select>
 				{/snippet}
 			</Field>
 		{/if}
-		{#if error}<Notice tone="error">{error}</Notice>{/if}
+		{#if error}
+			<Notice tone="error">{error}</Notice>
+		{/if}
 		<div class="acts">
-			{#if oncancel}<Button variant="ghost" type="button" onclick={oncancel}>{m.cancel()}</Button>{/if}
+			{#if oncancel}
+				<Button variant="ghost" type="button" onclick={oncancel}>{m.cancel()}</Button>
+			{/if}
 			<Button variant="primary" loading={busy}>{submitLabel}</Button>
 		</div>
 	</form>

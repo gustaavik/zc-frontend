@@ -60,9 +60,25 @@
 			<input type="search" bind:value={f.q} placeholder={m.find_listings()} aria-label={m.find_listings()}>
 		</label>
 		<div class="price">
-			<input type="number" min="0" inputmode="numeric" bind:value={f.min} placeholder={m.min_price()} aria-label={m.min_price()} onchange={() => apply()}>
+			<input
+				type="number"
+				min="0"
+				inputmode="numeric"
+				bind:value={f.min}
+				placeholder={m.min_price()}
+				aria-label={m.min_price()}
+				onchange={() => apply()}
+			>
 			<span aria-hidden="true">–</span>
-			<input type="number" min="0" inputmode="numeric" bind:value={f.max} placeholder={m.max_price()} aria-label={m.max_price()} onchange={() => apply()}>
+			<input
+				type="number"
+				min="0"
+				inputmode="numeric"
+				bind:value={f.max}
+				placeholder={m.max_price()}
+				aria-label={m.max_price()}
+				onchange={() => apply()}
+			>
 		</div>
 	</form>
 
@@ -82,12 +98,14 @@
 	{:else}
 		<div class="empty">
 			<EmptyState icon={Store} text={m.nothing_here()}>
-				{#snippet action()}<Button variant="primary" href="/marketplace/new"><Plus size={16} /> {m.new_listing()}</Button>{/snippet}
+				{#snippet action()}
+					<Button variant="primary" href="/marketplace/new"><Plus size={16} /> {m.new_listing()}</Button>
+				{/snippet}
 			</EmptyState>
 		</div>
 	{/if}
 	{#if more}
-		<div class="more"><Button loading={loading} onclick={loadMore}>{m.load_more()}</Button></div>
+		<div class="more"><Button {loading} onclick={loadMore}>{m.load_more()}</Button></div>
 	{/if}
 </div>
 

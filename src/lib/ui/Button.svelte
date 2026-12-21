@@ -28,15 +28,31 @@
 		disabled,
 		...rest
 	}: Props = $props();
-	const classes = $derived(['ui-btn', variant, size, icon && 'icon', round && 'round', loading && 'loading', full && 'full', cls]);
+	const classes = $derived([
+		'ui-btn',
+		variant,
+		size,
+		icon && 'icon',
+		round && 'round',
+		loading && 'loading',
+		full && 'full',
+		cls
+	]);
 </script>
 
 {#if href}
 	<a {href} class={classes} {...rest as HTMLAnchorAttributes}><span class="lbl">{@render children()}</span></a>
 {:else}
-	<button class={classes} disabled={disabled || loading} aria-busy={loading || undefined} {...rest as HTMLButtonAttributes}>
+	<button
+		class={classes}
+		disabled={disabled || loading}
+		aria-busy={loading || undefined}
+		{...rest as HTMLButtonAttributes}
+	>
 		<span class="lbl">{@render children()}</span>
-		{#if loading}<span class="spin" aria-hidden="true"></span>{/if}
+		{#if loading}
+			<span class="spin" aria-hidden="true"></span>
+		{/if}
 	</button>
 {/if}
 

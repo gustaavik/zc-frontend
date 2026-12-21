@@ -7,8 +7,12 @@
 		count,
 		label,
 		children
-	}: { tone?: 'signal' | 'heather' | 'soft' | 'neutral' | 'success'; count?: number; label?: string; children?: Snippet } =
-		$props();
+	}: {
+		tone?: 'signal' | 'heather' | 'soft' | 'neutral' | 'success';
+		count?: number;
+		label?: string;
+		children?: Snippet;
+	} = $props();
 </script>
 
 {#if children || count}

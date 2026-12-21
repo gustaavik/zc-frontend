@@ -25,7 +25,11 @@
 	{#if title}
 		<header>
 			<h2>
-				{#if href}<a {href}>{title}</a>{:else}{title}{/if}
+				{#if href}
+					<a {href}>{title}</a>
+				{:else}
+					{title}
+				{/if}
 			</h2>
 			{@render action?.()}
 		</header>

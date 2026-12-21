@@ -34,12 +34,18 @@
 	<h1>{m.login()}</h1>
 	<OAuthButtons next={page.url.searchParams.get('next') ?? '/'} />
 	<Field label={m.email()}>
-		{#snippet children(a)}<input {...a} type="email" bind:value={email} required autocomplete="email">{/snippet}
+		{#snippet children(a)}
+			<input {...a} type="email" bind:value={email} required autocomplete="email">
+		{/snippet}
 	</Field>
 	<Field label={m.password()}>
-		{#snippet children(a)}<input {...a} type="password" bind:value={password} required autocomplete="current-password">{/snippet}
+		{#snippet children(a)}
+			<input {...a} type="password" bind:value={password} required autocomplete="current-password">
+		{/snippet}
 	</Field>
-	{#if error}<Notice tone="error">{error}</Notice>{/if}
+	{#if error}
+		<Notice tone="error">{error}</Notice>
+	{/if}
 	<Button variant="primary" full loading={busy}>{m.login()}</Button>
 	<p class="links">
 		<a href="/forgot">{m.forgot()}</a>
