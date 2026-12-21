@@ -1,11 +1,11 @@
 <!-- Like button with a reaction picker: hover (pointer), long-press (touch), right-click or ArrowUp opens it.
      The chosen reaction pops in; the update is optimistic and rolls back if the request fails. -->
 <script lang="ts">
-	import { ThumbsUp } from '@lucide/svelte';
 	import { api, errorText } from '#lib/api.ts';
 	import { pop } from '#lib/motion.ts';
 	import { toast } from '#lib/toasts.svelte.ts';
 	import type { ReactionKind } from '#lib/types.ts';
+	import { ThumbsUp } from '@lucide/svelte';
 	import { reactions as kinds } from './reactions.ts';
 
 	let {
@@ -24,6 +24,7 @@
 
 	let picking = $state(false);
 	let timer: ReturnType<typeof setTimeout>;
+	let closing: ReturnType<typeof setTimeout>;
 	let pressed = false;
 	let picker = $state<HTMLDivElement>();
 
@@ -65,10 +66,15 @@
 <div
 	class="wrap"
 	role="group"
-	onpointerenter={(e) => e.pointerType === 'mouse' && (timer = setTimeout(() => (picking = true), 400))}
+	onpointerenter={(e) => {
+		if (e.pointerType !== 'mouse') return;
+		clearTimeout(closing);
+		if (!picking) timer = setTimeout(() => (picking = true), 400);
+	}}
 	onpointerleave={(e) => {
 		clearTimeout(timer);
-		if (e.pointerType === 'mouse') picking = false;
+		// A short grace period, so a slightly off path to the picker doesn't close it
+		if (e.pointerType === 'mouse') closing = setTimeout(() => (picking = false), 300);
 	}}
 	onfocusout={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && (picking = false)}
 >
@@ -189,6 +195,15 @@
 		background: var(--surface);
 		box-shadow: var(--shadow-pop);
 		transform-origin: bottom left;
+	}
+	/* Bridges the gap to the button, so moving the pointer up keeps it inside */
+	.picker::after {
+		content: "";
+		position: absolute;
+		top: 100%;
+		left: 0;
+		right: 0;
+		height: 10px;
 	}
 	.picker button {
 		display: grid;
