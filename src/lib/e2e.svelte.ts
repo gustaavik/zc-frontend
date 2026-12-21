@@ -56,9 +56,13 @@ async function unseal(raw: Bytes, box: Bytes, aad?: Bytes) {
 // RFC 9106's second recommended setting: 64 MiB, 3 passes. The server holds the sealed seed, so this is all that stands between it and the key.
 const kek = (pass: string, salt: Uint8Array) => argon2idAsync(pass, salt, { t: 3, m: 65536, p: 1, dkLen: 32 });
 
+// Unwrapped message keys by wrapped key, so a message's reactions don't redo the decapsulation.
+const keyCache = new Map<string, Promise<Bytes | null>>();
+
 const storeKey = () => `e2e:${me}`;
 function remember(s: Bytes) {
 	seed = s;
+	keyCache.clear();
 	localStorage.setItem(storeKey(), b64(s));
 	e2e.status = 'ready';
 }
@@ -107,6 +111,7 @@ export async function unlock(pass: string) {
 export function forget() {
 	for (const k of Object.keys(localStorage)) if (k.startsWith('e2e:')) localStorage.removeItem(k);
 	seed = null;
+	keyCache.clear();
 	e2e.status = 'loading';
 }
 
@@ -144,6 +149,26 @@ export async function encrypt(convId: string, keys: Record<string, string>, payl
 	return { ciphertext: b64(await seal(k, padded, context(convId, me))), keys: wrapped };
 }
 
+/** Unwraps a message's key K from our wrapped copy; null when we can't (no key for us, or one since replaced). */
+function messageKey(key: string | null): Promise<Bytes | null> {
+	if (!seed || !key) return Promise.resolve(null);
+	const s = seed;
+	let k = keyCache.get(key);
+	if (!k) {
+		k = (async () => {
+			try {
+				const w = unb64(key);
+				const ss = xwing.decapsulate(w.subarray(0, 1120), s); // the X-Wing secret key is the seed
+				return await unseal(ss as Bytes, cat(ZERO_IV, w.subarray(1120)));
+			} catch {
+				return null;
+			}
+		})();
+		keyCache.set(key, k);
+	}
+	return k;
+}
+
 /** Decrypts a message for this user; null when it can't be read (no key for us, or a key since replaced). */
 export async function decrypt(
 	convId: string,
@@ -151,12 +176,35 @@ export async function decrypt(
 	ciphertext: string,
 	key: string | null
 ): Promise<Payload | null> {
-	if (!seed || !key) return null;
+	const k = await messageKey(key);
+	if (!k) return null;
 	try {
-		const w = unb64(key);
-		const ss = xwing.decapsulate(w.subarray(0, 1120), seed); // the X-Wing secret key is the seed
-		const k = await unseal(ss as Bytes, cat(ZERO_IV, w.subarray(1120)));
 		return JSON.parse(new TextDecoder().decode(await unseal(k, unb64(ciphertext), context(convId, sender))));
+	} catch {
+		return null;
+	}
+}
+
+// A reaction is bound to its message and reactor, and can't pass for a message (whose context has no "reaction:").
+const reactionContext = (convId: string, msgId: string, user: string) =>
+	enc.encode(`reaction:${convId}:${msgId}:${user}`);
+
+/** Seals our emoji with the message's own key, padded to 64 bytes (92 sealed, as the server checks). */
+export async function sealReaction(convId: string, msgId: string, key: string | null, emoji: string) {
+	const k = await messageKey(key);
+	const e = enc.encode(emoji);
+	if (!k || e.length > 32) return null;
+	const padded = new Uint8Array(64).fill(0x20);
+	padded.set(e);
+	return b64(await seal(k, padded, reactionContext(convId, msgId, me)));
+}
+
+/** Opens a member's sealed reaction; null when it can't be read or was tampered with. */
+export async function openReaction(convId: string, msgId: string, user: string, key: string | null, ct: string) {
+	const k = await messageKey(key);
+	if (!k) return null;
+	try {
+		return new TextDecoder().decode(await unseal(k, unb64(ct), reactionContext(convId, msgId, user))).trimEnd();
 	} catch {
 		return null;
 	}

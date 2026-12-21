@@ -78,6 +78,8 @@
 	"react_wow": "Wow",
 	"react_sad": "Sad",
 	"react_angry": "Angry",
+	"react": "React",
+	"other_emoji": "Other emoji",
 	"post_not_found": "This post doesn't exist or you can't see it",
 	"friends_count": "{count} friends",
 	"add_friend": "Add friend",

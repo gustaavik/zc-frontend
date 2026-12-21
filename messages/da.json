@@ -78,6 +78,8 @@
 	"react_wow": "Wow",
 	"react_sad": "Ked af det",
 	"react_angry": "Vred",
+	"react": "Reager",
+	"other_emoji": "Anden emoji",
 	"post_not_found": "Opslaget findes ikke, eller du har ikke adgang",
 	"friends_count": "{count} venner",
 	"add_friend": "Tilføj ven",

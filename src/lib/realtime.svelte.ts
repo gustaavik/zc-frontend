@@ -1,4 +1,4 @@
-import type { Message } from '#lib/types.ts';
+import type { Message, Reaction } from '#lib/types.ts';
 
 /** Live counters and message stream, fed by one WebSocket per tab. */
 export const live = $state({ notifications: 0, messages: 0 });
@@ -10,6 +10,15 @@ const listeners = new Set<Listener>();
 export function onMessage(fn: Listener) {
 	listeners.add(fn);
 	return () => listeners.delete(fn);
+}
+
+export type ReactionEvent = { conversation_id: string; message_id: string; reaction: Reaction; removed: boolean };
+const reactionListeners = new Set<(e: ReactionEvent) => void>();
+
+/** Subscribe to reactions being set or removed; returns an unsubscribe function. */
+export function onReaction(fn: (e: ReactionEvent) => void) {
+	reactionListeners.add(fn);
+	return () => reactionListeners.delete(fn);
 }
 
 let socket: WebSocket | null = null;
@@ -27,6 +36,7 @@ export function connect(me: string) {
 			if (ev.message.sender.id !== me) live.messages++;
 			listeners.forEach((fn) => fn(ev.message));
 		}
+		if (ev.type === 'reaction') reactionListeners.forEach((fn) => fn(ev));
 	};
 	socket.onclose = () => {
 		socket = null;

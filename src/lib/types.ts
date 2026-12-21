@@ -123,7 +123,11 @@ export type Message = {
 	created_at: string;
 	sender: UserRef;
 	media: Media | null;
+	reactions: Reaction[];
 } & Sealed;
+
+/** A member's emoji on a message: plain emoji, or (in an encrypted conversation) sealed with the message's key. */
+export type Reaction = { user_id: string; emoji?: string; ciphertext?: string };
 
 /** An end-to-end encrypted message's ciphertext and this reader's wrapped key; null for plaintext. */
 export type Sealed = { ciphertext: string | null; key: string | null };

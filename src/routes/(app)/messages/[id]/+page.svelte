@@ -1,15 +1,34 @@
 <script lang="ts">
-	import { ArrowDown, ArrowLeft, ImagePlus, LockKeyhole, LockKeyholeOpen, SendHorizontal } from '@lucide/svelte';
+	import {
+		ArrowDown,
+		ArrowLeft,
+		ImagePlus,
+		LockKeyhole,
+		LockKeyholeOpen,
+		SendHorizontal,
+		SmilePlus
+	} from '@lucide/svelte';
 	import { onMount, tick, untrack } from 'svelte';
 	import { invalidate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { api, errorText, upload } from '#lib/api.ts';
+	import EmojiPicker from '#lib/components/EmojiPicker.svelte';
 	import MediaGrid from '#lib/components/MediaGrid.svelte';
-	import { decrypt, encrypt, fileUrl, type Payload, publicKeys, uploadFile } from '#lib/e2e.svelte.ts';
+	import {
+		decrypt,
+		encrypt,
+		fileUrl,
+		openReaction,
+		type Payload,
+		publicKeys,
+		sealReaction,
+		uploadFile
+	} from '#lib/e2e.svelte.ts';
+	import { quickEmojis } from '#lib/emoji.ts';
 	import { clock, dateTime, dayLabel, sameDay } from '#lib/format.ts';
 	import { fade, fly, reduced, slide } from '#lib/motion.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { live, onMessage } from '#lib/realtime.svelte.ts';
+	import { live, onMessage, onReaction, type ReactionEvent } from '#lib/realtime.svelte.ts';
 	import { toast } from '#lib/toasts.svelte.ts';
 	import type { Message } from '#lib/types.ts';
 	import { Avatar, Button } from '#lib/ui/index.ts';
@@ -39,11 +58,72 @@
 	const missing = $derived(keys ? [...c.members, data.me].filter((u) => !keys?.[u.id]) : []);
 	const sealed = $derived(keys !== null && missing.length === 0);
 
+	// Decrypted reactions by their ciphertext (which changes with every new reaction): null while working or unreadable.
+	let faces = $state<Record<string, string | null>>({});
+
 	function reveal(list: Message[]) {
-		for (const x of list)
+		for (const x of list) {
 			if (x.ciphertext && !(x.id in plain))
 				decrypt(c.id, x.sender.id, x.ciphertext, x.key).then((p) => (plain[x.id] = p));
+			for (const r of x.reactions ?? []) {
+				const ct = r.ciphertext;
+				if (!ct || ct in faces) continue;
+				faces[ct] = null;
+				openReaction(c.id, x.id, r.user_id, x.key, ct).then((e) => (faces[ct] = e));
+			}
+		}
 	}
+
+	const emojiOf = (r: Message['reactions'][number]) => r.emoji ?? (r.ciphertext ? faces[r.ciphertext] : null);
+	const myEmoji = (x: Message) => {
+		const r = x.reactions?.find((r) => r.user_id === data.me.id);
+		return r ? emojiOf(r) : null;
+	};
+	/** Readable reactions grouped by emoji, in the order they were first given. */
+	function groups(x: Message) {
+		const g = new Map<string, string[]>();
+		for (const r of x.reactions ?? []) {
+			const e = emojiOf(r);
+			if (e) g.set(e, [...(g.get(e) ?? []), r.user_id]);
+		}
+		return [...g];
+	}
+	const names = (ids: string[]) =>
+		ids.map((id) => (id === data.me.id ? m.you() : c.members.find((u) => u.id === id)?.display_name)).join(', ');
+
+	function applyReaction(e: Pick<ReactionEvent, 'message_id' | 'reaction' | 'removed'>) {
+		const x = messages.find((y) => y.id === e.message_id);
+		if (!x) return;
+		x.reactions = (x.reactions ?? []).filter((r) => r.user_id !== e.reaction.user_id);
+		if (!e.removed) {
+			x.reactions.push(e.reaction);
+			reveal([x]);
+		}
+	}
+
+	/** Sets our reaction to emoji, or removes it when it's already ours. */
+	async function react(x: Message, emoji: string) {
+		const removed = myEmoji(x) === emoji;
+		const reaction: Message['reactions'][number] = { user_id: data.me.id };
+		try {
+			if (removed) await api(`/messages/${x.id}/reaction`, { method: 'DELETE' });
+			else {
+				if (x.ciphertext) {
+					const ct = await sealReaction(c.id, x.id, x.key, emoji);
+					if (!ct) return toast(m.e2e_unreadable(), { tone: 'error' });
+					faces[ct] = emoji;
+					reaction.ciphertext = ct;
+				} else reaction.emoji = emoji;
+				await api(`/messages/${x.id}/reaction`, { method: 'PUT', body: reaction });
+			}
+			applyReaction({ message_id: x.id, reaction, removed });
+		} catch (err) {
+			toast(errorText(err), { tone: 'error' });
+		}
+	}
+
+	// The full emoji picker, open under the message whose tools are showing.
+	let picking = $state(false);
 	const refreshKeys = async () => (keys = await publicKeys(c.id));
 
 	async function toBottom(smooth = false) {
@@ -81,8 +161,9 @@
 		});
 	});
 
-	onMount(() =>
-		onMessage((msg) => {
+	onMount(() => {
+		const offReaction = onReaction((e) => e.conversation_id === c.id && applyReaction(e));
+		const offMessage = onMessage((msg) => {
 			if (msg.conversation_id !== c.id || messages.some((x) => x.id === msg.id)) return;
 			messages.push(msg);
 			reveal([msg]);
@@ -96,8 +177,12 @@
 			// Follow the conversation unless the reader has scrolled up to read older messages
 			if (atBottom) toBottom(true);
 			else unseen++;
-		})
-	);
+		});
+		return () => {
+			offReaction();
+			offMessage();
+		};
+	});
 
 	/** Shows the message at once, then swaps in the server's copy (or takes it back if sending fails). */
 	async function send(file?: { id: string; key?: string; type?: string }) {
@@ -111,6 +196,7 @@
 			created_at: new Date().toISOString(),
 			sender: data.me,
 			media: null,
+			reactions: [],
 			ciphertext: null,
 			key: null,
 			pending: true
@@ -181,6 +267,7 @@
 	function toggleTime(e: Event, id: string) {
 		if ((e.target as Element).closest('a, button, video')) return; // media keeps its own click
 		timeFor = timeFor === id ? null : id;
+		picking = false;
 	}
 
 	const mine = (x: Message) => x.sender.id === data.me.id;
@@ -266,14 +353,63 @@
 						<p class="dots" aria-busy="true"><span></span><span></span><span></span></p>
 					{/if}
 				</div>
+				{#if groups(msg).length}
+					<div class="reactions">
+						{#each groups(msg) as [e, users] (e)}
+							<button
+								type="button"
+								class={['chip', users.includes(data.me.id) && 'on']}
+								aria-pressed={users.includes(data.me.id)}
+								aria-label="{e} {names(users)}"
+								title={names(users)}
+								onclick={() => react(msg, e)}
+							>
+								{e}{#if users.length > 1}
+									<span>{users.length}</span>
+								{/if}
+							</button>
+						{/each}
+					</div>
+				{/if}
 				{#if timeFor === msg.id}
-					<time
-						class="at"
-						datetime={msg.created_at}
-						title={dateTime(msg.created_at)}
-						transition:slide={{ duration: 160 }}
-						>{clock(msg.created_at)}</time
-					>
+					<div class="tools" transition:slide={{ duration: 160 }}>
+						<time class="at" datetime={msg.created_at} title={dateTime(msg.created_at)}>{clock(msg.created_at)}</time>
+						{#if !msg.pending && (!msg.ciphertext || plain[msg.id])}
+							<div class="react" role="group" aria-label={m.react()}>
+								{#each quickEmojis as e}
+									<button
+										type="button"
+										class={['pick', myEmoji(msg) === e && 'on']}
+										aria-pressed={myEmoji(msg) === e}
+										onclick={() => react(msg, e)}
+									>
+										{e}
+									</button>
+								{/each}
+								<button
+									type="button"
+									class={['pick', 'more', picking && 'on']}
+									aria-label={m.other_emoji()}
+									title={m.other_emoji()}
+									aria-expanded={picking}
+									onclick={() => (picking = !picking)}
+								>
+									<SmilePlus size={18} />
+								</button>
+							</div>
+						{/if}
+					</div>
+					{#if picking}
+						<!-- svelte-ignore a11y_no_static_element_interactions -->
+						<div class="emoji" onkeydown={(e) => e.key === 'Escape' && (picking = false)}>
+							<EmojiPicker
+								onpick={(e) => {
+									picking = false;
+									react(msg, e);
+								}}
+							/>
+						</div>
+					{/if}
 				{/if}
 			</div>
 		{/each}
@@ -433,9 +569,80 @@
 		cursor: pointer;
 	}
 	.at {
-		margin: 4px 6px var(--s1);
 		color: var(--text-3);
 		font-size: 11px;
+	}
+	.tools {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--s2);
+		margin: 4px 6px var(--s1);
+	}
+	.mine .tools {
+		flex-direction: row-reverse;
+	}
+	.react {
+		display: flex;
+		align-items: center;
+		gap: 2px;
+		padding: 2px;
+		border: 1px solid var(--border);
+		background: var(--surface);
+	}
+	.pick,
+	.chip {
+		border: 0;
+		background: none;
+		font: inherit;
+		line-height: 1;
+		cursor: pointer;
+	}
+	.pick {
+		width: 32px;
+		height: 32px;
+		font-size: 18px;
+		transition: transform var(--t-fast) var(--ease-spring);
+	}
+	.pick:hover {
+		transform: scale(1.2);
+	}
+	.pick.on {
+		background: var(--brand-soft);
+	}
+	.more {
+		display: grid;
+		place-items: center;
+		color: var(--text-2);
+	}
+	.emoji {
+		margin: 0 6px var(--s2);
+	}
+	.reactions {
+		position: relative;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px;
+		margin: -6px 8px 2px;
+	}
+	.chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 3px;
+		height: 24px;
+		padding: 0 6px;
+		border: 1px solid var(--border);
+		background: var(--surface);
+		font-size: 14px;
+	}
+	.chip span {
+		color: var(--text-2);
+		font-size: 11px;
+		font-weight: 600;
+	}
+	.chip.on {
+		border-color: var(--brand);
+		background: var(--brand-soft);
 	}
 	.bubble {
 		max-width: min(78%, 460px);

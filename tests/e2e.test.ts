@@ -89,3 +89,20 @@ test('AES-GCM params omit additionalData when there is none (Chromium rejects un
 	expect('additionalData' in gcm(iv)).toBe(false);
 	expect(gcm(iv, new Uint8Array(1)).additionalData).toBeDefined();
 });
+
+describe('e2e reactions', () => {
+	test('members open a reaction sealed with the message key; moved or re-attributed ones fail', async () => {
+		const { openReaction, sealReaction } = await import('../src/lib/e2e.svelte.ts');
+		await login('alice');
+		const msg = await encrypt('c1', await publicKeys('c1'), { body: 'hej' });
+		await login('bob');
+		const ct = await sealReaction('c1', 'm1', msg.keys.bob, '👨‍👩‍👧‍👦');
+		expect(ct).not.toBeNull();
+		expect(atob(ct ?? '').length).toBe(12 + 64 + 16); // the size the server checks
+		await login('alice');
+		await unlock('new passphrase!!'); // the test above replaced and locked alice's key
+		expect(await openReaction('c1', 'm1', 'bob', msg.keys.alice, ct ?? '')).toBe('👨‍👩‍👧‍👦');
+		expect(await openReaction('c1', 'm2', 'bob', msg.keys.alice, ct ?? '')).toBeNull();
+		expect(await openReaction('c1', 'm1', 'alice', msg.keys.alice, ct ?? '')).toBeNull();
+	});
+});
