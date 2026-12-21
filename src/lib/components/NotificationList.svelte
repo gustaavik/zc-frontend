@@ -1,7 +1,18 @@
 <!-- Notifications as rich rows: bold name, action text, time, unread bar, and Accept/Decline on pending friend requests.
      Used by the bell panel (compact) and the full page (grouped by day). -->
 <script lang="ts">
-	import { AtSign, Bell, Check, Heart, MessageCircle, MessageSquare, Package, Repeat2, UserPlus } from '@lucide/svelte';
+	import {
+		AtSign,
+		Bell,
+		CalendarDays,
+		Check,
+		Heart,
+		MessageCircle,
+		MessageSquare,
+		Package,
+		Repeat2,
+		UserPlus
+	} from '@lucide/svelte';
 	import { api, errorText } from '#lib/api.ts';
 	import { dayLabel, sameDay } from '#lib/format.ts';
 	import { flip, fly, rise } from '#lib/motion.ts';
@@ -61,6 +72,7 @@
 	function href(n: Notification) {
 		if (n.subject_type === 'post') return `/p/${n.subject_id}`;
 		if (n.subject_type === 'order') return `/marketplace/orders/${n.subject_id}`;
+		if (n.subject_type === 'event') return `/events/${n.subject_id}`;
 		return n.actor ? `/u/${n.actor.handle}` : '/';
 	}
 	const icons = {
@@ -72,7 +84,8 @@
 		friend_request: UserPlus,
 		friend_accept: UserPlus,
 		message: MessageSquare,
-		order: Package
+		order: Package,
+		event_invite: CalendarDays
 	} as Record<string, typeof Bell>;
 
 	let entered = false;

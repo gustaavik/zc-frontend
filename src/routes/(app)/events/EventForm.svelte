@@ -15,6 +15,7 @@
 		ends_at: string;
 		cover_id: string | null;
 		community_id: string;
+		visibility: 'public' | 'invite_only';
 	};
 	let {
 		initial,
@@ -38,21 +39,29 @@
 			starts_at: toLocalInput(initial?.starts_at ?? null),
 			ends_at: toLocalInput(initial?.ends_at ?? null),
 			cover_id: initial?.cover_id ?? null,
-			community_id: initial?.community_id ?? ''
+			community_id: initial?.community_id ?? '',
+			visibility: initial?.visibility ?? 'public'
 		}))
+	);
+	// Community events invite the community's members, others the host's friends
+	const communityName = $derived(communities.find((c) => c.id === f.community_id)?.name ?? initial?.community?.name);
+	const inviteHint = $derived(
+		communityName ? m.event_invite_only_hint_community({ name: communityName }) : m.event_invite_only_hint()
 	);
 	let error = $state('');
 	let busy = $state(false);
 	let touched = $state<Record<string, boolean>>({});
 	const errs = $derived({
 		title: f.title.trim() ? '' : m.err_event_invalid(),
-		starts_at: f.starts_at ? '' : m.err_event_invalid()
+		starts_at: f.starts_at ? '' : m.err_event_invalid(),
+		ends_at:
+			f.starts_at && f.ends_at && new Date(f.ends_at) < new Date(f.starts_at) ? m.err_event_end_before_start() : ''
 	});
 
 	async function submit(e: SubmitEvent) {
 		e.preventDefault();
-		touched = { title: true, starts_at: true };
-		if (errs.title || errs.starts_at) {
+		touched = { title: true, starts_at: true, ends_at: true };
+		if (errs.title || errs.starts_at || errs.ends_at) {
 			(e.currentTarget as HTMLFormElement).querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
 			return;
 		}
@@ -87,9 +96,15 @@
 					<input {...a} type="datetime-local" bind:value={f.starts_at} onblur={() => (touched.starts_at = true)}>
 				{/snippet}
 			</Field>
-			<Field label={m.ends()}>
+			<Field label={m.ends()} error={touched.ends_at ? errs.ends_at : ''}>
 				{#snippet children(a)}
-					<input {...a} type="datetime-local" bind:value={f.ends_at} min={f.starts_at}>
+					<input
+						{...a}
+						type="datetime-local"
+						bind:value={f.ends_at}
+						min={f.starts_at}
+						onblur={() => (touched.ends_at = true)}
+					>
 				{/snippet}
 			</Field>
 		</div>
@@ -101,6 +116,14 @@
 		<Field label={m.description()}>
 			{#snippet children(a)}
 				<textarea {...a} bind:value={f.description} maxlength="5000" rows="5"></textarea>
+			{/snippet}
+		</Field>
+		<Field label={m.visibility()} hint={f.visibility === 'invite_only' ? inviteHint : undefined}>
+			{#snippet children(a)}
+				<select {...a} bind:value={f.visibility}>
+					<option value="public">{m.public()}</option>
+					<option value="invite_only">{m.event_invite_only()}</option>
+				</select>
 			{/snippet}
 		</Field>
 		{#if communities.length}
