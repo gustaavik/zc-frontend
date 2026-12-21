@@ -212,7 +212,7 @@
 		height: 24px;
 		border-bottom: 2px solid var(--border);
 		border-left: 2px solid var(--border);
-		border-bottom-left-radius: 10px;
+		border-bottom-left-radius: 0;
 	}
 	.main {
 		min-width: 0;
@@ -221,7 +221,7 @@
 		width: fit-content;
 		max-width: 100%;
 		padding: var(--s2) 14px;
-		border-radius: 4px var(--r-md) var(--r-md) var(--r-md);
+		border-radius: 0;
 		background: var(--surface-2);
 		font-size: var(--fs-sm);
 		white-space: pre-wrap;

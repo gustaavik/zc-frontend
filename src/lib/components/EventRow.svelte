@@ -68,7 +68,7 @@
 		align-items: center;
 		width: 48px;
 		overflow: hidden;
-		border-radius: 8px;
+		border-radius: 0;
 		background: var(--surface);
 		box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
 		line-height: 1;

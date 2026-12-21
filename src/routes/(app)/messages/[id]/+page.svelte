@@ -440,26 +440,26 @@
 	.bubble {
 		max-width: min(78%, 460px);
 		overflow: hidden;
-		border-radius: 6px 20px 20px 6px;
+		border-radius: 0;
 		background: var(--surface-2);
 		transition: opacity var(--t-base) var(--ease-out);
 	}
 	.first .bubble {
-		border-top-left-radius: 20px;
+		border-top-left-radius: 0;
 	}
 	.last .bubble {
-		border-bottom-left-radius: 20px;
+		border-bottom-left-radius: 0;
 	}
 	.mine .bubble {
-		border-radius: 20px 6px 6px 20px;
+		border-radius: 0;
 		background: var(--brand);
 		color: var(--on-brand);
 	}
 	.mine.first .bubble {
-		border-top-right-radius: 20px;
+		border-top-right-radius: 0;
 	}
 	.mine.last .bubble {
-		border-bottom-right-radius: 20px;
+		border-bottom-right-radius: 0;
 	}
 	.pending .bubble {
 		opacity: 0.6;
@@ -595,7 +595,7 @@
 		min-height: 44px;
 		max-height: 160px;
 		padding: 10px 18px;
-		border-radius: 22px;
+		border-radius: 0;
 		resize: none;
 		field-sizing: content;
 	}

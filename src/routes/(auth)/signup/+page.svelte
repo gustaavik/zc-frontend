@@ -103,7 +103,7 @@
 		height: 4px;
 		margin-top: calc(var(--s2) * -1);
 		overflow: hidden;
-		border-radius: 2px;
+		border-radius: 0;
 		background: var(--surface-2);
 	}
 	.meter span {

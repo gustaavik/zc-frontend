@@ -197,7 +197,7 @@
 		bottom: 12px;
 		left: 0;
 		width: 3px;
-		border-radius: 0 3px 3px 0;
+		border-radius: 0;
 		background: var(--brand);
 		transform: scaleY(0);
 		transition: transform var(--t-slow) var(--ease-out);

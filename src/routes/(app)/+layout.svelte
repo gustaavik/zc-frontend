@@ -695,7 +695,7 @@
 			left: -16px;
 			width: 3px;
 			height: 24px;
-			border-radius: 0 3px 3px 0;
+			border-radius: 0;
 			background: var(--brand);
 			opacity: 0;
 			transition: opacity var(--t-fast);
@@ -832,8 +832,10 @@
 		height: calc(100dvh - 112px - env(safe-area-inset-bottom)); /* minus top bar and tab bar */
 		padding: 0;
 	}
+	/* Flush strip across the full width, no gap above the inbox */
 	main:has(:global(.fill-screen)) .verify {
-		margin: var(--s3);
+		margin: 0;
+		border-bottom: 1px solid var(--border);
 	}
 	@media (min-width: 900px) {
 		.content:has(:global(.fill-screen)) {

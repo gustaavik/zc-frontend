@@ -294,7 +294,7 @@
 		height: auto;
 		max-width: 100%;
 		max-height: 100%;
-		border-radius: 8px;
+		border-radius: 0;
 		object-fit: contain;
 		opacity: 1;
 		filter: none;

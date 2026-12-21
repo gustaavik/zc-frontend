@@ -87,7 +87,7 @@
 	.grip span {
 		width: 40px;
 		height: 4px;
-		border-radius: 2px;
+		border-radius: 0;
 		background: var(--border-strong);
 	}
 </style>

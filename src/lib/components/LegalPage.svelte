@@ -60,7 +60,7 @@
 	}
 	.legal :global(.todo) {
 		padding: 0 4px;
-		border-radius: 4px;
+		border-radius: 0;
 		background: var(--brand-soft);
 	}
 	@media (max-width: 720px) {
