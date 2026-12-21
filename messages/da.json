@@ -396,5 +396,19 @@
 	"filter_all": "Alle",
 	"filter_unread": "Ulæste",
 	"filter_requests": "Anmodninger",
-	"declined": "Afvist"
+	"declined": "Afvist",
+	"privacy_settings": "Privatliv",
+	"privacy_posts": "Hvem kan se dine opslag på din profil",
+	"privacy_friends": "Hvem kan se dine venner",
+	"privacy_location": "Hvem kan se dit sted",
+	"privacy_requests": "Hvem kan sende dig venneanmodninger",
+	"audience_everyone": "Alle",
+	"audience_friends": "Kun venner",
+	"audience_only_me": "Kun mig",
+	"audience_friends_of_friends": "Venner af venner",
+	"audience_nobody": "Ingen",
+	"profile_posts_hidden": "Opslagene på denne profil er private",
+	"profile_friends_hidden": "Vennelisten er privat",
+	"err_privacy_invalid": "Ugyldigt valg af privatliv",
+	"err_friend_requests_closed": "Personen tager ikke imod venneanmodninger"
 }

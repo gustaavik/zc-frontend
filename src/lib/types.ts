@@ -12,7 +12,13 @@ export type Me = UserRef & {
 	providers: string[];
 	unread_notifications: number;
 	unread_messages: number;
+	posts_visibility: Audience;
+	friends_visibility: Audience;
+	location_visibility: Audience;
+	requests_from: 'everyone' | 'friends_of_friends' | 'nobody';
 };
+
+export type Audience = 'everyone' | 'friends' | 'only_me';
 
 export type Friendship = 'self' | 'friends' | 'outgoing' | 'incoming' | 'none';
 
@@ -23,6 +29,9 @@ export type Profile = UserRef & {
 	created_at: string;
 	friendship: Friendship;
 	friend_count: number;
+	can_see_posts: boolean;
+	can_see_friends: boolean;
+	accepts_requests: boolean;
 };
 
 export type Media = {

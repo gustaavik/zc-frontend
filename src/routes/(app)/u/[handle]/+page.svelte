@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { CalendarDays, MapPin, MessageSquare, Pencil, Users } from '@lucide/svelte';
+	import { CalendarDays, Lock, MapPin, MessageSquare, Pencil, Users } from '@lucide/svelte';
 	import { untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { api, errorText, mediaUrl } from '#lib/api.ts';
@@ -28,6 +28,7 @@
 
 	$effect(() => {
 		friends = null;
+		if (!p.can_see_friends) return;
 		api<UserRef[]>(`/users/${p.id}/friends`).then(
 			(f) => (friends = f.slice(0, 9)),
 			() => (friends = [])
@@ -91,7 +92,9 @@
 		</div>
 		<div class="bar">
 			<p class="facts">
-				<a href="/friends?user={p.id}"><strong>{p.friend_count}</strong> {m.friends_label().toLowerCase()}</a>
+				{#if p.can_see_friends}
+					<a href="/friends?user={p.id}"><strong>{p.friend_count}</strong> {m.friends_label().toLowerCase()}</a>
+				{/if}
 				{#if p.location}
 					<span><MapPin size={14} /> {p.location}</span>
 				{/if}
@@ -101,9 +104,11 @@
 				{#if p.friendship === 'self'}
 					<Button href="/settings"><Pencil size={16} /> {m.edit_profile()}</Button>
 				{:else}
-					{#key p.id}
-						<FriendButton userId={p.id} state={p.friendship} />
-					{/key}
+					{#if p.accepts_requests || p.friendship !== 'none'}
+						{#key p.id}
+							<FriendButton userId={p.id} state={p.friendship} />
+						{/key}
+					{/if}
 					<Button loading={messaging} onclick={message}><MessageSquare size={16} /> {m.message()}</Button>
 				{/if}
 			</div>
@@ -115,11 +120,15 @@
 			{#if p.bio}
 				<Card title={m.about()}><p class="bio">{p.bio}</p></Card>
 			{/if}
-			<Card title={m.friends_label()} href="/friends?user={p.id}">
+			<Card title={m.friends_label()} href={p.can_see_friends ? `/friends?user=${p.id}` : undefined}>
 				{#snippet action()}
-					<span class="count">{p.friend_count}</span>
+					{#if p.can_see_friends}
+						<span class="count">{p.friend_count}</span>
+					{/if}
 				{/snippet}
-				{#if friends === null}
+				{#if !p.can_see_friends}
+					<p class="muted"><Lock size={16} /> {m.profile_friends_hidden()}</p>
+				{:else if friends === null}
 					<div class="fgrid">
 						{#each Array(6) as _}
 							<Skeleton h="72px" r="var(--r-sm)" />
@@ -146,9 +155,15 @@
 			{#if p.friendship === 'self'}
 				<Composer onposted={(x) => posts.unshift(x)} />
 			{/if}
-			{#key p.id}
-				<PostList bind:posts path="/posts?target_type=profile&target_id={p.id}" me={data.me.id} />
-			{/key}
+			{#if p.can_see_posts}
+				{#key p.id}
+					<PostList bind:posts path="/posts?target_type=profile&target_id={p.id}" me={data.me.id} />
+				{/key}
+			{:else}
+				<Card
+					><p class="muted"><Lock size={16} /> {m.profile_posts_hidden()}</p></Card
+				>
+			{/if}
 		</div>
 	</div>
 </div>

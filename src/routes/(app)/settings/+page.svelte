@@ -6,6 +6,7 @@
 		Download,
 		Globe,
 		KeyRound,
+		Lock,
 		LogOut,
 		Shield,
 		Trash2,
@@ -103,6 +104,20 @@
 		setLocale(locale);
 	}
 
+	// Privacy choices save as soon as they change.
+	async function setPrivacy(
+		key: 'posts_visibility' | 'friends_visibility' | 'location_visibility' | 'requests_from',
+		value: string
+	) {
+		try {
+			await api('/me', { method: 'PATCH', body: { [key]: value } });
+			await invalidateAll();
+			toast(m.saved());
+		} catch (err) {
+			toast(errorText(err), { tone: 'error' });
+		}
+	}
+
 	async function resetPassword() {
 		resetting = true;
 		try {
@@ -130,6 +145,7 @@
 	const sections = $derived([
 		{ id: 'profile', label: m.profile_section(), icon: User },
 		...(providers.includes('mitid') ? [{ id: 'mitid', label: 'MitID', icon: Shield }] : []),
+		{ id: 'privacy', label: m.privacy_settings(), icon: Lock },
 		{ id: 'push', label: m.push_title(), icon: Bell },
 		...(payout ? [{ id: 'payments', label: m.payments_section(), icon: CreditCard }] : []),
 		{ id: 'language', label: m.language(), icon: Globe },
@@ -229,6 +245,41 @@
 				</Card>
 			</section>
 		{/if}
+
+		<section id="privacy">
+			<Card title={m.privacy_settings()}>
+				<div class="form">
+					{#each [
+						['posts_visibility', m.privacy_posts()],
+						['friends_visibility', m.privacy_friends()],
+						['location_visibility', m.privacy_location()]
+					] as const as [key, label] (key)}
+						<Field {label}>
+							{#snippet children(a)}
+								<select {...a} value={me[key]} onchange={(e) => setPrivacy(key, e.currentTarget.value)}>
+									<option value="everyone">{m.audience_everyone()}</option>
+									<option value="friends">{m.audience_friends()}</option>
+									<option value="only_me">{m.audience_only_me()}</option>
+								</select>
+							{/snippet}
+						</Field>
+					{/each}
+					<Field label={m.privacy_requests()}>
+						{#snippet children(a)}
+							<select
+								{...a}
+								value={me.requests_from}
+								onchange={(e) => setPrivacy('requests_from', e.currentTarget.value)}
+							>
+								<option value="everyone">{m.audience_everyone()}</option>
+								<option value="friends_of_friends">{m.audience_friends_of_friends()}</option>
+								<option value="nobody">{m.audience_nobody()}</option>
+							</select>
+						{/snippet}
+					</Field>
+				</div>
+			</Card>
+		</section>
 
 		<section id="push">
 			<Card title={m.push_title()}>

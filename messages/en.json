@@ -396,5 +396,19 @@
 	"filter_all": "All",
 	"filter_unread": "Unread",
 	"filter_requests": "Requests",
-	"declined": "Declined"
+	"declined": "Declined",
+	"privacy_settings": "Privacy",
+	"privacy_posts": "Who can see the posts on your profile",
+	"privacy_friends": "Who can see your friends",
+	"privacy_location": "Who can see your location",
+	"privacy_requests": "Who can send you friend requests",
+	"audience_everyone": "Everyone",
+	"audience_friends": "Friends only",
+	"audience_only_me": "Only me",
+	"audience_friends_of_friends": "Friends of friends",
+	"audience_nobody": "Nobody",
+	"profile_posts_hidden": "The posts on this profile are private",
+	"profile_friends_hidden": "The friends list is private",
+	"err_privacy_invalid": "Invalid privacy choice",
+	"err_friend_requests_closed": "This person isn't accepting friend requests"
 }
