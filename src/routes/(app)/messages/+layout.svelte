@@ -79,11 +79,15 @@
 							<span class="txt">
 								<span class="top">
 									<strong>{names(c)}</strong>
-									{#if c.last_message}<span class="when"><Time iso={c.last_message.created_at} /></span>{/if}
+									{#if c.last_message}
+										<span class="when"><Time iso={c.last_message.created_at} /></span>
+									{/if}
 								</span>
 								<span class="preview">
 									{#if c.last_message}
-										{c.last_message.sender_id === data.me.id ? m.you() + ': ' : ''}{#await preview(c) then text}{text}{/await}
+										{c.last_message.sender_id === data.me.id ? m.you() + ': ' : ''}{#await preview(c) then text}
+											{text}
+										{/await}
 									{/if}
 								</span>
 							</span>
@@ -100,42 +104,48 @@
 		</section>
 	</div>
 {:else if e2e.status !== 'loading' || error}
-	<form class="gate" onsubmit={submit}>
-		<span class="gate-ic"><LockKeyhole size={28} /></span>
-		<h1>{setup ? m.e2e_setup_title() : m.e2e_unlock_title()}</h1>
-		<p class="hint">{setup ? m.e2e_setup_hint() : m.e2e_unlock_hint()}</p>
-		{#if starting_over}<p class="warn" role="alert">{m.e2e_reset_warning()}</p>{/if}
-		<Field label={m.e2e_passphrase()} error={!setup ? error : undefined}>
-			{#snippet children(a)}
-				<input
-					{...a}
-					type="password"
-					bind:value={pass}
-					required
-					minlength={setup ? 10 : undefined}
-					autocomplete={setup ? 'new-password' : 'current-password'}
-				>
-			{/snippet}
-		</Field>
-		{#if setup}
-			<Field label={m.e2e_passphrase_again()} {error}>
-				{#snippet children(a)}<input {...a} type="password" bind:value={again} required autocomplete="new-password">{/snippet}
+	<div class="gate-wrap wide-page fill-screen">
+		<form class="gate" onsubmit={submit}>
+			<span class="gate-ic"><LockKeyhole size={28} /></span>
+			<h1>{setup ? m.e2e_setup_title() : m.e2e_unlock_title()}</h1>
+			<p class="hint">{setup ? m.e2e_setup_hint() : m.e2e_unlock_hint()}</p>
+			{#if starting_over}
+				<p class="warn" role="alert">{m.e2e_reset_warning()}</p>
+			{/if}
+			<Field label={m.e2e_passphrase()} error={!setup ? error : undefined}>
+				{#snippet children(a)}
+					<input
+						{...a}
+						type="password"
+						bind:value={pass}
+						required
+						minlength={setup ? 10 : undefined}
+						autocomplete={setup ? 'new-password' : 'current-password'}
+					>
+				{/snippet}
 			</Field>
-		{/if}
-		<Button variant="primary" full loading={busy}>{setup ? m.e2e_create() : m.e2e_unlock()}</Button>
-		{#if e2e.status === 'locked' && !starting_over}
-			<Button variant="ghost" size="sm" type="button" onclick={() => (starting_over = true)}>{m.e2e_forgot()}</Button>
-		{/if}
-	</form>
+			{#if setup}
+				<Field label={m.e2e_passphrase_again()} {error}>
+					{#snippet children(a)}
+						<input {...a} type="password" bind:value={again} required autocomplete="new-password">
+					{/snippet}
+				</Field>
+			{/if}
+			<Button variant="primary" full loading={busy}>{setup ? m.e2e_create() : m.e2e_unlock()}</Button>
+			{#if e2e.status === 'locked' && !starting_over}
+				<Button variant="ghost" size="sm" type="button" onclick={() => (starting_over = true)}>{m.e2e_forgot()}</Button>
+			{/if}
+		</form>
+	</div>
 {/if}
 
 <style>
 	/* One screen tall and never scrolls as a page, so the composer is always visible */
 	.inbox {
 		display: grid;
+		flex: 1;
 		grid-template-columns: minmax(0, 1fr);
-		height: calc(100dvh - 112px - env(safe-area-inset-bottom)); /* minus top bar and tab bar */
-		margin: calc(var(--s4) * -1) calc(var(--s3) * -1) 0;
+		min-height: 0;
 	}
 	.list,
 	.pane {
@@ -221,12 +231,20 @@
 		font-weight: 700;
 	}
 
+	.gate-wrap {
+		display: grid;
+		flex: 1;
+		place-items: center;
+		min-height: 0;
+		padding: var(--s4);
+		overflow-y: auto;
+	}
 	.gate {
 		display: flex;
+		width: 100%;
 		flex-direction: column;
 		gap: var(--s4);
 		max-width: 440px;
-		margin: var(--s6) auto;
 		padding: var(--s7) var(--s6);
 		border: 1px solid var(--border);
 		border-radius: var(--r-lg);
@@ -259,12 +277,8 @@
 
 	@media (min-width: 900px) {
 		.inbox {
-			grid-template-columns: 340px minmax(0, 1fr);
-			height: calc(100dvh - var(--topbar) - var(--s6) - var(--s8)); /* the content area's own top and bottom padding */
-			margin: 0;
+			grid-template-columns: 360px minmax(0, 1fr);
 			overflow: hidden;
-			border: 1px solid var(--border);
-			border-radius: var(--r-lg);
 		}
 		.has-open .list,
 		.inbox:not(.has-open) .pane {

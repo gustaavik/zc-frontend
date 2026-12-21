@@ -57,7 +57,10 @@
 	onMount(() => {
 		if (data.me.locale !== getLocale()) setLocale(data.me.locale); // follow the account's language across devices
 		connect(data.me.id);
-		api<Community[]>('/communities?mine=1&limit=5').then((c) => (communities = c), () => {});
+		api<Community[]>('/communities?mine=1&limit=5').then(
+			(c) => (communities = c),
+			() => {}
+		);
 		return disconnect;
 	});
 
@@ -152,7 +155,12 @@
 			<Button variant="ghost" icon round href="/search" class="mobile-only" aria-label={m.nav_search()}>
 				<Search size={20} />
 			</Button>
-			<a class="iconlink" href="/messages" aria-label={m.nav_messages()} aria-current={active('/messages') ? 'page' : undefined}>
+			<a
+				class="iconlink"
+				href="/messages"
+				aria-label={m.nav_messages()}
+				aria-current={active('/messages') ? 'page' : undefined}
+			>
 				<MessageSquare size={20} />
 				<span class="dot"><Badge count={live.messages} /></span>
 			</a>
@@ -183,7 +191,11 @@
 
 	<aside class="side">
 		<nav class="nav" aria-label="Zencial" bind:this={navEl}>
-			<span class={['bar', barOn && 'on', barAnim && 'anim']} style:transform="translateY({barY}px)" aria-hidden="true"></span>
+			<span
+				class={['bar', barOn && 'on', barAnim && 'anim']}
+				style:transform="translateY({barY}px)"
+				aria-hidden="true"
+			></span>
 			{#each nav as item (item.href)}
 				<NavItem href={item.href} label={item.label} icon={item.icon} count={item.count} current={active(item.href)} />
 			{/each}
@@ -197,7 +209,9 @@
 						<li>
 							<a href="/c/{c.slug}" aria-current={page.url.pathname === `/c/${c.slug}` ? 'page' : undefined}>
 								<span class="cav" style:background-image={c.avatar_id ? `url(${mediaUrl(c.avatar_id)})` : undefined}
-									>{#if !c.avatar_id}{c.name[0]}{/if}</span
+									>{#if !c.avatar_id}
+										{c.name[0]}
+									{/if}</span
 								>
 								<span class="cname">{c.name}</span>
 							</a>
@@ -217,9 +231,9 @@
 		<footer class="foot">
 			<p>
 				<a href="/privacy">{m.footer_privacy()}</a> · <a href="/terms">{m.footer_terms()}</a> ·
-				<button class="lang" onclick={() => setLocale(getLocale() === 'da' ? 'en' : 'da')}
-					>{getLocale() === 'da' ? 'English' : 'Dansk'}</button
-				>
+				<button class="lang" onclick={() => setLocale(getLocale() === 'da' ? 'en' : 'da')}>
+					{getLocale() === 'da' ? 'English' : 'Dansk'}
+				</button>
 			</p>
 			<p>
 				© Zencial · {m.hosted_eu()} · {m.open_source()}:
@@ -280,7 +294,9 @@
 			<a href="/events"><CalendarDays size={20} /> {m.nav_events()}</a>
 			<a href="/notifications"><Bell size={20} /> {m.nav_notifications()} <Badge count={live.notifications} /></a>
 			<a href="/settings"><Settings size={20} /> {m.nav_settings()}</a>
-			{#if data.me.is_admin}<a href="/admin"><Shield size={20} /> {m.admin_title()}</a>{/if}
+			{#if data.me.is_admin}
+				<a href="/admin"><Shield size={20} /> {m.admin_title()}</a>
+			{/if}
 			<hr>
 			<button class="out" onclick={logout}><LogOut size={20} /> {m.logout()}</button>
 		</div>
@@ -680,10 +696,6 @@
 			scrollbar-width: none;
 		}
 	}
-	/* Pages that fill the screen exactly (messages) leave no room below for the tab bar padding */
-	main:has(:global(.fill-screen)) {
-		padding-bottom: 0;
-	}
 	/* Wide pages (messages, profile) can claim the rail's space */
 	.content:has(:global(.wide-page)) {
 		grid-template-columns: minmax(0, 1fr);
@@ -693,5 +705,25 @@
 	}
 	.content:has(:global(.wide-page)) .rail {
 		display: none;
+	}
+	/* Full-bleed pages (messages) take the whole main area, exactly one screen tall */
+	.content main:has(:global(.fill-screen)) {
+		display: flex;
+		flex-direction: column;
+		max-width: none;
+		height: calc(100dvh - 112px - env(safe-area-inset-bottom)); /* minus top bar and tab bar */
+		padding: 0;
+	}
+	main:has(:global(.fill-screen)) .verify {
+		margin: var(--s3);
+	}
+	@media (min-width: 900px) {
+		.content:has(:global(.fill-screen)) {
+			display: block;
+			padding: 0;
+		}
+		.content main:has(:global(.fill-screen)) {
+			height: calc(100dvh - var(--topbar));
+		}
 	}
 </style>
