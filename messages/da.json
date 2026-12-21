@@ -421,5 +421,6 @@
 	"err_event_visibility_invalid": "Ugyldig synlighed for arrangementet",
 	"err_invite_count": "Vælg mellem 1 og 50 personer",
 	"err_event_end_before_start": "Slutningen skal ligge efter starten",
-	"event_invite_only_hint_community": "Kun du og de medlemmer af {name} du inviterer kan se arrangementet"
+	"event_invite_only_hint_community": "Kun du og de medlemmer af {name} du inviterer kan se arrangementet",
+	"err_image_too_large": "Billedet har for mange pixels (højst 50 megapixel)"
 }

@@ -421,5 +421,6 @@
 	"err_event_visibility_invalid": "Invalid event visibility",
 	"err_invite_count": "Pick between 1 and 50 people",
 	"err_event_end_before_start": "The end must be after the start",
-	"event_invite_only_hint_community": "Only you and the members of {name} you invite can see the event"
+	"event_invite_only_hint_community": "Only you and the members of {name} you invite can see the event",
+	"err_image_too_large": "The image has too many pixels (50 megapixels at most)"
 }
