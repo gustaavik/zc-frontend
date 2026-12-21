@@ -640,6 +640,8 @@
 			transform: scale(1.04);
 		}
 		.card-av {
+			position: relative; /* stay above the cover, which gets its own layer when it zooms */
+			z-index: 1;
 			display: block;
 			width: fit-content;
 			margin: -28px 0 0 var(--s4);
