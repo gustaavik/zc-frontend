@@ -103,7 +103,6 @@
 
 	const nav = $derived([
 		{ href: '/', label: m.nav_feed(), icon: House },
-		{ href: '/friends', label: m.nav_friends(), icon: Users },
 		{ href: '/c', label: m.nav_communities(), icon: UsersRound },
 		{ href: '/events', label: m.nav_events(), icon: CalendarDays },
 		{ href: '/marketplace', label: m.nav_marketplace(), icon: Store },
@@ -111,7 +110,7 @@
 		{ href: '/notifications', label: m.nav_notifications(), icon: Bell, count: live.notifications }
 	]);
 	const active = (href: string) => (href === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(href));
-	const tabs = $derived([nav[0], nav[2], nav[4], nav[5]]);
+	const tabs = $derived([nav[0], nav[1], nav[3], nav[4]]);
 
 	// The sidebar's current marker slides between items
 	let navEl = $state<HTMLElement>();
@@ -181,6 +180,7 @@
 						<ChevronDown size={16} />
 					{/snippet}
 					<a role="menuitem" href="/u/{data.me.handle}"><User size={18} /> {m.nav_profile()}</a>
+					<a role="menuitem" href="/friends"><Users size={18} /> {m.nav_friends()}</a>
 					<a role="menuitem" href="/settings"><Settings size={18} /> {m.nav_settings()}</a>
 					<hr>
 					<button role="menuitem" class="danger" onclick={logout}><LogOut size={18} /> {m.logout()}</button>
