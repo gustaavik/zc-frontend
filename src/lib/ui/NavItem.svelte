@@ -1,4 +1,4 @@
-<!-- A sidebar link: icon, label, optional count. The current page is a filled accent pill. -->
+<!-- A sidebar link: icon, label, optional count. The current one is tinted; the sliding bar lives in the parent nav. -->
 <script lang="ts">
 	import type { Component } from 'svelte';
 	import Badge from './Badge.svelte';
@@ -8,43 +8,48 @@
 		label,
 		icon: Icon,
 		count = 0,
-		tone = 'red',
 		current = false
 	}: {
 		href: string;
 		label: string;
 		icon: Component<{ size?: number; strokeWidth?: number }>;
 		count?: number;
-		tone?: 'red' | 'violet';
 		current?: boolean;
 	} = $props();
 </script>
 
-<a {href} class="nav-item" aria-current={current ? 'page' : undefined}>
-	<Icon size={20} strokeWidth={1.75} />
+<a {href} class="ui-nav" aria-current={current ? 'page' : undefined} data-current={current || undefined}>
+	<Icon size={20} strokeWidth={current ? 2.1 : 1.75} />
 	<span class="label">{label}</span>
-	<Badge {count} {tone} />
+	<Badge {count} label="{count} {label}" />
 </a>
 
 <style>
-	.nav-item {
+	.ui-nav {
+		position: relative;
+		z-index: 1;
 		display: flex;
 		align-items: center;
 		gap: var(--s3);
-		height: 42px;
-		padding: 0 var(--s3);
+		height: 44px;
+		padding: 0 var(--s3) 0 var(--s4);
 		border-radius: var(--r-sm);
-		color: var(--ink-2);
-		font-weight: 500;
+		color: var(--text-2);
+		font-weight: 550;
+		font-size: var(--fs-sm);
 		text-decoration: none;
-		transition: background-color 0.15s var(--ease);
+		transition:
+			background-color var(--t-fast) var(--ease-out),
+			color var(--t-fast) var(--ease-out);
 	}
-	.nav-item:hover {
-		background: var(--sunk);
+	.ui-nav:hover {
+		background: var(--surface-2);
+		color: var(--text);
 	}
-	.nav-item[aria-current="page"] {
-		background: var(--accent);
-		color: var(--on-accent);
+	.ui-nav[aria-current="page"] {
+		background: var(--brand-soft);
+		color: var(--brand);
+		font-weight: 650;
 	}
 	.label {
 		flex: 1;

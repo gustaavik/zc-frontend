@@ -1,32 +1,48 @@
+<!-- Write a post: text, photos or video. The draft survives navigation; press n anywhere on the page to start writing. -->
 <script lang="ts">
 	import { ImagePlus, X } from '@lucide/svelte';
+	import { onMount, untrack } from 'svelte';
 	import { page } from '$app/state';
 	import { api, errorText, upload } from '#lib/api.ts';
+	import { flip, pop, slide } from '#lib/motion.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import { toast } from '#lib/toasts.svelte.ts';
 	import type { Media, Post } from '#lib/types.ts';
-	import Avatar from './Avatar.svelte';
+	import { Avatar, Button } from '#lib/ui/index.ts';
 
 	let {
 		targetType = 'profile',
 		targetId = '',
 		placeholder = m.composer_placeholder(),
+		hotkey = true,
 		onposted
 	}: {
 		targetType?: Post['target_type'];
 		targetId?: string;
 		placeholder?: string;
+		hotkey?: boolean;
 		onposted: (p: Post) => void;
 	} = $props();
 
 	type Pending = { key: number; name: string; preview: string; progress: number; media?: Media; error?: string };
+	const draftKey = untrack(() => `draft:${targetType}:${targetId}`);
 	let body = $state('');
 	let files = $state<Pending[]>([]);
 	let busy = $state(false);
 	let error = $state('');
+	let focused = $state(false);
 	let key = 0;
+	let area: HTMLTextAreaElement;
+
+	onMount(() => (body = sessionStorage.getItem(draftKey) ?? ''));
+	$effect(() => {
+		if (body) sessionStorage.setItem(draftKey, body);
+		else sessionStorage.removeItem(draftKey);
+	});
 
 	const uploading = $derived(files.some((f) => !f.media && !f.error));
 	const canPost = $derived(!busy && !uploading && (body.trim() !== '' || files.some((f) => f.media)));
+	const open = $derived(focused || body !== '' || files.length > 0);
 
 	function pick(e: Event) {
 		const input = e.currentTarget as HTMLInputElement;
@@ -48,6 +64,7 @@
 
 	async function submit(e: SubmitEvent) {
 		e.preventDefault();
+		if (!canPost) return;
 		busy = true;
 		error = '';
 		try {
@@ -62,28 +79,50 @@
 			});
 			body = '';
 			files = [];
+			area.blur();
 			onposted(post);
+			toast(m.posted());
 		} catch (err) {
 			error = errorText(err);
 		} finally {
 			busy = false;
 		}
 	}
+
+	function hot(e: KeyboardEvent) {
+		if (!hotkey || e.key !== 'n' || e.metaKey || e.ctrlKey || e.altKey) return;
+		if ((e.target as HTMLElement).closest('input, textarea, select, [contenteditable]')) return;
+		e.preventDefault();
+		area.focus();
+	}
 </script>
 
-<form class="composer card" onsubmit={submit}>
+<svelte:window onkeydown={hot} />
+
+<form class={['composer', open && 'open']} onsubmit={submit}>
 	<div class="head">
 		{#if page.data.me}
-			<Avatar user={page.data.me} size={40} />
+			<Avatar user={page.data.me} size={44} />
 		{/if}
-		<textarea bind:value={body} {placeholder} rows="1" aria-label={placeholder} maxlength="10000"></textarea>
-		<button class="btn soft post-btn" disabled={!canPost}>{busy ? m.posting() : m.post()}</button>
+		<textarea
+			bind:this={area}
+			bind:value={body}
+			{placeholder}
+			rows="1"
+			aria-label={placeholder}
+			maxlength="10000"
+			onfocus={() => (focused = true)}
+			onblur={() => (focused = false)}
+			onkeydown={(e) => {
+				if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) (e.currentTarget.form as HTMLFormElement).requestSubmit();
+			}}
+		></textarea>
 	</div>
 
 	{#if files.length}
-		<ul class="files">
+		<ul class="files" transition:slide>
 			{#each files as f (f.key)}
-				<li>
+				<li animate:flip transition:pop>
 					{#if f.preview}
 						<img src={f.preview} alt="">
 					{:else}
@@ -92,7 +131,11 @@
 					{#if f.error}
 						<span class="state err">{f.error}</span>
 					{:else if !f.media}
-						<span class="state">{m.uploading({ pct: Math.round(f.progress * 100) })}</span>
+						<span
+							class="prog"
+							style:--p={f.progress}
+							aria-label={m.uploading({ pct: Math.round(f.progress * 100) })}
+						></span>
 					{/if}
 					<button
 						type="button"
@@ -107,9 +150,13 @@
 		</ul>
 	{/if}
 
-	<div class="chips">
-		<label class="btn ghost sm attach">
-			<ImagePlus size={18} class="ic" />
+	{#if error}
+		<p class="error" role="alert" transition:slide>{error}</p>
+	{/if}
+
+	<div class="bar">
+		<label class="attach">
+			<ImagePlus size={20} />
 			<span>{m.add_media()}</span>
 			<input
 				type="file"
@@ -120,10 +167,8 @@
 				disabled={files.length >= 10}
 			>
 		</label>
+		<Button variant="primary" size="sm" loading={busy} disabled={!canPost}>{m.post()}</Button>
 	</div>
-	{#if error}
-		<p class="error">{error}</p>
-	{/if}
 </form>
 
 <style>
@@ -131,7 +176,17 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--s3);
-		padding: var(--s4);
+		padding: var(--s4) var(--s4) var(--s3) var(--s5);
+		border: 1px solid var(--border);
+		border-radius: var(--r-md);
+		background: var(--surface);
+		transition:
+			border-color var(--t-base) var(--ease-out),
+			box-shadow var(--t-base) var(--ease-out);
+	}
+	.composer.open {
+		border-color: color-mix(in srgb, var(--brand) 40%, var(--border));
+		box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 8%, transparent);
 	}
 	.head {
 		display: flex;
@@ -140,50 +195,63 @@
 	}
 	textarea {
 		flex: 1;
-		min-height: 40px;
-		padding: 9px 14px;
-		border-radius: var(--r-sm);
+		min-height: 44px;
+		max-height: 50dvh;
+		padding: 10px 2px;
+		border: 0;
+		background: none;
+		box-shadow: none !important;
 		resize: none;
 		field-sizing: content;
-		font-size: 15px;
+		font-size: var(--fs-lg);
+		line-height: 1.4;
 	}
-	.post-btn {
-		height: 40px;
-		padding: 0 var(--s5);
+	textarea:focus {
+		background: none;
 	}
-	.post-btn:disabled {
-		opacity: 0.6;
-	}
-	.chips {
+	.bar {
 		display: flex;
-		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
 		gap: var(--s2);
 		padding-top: var(--s3);
-		border-top: 1px solid var(--line);
-	}
-	.chips :global(.ic) {
-		color: var(--accent);
+		border-top: 1px solid var(--border);
 	}
 	.attach {
-		flex-direction: row;
-		font-weight: 500;
+		display: inline-flex;
+		align-items: center;
+		gap: var(--s2);
+		height: 36px;
+		padding: 0 var(--s3);
+		border-radius: var(--r-pill);
+		color: var(--text-2);
+		font-size: var(--fs-sm);
+		font-weight: 600;
 		cursor: pointer;
+		transition: background-color var(--t-fast) var(--ease-out);
+	}
+	.attach :global(svg) {
+		color: var(--success);
+	}
+	.attach:hover {
+		background: var(--surface-2);
+	}
+	.attach:focus-within {
+		outline: 2px solid var(--brand);
 	}
 	.files {
 		display: flex;
 		flex-wrap: wrap;
 		gap: var(--s2);
-		margin: 0;
-		padding: 0;
-		list-style: none;
+		padding-left: 56px;
 	}
 	.files li {
 		position: relative;
-		width: 92px;
-		height: 92px;
-		border-radius: var(--r-sm);
+		width: 96px;
+		height: 96px;
 		overflow: hidden;
-		background: var(--sunk);
+		border-radius: var(--r-sm);
+		background: var(--surface-2);
 	}
 	.files img {
 		width: 100%;
@@ -196,15 +264,26 @@
 		font-size: 12px;
 		word-break: break-all;
 	}
+	/* Upload progress as a ring drawn with a conic gradient */
+	.prog {
+		position: absolute;
+		inset: 0;
+		margin: auto;
+		width: 36px;
+		height: 36px;
+		border-radius: 50%;
+		background: conic-gradient(#fff calc(var(--p) * 1turn), rgb(255 255 255 / 0.3) 0);
+		mask: radial-gradient(circle, transparent 12px, #000 13px);
+		filter: drop-shadow(0 0 4px rgb(0 0 0 / 0.5));
+	}
 	.state {
 		position: absolute;
 		inset: auto 0 0;
 		padding: 2px 6px;
-		background: rgb(0 0 0 / 0.6);
-		color: #fff;
 		font-size: 11px;
+		color: #fff;
 	}
-	.state.err {
+	.err {
 		background: var(--danger);
 	}
 	.rm {
@@ -220,5 +299,14 @@
 		background: rgb(0 0 0 / 0.6);
 		color: #fff;
 		cursor: pointer;
+	}
+	.error {
+		color: var(--danger);
+		font-size: var(--fs-sm);
+	}
+	@media (max-width: 480px) {
+		.files {
+			padding-left: 0;
+		}
 	}
 </style>

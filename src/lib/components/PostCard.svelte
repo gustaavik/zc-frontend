@@ -1,19 +1,21 @@
 <script lang="ts">
-	import { MessageCircle, Repeat2 } from '@lucide/svelte';
+	import { Link, MessageCircle, Pencil, Flag, Repeat2, Trash2 } from '@lucide/svelte';
 	import { untrack } from 'svelte';
+	import { Tween } from 'svelte/motion';
+	import { cubicOut } from 'svelte/easing';
 	import { api, errorText } from '#lib/api.ts';
+	import { reduced, slide } from '#lib/motion.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import { toast } from '#lib/toasts.svelte.ts';
 	import type { Post, ReactionKind } from '#lib/types.ts';
-	import Avatar from './Avatar.svelte';
+	import { Avatar, Button, Dialog, Menu } from '#lib/ui/index.ts';
 	import Comments from './Comments.svelte';
-	import Dialog from './Dialog.svelte';
 	import MediaGrid from './MediaGrid.svelte';
 	import ReactButton from './ReactButton.svelte';
 	import ReportDialog from './ReportDialog.svelte';
 	import Time from './Time.svelte';
 	import Verified from './Verified.svelte';
 	import { glyph } from './reactions.ts';
-	import { Menu } from '#lib/ui/index.ts';
 
 	let {
 		post = $bindable(),
@@ -25,13 +27,23 @@
 	let showComments = $state(untrack(() => openComments));
 	let editing = $state(false);
 	let draft = $state('');
+	let saving = $state(false);
 	let sharing = $state(false);
 	let shareNote = $state('');
-	let shared = $state(false);
+	let sharingBusy = $state(false);
 	let reporting = $state(false);
-	let error = $state('');
+	let confirmDelete = $state(false);
+	let deleting = $state(false);
+	let react: ReturnType<typeof ReactButton>;
 
 	const total = $derived(Object.values(post.reactions).reduce((a, b) => a + (b ?? 0), 0));
+	const shownTotal = new Tween(
+		untrack(() => total),
+		{ duration: 400, easing: cubicOut }
+	);
+	$effect(() => {
+		shownTotal.set(total, { duration: reduced() ? 0 : 400 });
+	});
 	const topKinds = $derived(
 		(Object.entries(post.reactions) as [ReactionKind, number][])
 			.filter(([, n]) => n > 0)
@@ -40,90 +52,130 @@
 	);
 
 	async function save() {
+		saving = true;
 		try {
 			post = await api<Post>(`/posts/${post.id}`, { method: 'PATCH', body: { body: draft } });
 			editing = false;
+			toast(m.saved());
 		} catch (err) {
-			error = errorText(err);
+			toast(errorText(err), { tone: 'error' });
+		} finally {
+			saving = false;
 		}
 	}
 
 	async function remove() {
-		if (!confirm(m.confirm_delete())) return;
-		await api(`/posts/${post.id}`, { method: 'DELETE' });
-		ondelete?.();
+		deleting = true;
+		try {
+			await api(`/posts/${post.id}`, { method: 'DELETE' });
+			confirmDelete = false;
+			toast(m.deleted());
+			ondelete?.();
+		} catch (err) {
+			toast(errorText(err), { tone: 'error' });
+		} finally {
+			deleting = false;
+		}
 	}
 
 	async function share(e: SubmitEvent) {
 		e.preventDefault();
+		sharingBusy = true;
 		try {
 			await api('/posts', {
 				method: 'POST',
 				body: { target_type: 'profile', body: shareNote, shared_post_id: post.shared?.id ?? post.id }
 			});
 			post.share_count++;
-			shared = true;
 			shareNote = '';
-			setTimeout(() => ((sharing = false), (shared = false)), 1200);
+			sharing = false;
+			toast(m.shared_done());
 		} catch (err) {
-			error = errorText(err);
+			toast(errorText(err), { tone: 'error' });
+		} finally {
+			sharingBusy = false;
 		}
+	}
+
+	async function copyLink() {
+		await navigator.clipboard.writeText(`${location.origin}/p/${post.id}`);
+		toast(m.copied());
 	}
 </script>
 
-<article class="post card">
+<article class="post">
 	<header>
-		<a href="/u/{post.author.handle}"><Avatar user={post.author} /></a>
+		<a href="/u/{post.author.handle}" tabindex="-1" aria-hidden="true"><Avatar user={post.author} size={44} /></a>
 		<div class="who">
-			<p>
-				<a class="name" href="/u/{post.author.handle}">{post.author.display_name}</a>{#if post.author.verified}
-					&nbsp;<Verified />
+			<p class="line">
+				<a class="name" href="/u/{post.author.handle}">{post.author.display_name}</a>
+				{#if post.author.verified}
+					<Verified />
 				{/if}
 				{#if post.target_type === 'community' && post.target}
-					<span class="muted">› <a href="/c/{post.target.slug}">{post.target.name}</a></span>
+					<span class="target">› <a href="/c/{post.target.slug}">{post.target.name}</a></span>
 				{:else if post.target_type === 'event' && post.target}
-					<span class="muted">› <a href="/events/{post.target.id}">{post.target.title}</a></span>
+					<span class="target">› <a href="/events/{post.target.id}">{post.target.title}</a></span>
 				{/if}
 			</p>
-			<a class="muted small time" href="/p/{post.id}"
+			<a class="time" href="/p/{post.id}"
 				><Time iso={post.created_at} />{#if post.edited_at}
-					· {m.edited()}
+					&nbsp;· {m.edited()}
 				{/if}</a
 			>
 		</div>
 		<Menu label={m.nav_more()}>
+			<button role="menuitem" onclick={copyLink}><Link size={18} /> {m.copy_link()}</button>
 			{#if post.author.id === me}
-				<button role="menuitem" onclick={() => ((draft = post.body), (editing = true))}>{m.edit()}</button>
-				<button role="menuitem" class="danger" onclick={remove}>{m.delete()}</button>
+				<button role="menuitem" onclick={() => ((draft = post.body), (editing = true))}>
+					<Pencil size={18} /> {m.edit()}
+				</button>
+				<hr>
+				<button role="menuitem" class="danger" onclick={() => (confirmDelete = true)}>
+					<Trash2 size={18} /> {m.delete()}
+				</button>
 			{:else}
-				<button role="menuitem" onclick={() => (reporting = true)}>{m.report()}</button>
+				<button role="menuitem" onclick={() => (reporting = true)}><Flag size={18} /> {m.report()}</button>
 			{/if}
 		</Menu>
 	</header>
 
 	{#if editing}
-		<div class="body stack">
-			<textarea bind:value={draft}></textarea>
-			<div class="row">
-				<button class="btn primary sm" onclick={save}>{m.save()}</button>
-				<button class="btn ghost sm" onclick={() => (editing = false)}>{m.cancel()}</button>
+		<form
+			class="edit"
+			transition:slide
+			onsubmit={(e) => {
+				e.preventDefault();
+				save();
+			}}
+		>
+			<!-- svelte-ignore a11y_autofocus -->
+			<textarea
+				bind:value={draft}
+				aria-label={m.edit()}
+				autofocus
+				onkeydown={(e) => e.key === 'Escape' && (editing = false)}
+			></textarea>
+			<div class="acts">
+				<Button variant="ghost" size="sm" type="button" onclick={() => (editing = false)}>{m.cancel()}</Button>
+				<Button variant="primary" size="sm" loading={saving}>{m.save()}</Button>
 			</div>
-		</div>
+		</form>
 	{:else if post.body}
-		<p class={['body text', post.body.length < 90 && !post.media.length && !post.shared && 'big']}>{post.body}</p>
+		<p class={['text', post.body.length < 90 && !post.media.length && !post.shared && 'big']}>{post.body}</p>
 	{/if}
 
 	{#if post.media.length}
-		<div class="media"><MediaGrid media={post.media} /></div>
+		<div class="media"><MediaGrid media={post.media} ondoubletap={() => !post.my_reaction && react.set('love')} /></div>
 	{/if}
 
 	{#if post.shared}
 		<a class="shared" href="/p/{post.shared.id}">
-			<div class="row small">
+			<span class="shared-who">
 				<Avatar user={post.shared.author} size={24} />
 				<strong>{post.shared.author.display_name}</strong>
-				<span class="muted"><Time iso={post.shared.created_at} /></span>
-			</div>
+				<span class="time"><Time iso={post.shared.created_at} /></span>
+			</span>
 			{#if post.shared.body}
 				<p class="text">{post.shared.body}</p>
 			{/if}
@@ -134,15 +186,18 @@
 	{/if}
 
 	{#if total || post.comment_count || post.share_count}
-		<div class="stats spread small muted">
-			<span
-				>{#if total}
-					{#each topKinds as [k] (k)}
-						{glyph(k)}
-					{/each} {total}
-				{/if}</span
-			>
-			<span class="row">
+		<div class="stats">
+			<span class="rx">
+				{#if total}
+					<span class="glyphs">
+						{#each topKinds as [k] (k)}
+							<span>{glyph(k)}</span>
+						{/each}
+					</span>
+					<span class="num">{Math.round(shownTotal.current)}</span>
+				{/if}
+			</span>
+			<span class="counts">
 				{#if post.comment_count}
 					<button class="plain" onclick={() => (showComments = !showComments)}>
 						{m.comment_count({ count: post.comment_count })}
@@ -156,90 +211,181 @@
 	{/if}
 
 	<footer>
-		<ReactButton subject="post" id={post.id} bind:mine={post.my_reaction} bind:counts={post.reactions} />
-		<button class="btn ghost" onclick={() => (showComments = !showComments)} aria-expanded={showComments}>
-			<MessageCircle size={18} /> {m.comment()}
+		<ReactButton
+			bind:this={react}
+			subject="post"
+			id={post.id}
+			bind:mine={post.my_reaction}
+			bind:counts={post.reactions}
+		/>
+		<button class="act" onclick={() => (showComments = !showComments)} aria-expanded={showComments}>
+			<MessageCircle size={18} /> <span>{m.comment()}</span>
 		</button>
 		{#if post.shareable}
-			<button class="btn ghost" onclick={() => (sharing = true)}><Repeat2 size={18} /> {m.share()}</button>
+			<button class="act" onclick={() => (sharing = true)}><Repeat2 size={18} /> <span>{m.share()}</span></button>
 		{/if}
 	</footer>
 
 	{#if showComments}
-		<Comments postId={post.id} {me} postAuthor={post.author.id} oncount={(n) => (post.comment_count = n)} />
-	{/if}
-	{#if error}
-		<p class="error pad">{error}</p>
+		<div transition:slide>
+			<Comments postId={post.id} {me} postAuthor={post.author.id} oncount={(n) => (post.comment_count = n)} />
+		</div>
 	{/if}
 </article>
 
 <Dialog bind:open={sharing} title={m.share_title()}>
-	{#if shared}
-		<p>{m.shared_done()}</p>
-	{:else}
-		<form class="stack" onsubmit={share}>
-			<textarea bind:value={shareNote} placeholder={m.share_note()} aria-label={m.share_note()}></textarea>
-			<div class="row" style="justify-content: flex-end;">
-				<button type="button" class="btn ghost" onclick={() => (sharing = false)}>{m.cancel()}</button>
-				<button class="btn primary">{m.share()}</button>
-			</div>
-		</form>
-	{/if}
+	<form id="share-{post.id}" onsubmit={share}>
+		<textarea bind:value={shareNote} placeholder={m.share_note()} aria-label={m.share_note()}></textarea>
+	</form>
+	{#snippet footer()}
+		<Button variant="ghost" onclick={() => (sharing = false)}>{m.cancel()}</Button>
+		<Button variant="primary" type="submit" form="share-{post.id}" loading={sharingBusy}>{m.share()}</Button>
+	{/snippet}
 </Dialog>
+
+<Dialog bind:open={confirmDelete} title={m.delete()}>
+	<p>{m.confirm_delete()}</p>
+	{#snippet footer()}
+		<Button variant="ghost" onclick={() => (confirmDelete = false)}>{m.cancel()}</Button>
+		<Button variant="danger" loading={deleting} onclick={remove}><Trash2 size={16} /> {m.delete()}</Button>
+	{/snippet}
+</Dialog>
+
 <ReportDialog bind:open={reporting} subjectType="post" subjectId={post.id} />
 
 <style>
 	.post {
-		overflow: visible;
+		border: 1px solid var(--border);
+		border-radius: var(--r-md);
+		background: var(--surface);
 	}
 	header {
 		display: flex;
 		align-items: center;
 		gap: var(--s3);
-		padding: var(--s4) var(--s4) var(--s3);
+		padding: var(--s4) var(--s3) var(--s3) var(--s5);
 	}
 	.who {
 		flex: 1;
 		min-width: 0;
 		line-height: 1.3;
 	}
+	.line {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 4px;
+	}
 	.name {
+		font-weight: 680;
+		text-decoration: none;
+	}
+	.name:hover,
+	.target a:hover {
+		text-decoration: underline;
+	}
+	.target {
+		color: var(--text-3);
+		font-size: var(--fs-sm);
+	}
+	.target a {
+		color: var(--text);
 		font-weight: 600;
 		text-decoration: none;
 	}
-	.who a:hover {
-		text-decoration: underline;
-	}
 	.time {
+		color: var(--text-3);
+		font-size: var(--fs-xs);
 		text-decoration: none;
 	}
-	.body {
-		padding: 0 var(--s4) var(--s3);
+	.time:hover {
+		color: var(--text-2);
 	}
 	.text {
+		padding: 0 var(--s5) var(--s3);
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;
 	}
 	.big {
-		font-size: 20px;
+		font-size: var(--fs-xl);
 		line-height: 1.35;
+		letter-spacing: -0.015em;
+	}
+	.edit {
+		display: flex;
+		flex-direction: column;
+		gap: var(--s2);
+		padding: 0 var(--s5) var(--s3);
+	}
+	.acts {
+		display: flex;
+		justify-content: flex-end;
+		gap: var(--s2);
 	}
 	.media {
-		padding: 0 var(--s4) var(--s3);
+		padding: 0 var(--s3) var(--s3);
 	}
 	.shared {
 		display: flex;
 		flex-direction: column;
 		gap: var(--s2);
-		margin: 0 var(--s4) var(--s3);
-		padding: var(--s3);
-		border: 1px solid var(--line);
+		margin: 0 var(--s5) var(--s3);
+		padding: var(--s3) var(--s4);
+		border: 1px solid var(--border);
+		border-left: 3px solid var(--brand);
 		border-radius: var(--r-sm);
 		text-decoration: none;
-		overflow: hidden;
+		transition: background-color var(--t-fast) var(--ease-out);
+	}
+	.shared:hover {
+		background: var(--surface-2);
+	}
+	.shared .text {
+		padding: 0;
+	}
+	.shared-who {
+		display: flex;
+		align-items: center;
+		gap: var(--s2);
+		font-size: var(--fs-sm);
 	}
 	.stats {
-		padding: var(--s1) var(--s4) var(--s2);
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--s3);
+		padding: var(--s1) var(--s5) var(--s2);
+		color: var(--text-3);
+		font-size: var(--fs-xs);
+	}
+	.rx {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+	}
+	.glyphs {
+		display: flex;
+	}
+	.glyphs span {
+		display: grid;
+		place-items: center;
+		width: 22px;
+		height: 22px;
+		margin-left: -5px;
+		border: 2px solid var(--surface);
+		border-radius: 50%;
+		background: var(--surface-2);
+		font-size: 12px;
+	}
+	.glyphs span:first-child {
+		margin-left: 0;
+	}
+	.num {
+		font-variant-numeric: tabular-nums;
+	}
+	.counts {
+		display: flex;
+		gap: var(--s3);
 	}
 	.plain {
 		padding: 0;
@@ -250,17 +396,55 @@
 		cursor: pointer;
 	}
 	.plain:hover {
+		color: var(--text);
 		text-decoration: underline;
 	}
 	footer {
-		display: flex;
+		display: grid;
+		grid-auto-columns: 1fr;
+		grid-auto-flow: column;
 		gap: var(--s1);
-		margin: 0 var(--s4);
-		padding: var(--s2) 0;
-		border-top: 1px solid var(--line);
+		margin: 0 var(--s3);
+		padding: var(--s1) 0;
+		border-top: 1px solid var(--border);
 	}
-	footer :global(.btn) {
-		color: var(--ink-2);
-		font-weight: 500;
+	footer > :global(.wrap) {
+		display: grid;
+	}
+	.act {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: var(--s2);
+		height: 40px;
+		border: 0;
+		border-radius: var(--r-sm);
+		background: none;
+		color: var(--text-2);
+		font: 600 var(--fs-sm) var(--font);
+		cursor: pointer;
+		transition:
+			background-color var(--t-fast) var(--ease-out),
+			color var(--t-fast) var(--ease-out),
+			transform var(--t-fast) var(--ease-out);
+	}
+	.act:hover {
+		background: var(--surface-2);
+		color: var(--text);
+	}
+	.act:active {
+		transform: scale(0.95);
+	}
+	.act[aria-expanded="true"] {
+		color: var(--brand);
+	}
+	@media (max-width: 420px) {
+		header {
+			padding-left: var(--s4);
+		}
+		.text,
+		.stats {
+			padding-inline: var(--s4);
+		}
 	}
 </style>

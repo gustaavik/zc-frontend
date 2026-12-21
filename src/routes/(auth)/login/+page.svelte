@@ -4,6 +4,7 @@
 	import { api, ApiError, errorText } from '#lib/api.ts';
 	import OAuthButtons from '#lib/components/OAuthButtons.svelte';
 	import { m } from '#lib/paraglide/messages.js';
+	import { Button, Field, Notice } from '#lib/ui/index.ts';
 
 	let email = $state('');
 	let password = $state('');
@@ -22,7 +23,6 @@
 			goto(next?.startsWith('/') && !next.startsWith('//') ? next : '/');
 		} catch (err) {
 			error = errorText(err);
-		} finally {
 			busy = false;
 		}
 	}
@@ -30,15 +30,25 @@
 
 <svelte:head><title>{m.login()} · Zencial</title></svelte:head>
 
-<form class="stack" onsubmit={submit}>
+<form onsubmit={submit}>
 	<h1>{m.login()}</h1>
 	<OAuthButtons next={page.url.searchParams.get('next') ?? '/'} />
-	<label>{m.email()}<input type="email" bind:value={email} required autocomplete="email"></label>
-	<label>{m.password()}<input type="password" bind:value={password} required autocomplete="current-password"></label>
+	<Field label={m.email()}>
+		{#snippet children(a)}
+			<input {...a} type="email" bind:value={email} required autocomplete="email">
+		{/snippet}
+	</Field>
+	<Field label={m.password()}>
+		{#snippet children(a)}
+			<input {...a} type="password" bind:value={password} required autocomplete="current-password">
+		{/snippet}
+	</Field>
 	{#if error}
-		<p class="error" role="alert">{error}</p>
+		<Notice tone="error">{error}</Notice>
 	{/if}
-	<button class="btn primary" disabled={busy}>{m.login()}</button>
-	<p class="small"><a href="/forgot">{m.forgot()}</a></p>
-	<p class="small muted">{m.no_account()} <a href="/signup">{m.signup()}</a></p>
+	<Button variant="primary" full loading={busy}>{m.login()}</Button>
+	<p class="links">
+		<a href="/forgot">{m.forgot()}</a>
+		<span>{m.no_account()} <a href="/signup">{m.signup()}</a></span>
+	</p>
 </form>

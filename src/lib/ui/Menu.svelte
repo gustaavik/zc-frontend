@@ -1,72 +1,153 @@
-<!-- A "⋮" button (or your own `trigger` content) with a dropdown. Children are the items: use <button role="menuitem">. Closes on pick, Escape or outside click. -->
+<!-- A "⋯" button (or your own `trigger` content) with a dropdown. Children are the items: <button role="menuitem"> or <a role="menuitem">.
+     Closes on pick, Escape or outside click; arrow keys move between items; focus returns to the trigger. -->
 <script lang="ts">
-	import { EllipsisVertical } from '@lucide/svelte';
+	import { Ellipsis } from '@lucide/svelte';
 	import type { Snippet } from 'svelte';
+	import { pop } from '#lib/motion.ts';
 
-	let { label, trigger, children }: { label: string; trigger?: Snippet; children: Snippet } = $props();
+	let {
+		label,
+		trigger,
+		align = 'end',
+		children
+	}: { label: string; trigger?: Snippet; align?: 'start' | 'end'; children: Snippet } = $props();
 	let open = $state(false);
-	let el: HTMLDivElement;
+	let wrap: HTMLDivElement;
+	let btn: HTMLButtonElement;
+	let list = $state<HTMLDivElement>();
+
+	const items = () => [...(list?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
+
+	function toggle(viaKey = false) {
+		open = !open;
+		if (open && viaKey) requestAnimationFrame(() => items()[0]?.focus());
+	}
+	function close(refocus = true) {
+		if (!open) return;
+		open = false;
+		if (refocus) btn.focus();
+	}
+	function keys(e: KeyboardEvent) {
+		const all = items();
+		const i = all.indexOf(document.activeElement as HTMLElement);
+		if (e.key === 'ArrowDown') all[(i + 1) % all.length]?.focus();
+		else if (e.key === 'ArrowUp') all[(i - 1 + all.length) % all.length]?.focus();
+		else if (e.key === 'Home') all[0]?.focus();
+		else if (e.key === 'End') all.at(-1)?.focus();
+		else if (e.key === 'Tab') return close(false);
+		else return;
+		e.preventDefault();
+	}
 </script>
 
 <svelte:window
-	onclick={(e) => open && !el.contains(e.target as Node) && (open = false)}
-	onkeydown={(e) => e.key === 'Escape' && (open = false)}
+	onpointerdown={(e) => open && !wrap.contains(e.target as Node) && close(false)}
+	onkeydown={(e) => e.key === 'Escape' && close()}
 />
 
-<div class="menu-wrap" bind:this={el}>
+<div class="ui-menu" bind:this={wrap}>
 	<button
-		class={['btn ghost', !trigger && 'icon round']}
+		bind:this={btn}
+		type="button"
+		class={['trigger', !trigger && 'dots']}
 		aria-label={label}
 		aria-haspopup="menu"
 		aria-expanded={open}
-		onclick={() => (open = !open)}
+		onclick={(e) => toggle(e.detail === 0)}
 	>
 		{#if trigger}
 			{@render trigger()}
 		{:else}
-			<EllipsisVertical size={18} />
+			<Ellipsis size={20} />
 		{/if}
 	</button>
 	{#if open}
 		<!-- svelte-ignore a11y_click_events_have_key_events -->
-		<div class="menu card" role="menu" tabindex="-1" onclick={() => (open = false)}>
+		<div
+			class={['list', align]}
+			role="menu"
+			tabindex="-1"
+			bind:this={list}
+			onclick={() => close()}
+			onkeydown={keys}
+			transition:pop
+		>
 			{@render children()}
 		</div>
 	{/if}
 </div>
 
 <style>
-	.menu-wrap {
+	.ui-menu {
 		position: relative;
 	}
-	.menu {
-		position: absolute;
-		right: 0;
-		top: 100%;
-		z-index: 10;
-		min-width: 160px;
-		padding: var(--s1);
-		box-shadow: 0 8px 24px rgb(16 24 40 / 0.1);
+	.trigger {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--s2);
+		min-height: 40px;
+		padding: 0 var(--s2);
+		border: 0;
+		border-radius: var(--r-pill);
+		background: none;
+		color: var(--text-2);
+		cursor: pointer;
+		transition: background-color var(--t-fast) var(--ease-out);
 	}
-	.menu :global(button),
-	.menu :global(a) {
-		display: block;
+	.trigger:hover,
+	.trigger[aria-expanded="true"] {
+		background: var(--surface-2);
+		color: var(--text);
+	}
+	.dots {
+		justify-content: center;
+		width: 40px;
+		padding: 0;
+	}
+	.list {
+		position: absolute;
+		top: calc(100% + 6px);
+		z-index: var(--z-sheet);
+		min-width: 200px;
+		padding: 6px;
+		border: 1px solid var(--border);
+		border-radius: var(--r-md);
+		background: var(--surface);
+		box-shadow: var(--shadow-pop);
+	}
+	.end {
+		right: 0;
+		transform-origin: top right;
+	}
+	.start {
+		left: 0;
+		transform-origin: top left;
+	}
+	.list :global([role="menuitem"]) {
+		display: flex;
+		align-items: center;
+		gap: var(--s3);
 		width: 100%;
-		padding: var(--s2) var(--s3);
+		min-height: 40px;
+		padding: 0 var(--s3);
 		border: 0;
 		border-radius: var(--r-sm);
 		background: none;
-		color: var(--ink);
-		font: 14px var(--sans);
+		color: var(--text);
+		font: 500 var(--fs-sm) var(--font);
 		text-align: left;
 		text-decoration: none;
 		cursor: pointer;
 	}
-	.menu :global(button:hover),
-	.menu :global(a:hover) {
-		background: var(--sunk);
+	.list :global([role="menuitem"]:hover),
+	.list :global([role="menuitem"]:focus-visible) {
+		outline: none;
+		background: var(--surface-2);
 	}
-	.menu :global(.danger) {
+	.list :global(.danger) {
 		color: var(--danger);
+	}
+	.list :global(hr) {
+		margin: 6px 0;
 	}
 </style>

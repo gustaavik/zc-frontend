@@ -1,15 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
 	<title>Zencial</title>
 	<!-- Two people (dots) joined by the line of a z -->
-	<rect width="32" height="32" rx="8" fill="#a63d22" />
+	<rect width="32" height="32" rx="9" fill="#0f6e5c" />
 	<path
 		d="M10 10H22L10 22H22"
 		fill="none"
-		stroke="#fffdf8"
+		stroke="#fff"
 		stroke-width="3.4"
 		stroke-linecap="round"
 		stroke-linejoin="round"
 	/>
-	<circle cx="10" cy="10" r="3.6" fill="#fffdf8" />
-	<circle cx="22" cy="22" r="3.6" fill="#fffdf8" />
+	<circle cx="10" cy="10" r="3.6" fill="#fff" />
+	<circle cx="22" cy="22" r="3.6" fill="#fff" />
 </svg>

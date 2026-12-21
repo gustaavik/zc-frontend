@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { api, errorText } from '#lib/api.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import Dialog from './Dialog.svelte';
+	import { toast } from '#lib/toasts.svelte.ts';
+	import { Button, Dialog, Field } from '#lib/ui/index.ts';
 
 	let {
 		open = $bindable(false),
@@ -9,43 +10,37 @@
 		subjectId
 	}: { open: boolean; subjectType: string; subjectId: string } = $props();
 	let reason = $state('');
-	let done = $state(false);
+	let busy = $state(false);
 	let error = $state('');
+	const formId = $props.id();
 
 	async function submit(e: SubmitEvent) {
 		e.preventDefault();
+		busy = true;
+		error = '';
 		try {
 			await api('/reports', { method: 'POST', body: { subject_type: subjectType, subject_id: subjectId, reason } });
-			done = true;
+			open = false;
+			reason = '';
+			toast(m.report_sent());
 		} catch (err) {
 			error = errorText(err);
+		} finally {
+			busy = false;
 		}
 	}
 </script>
 
 <Dialog bind:open title={m.report_title()}>
-	{#if done}
-		<p>{m.report_sent()}</p>
-		<div class="row end">
-			<button class="btn" onclick={() => ((open = false), (done = false), (reason = ''))}>{m.ok()}</button>
-		</div>
-	{:else}
-		<form class="stack" onsubmit={submit}>
-			<label>{m.report_reason()}<textarea bind:value={reason} required maxlength="1000"></textarea></label>
-			{#if error}
-				<p class="error">{error}</p>
-			{/if}
-			<div class="row end">
-				<button type="button" class="btn ghost" onclick={() => (open = false)}>{m.cancel()}</button>
-				<button class="btn primary">{m.send()}</button>
-			</div>
-		</form>
-	{/if}
+	<form id={formId} onsubmit={submit}>
+		<Field label={m.report_reason()} {error}>
+			{#snippet children(a)}
+				<textarea {...a} bind:value={reason} required maxlength="1000"></textarea>
+			{/snippet}
+		</Field>
+	</form>
+	{#snippet footer()}
+		<Button variant="ghost" onclick={() => (open = false)}>{m.cancel()}</Button>
+		<Button variant="primary" type="submit" form={formId} loading={busy}>{m.send()}</Button>
+	{/snippet}
 </Dialog>
-
-<style>
-	.end {
-		justify-content: flex-end;
-		margin-top: var(--s4);
-	}
-</style>

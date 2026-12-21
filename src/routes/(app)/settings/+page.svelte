@@ -1,17 +1,29 @@
 <script lang="ts">
-	import { untrack } from 'svelte';
+	import {
+		Bell,
+		Check,
+		CreditCard,
+		Download,
+		Globe,
+		KeyRound,
+		LogOut,
+		Shield,
+		Trash2,
+		User,
+		Users
+	} from '@lucide/svelte';
+	import { onMount, untrack } from 'svelte';
 	import { invalidateAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import { forget } from '#lib/e2e.svelte.ts';
-	import { api, errorText } from '#lib/api.ts';
+	import { api, ApiError, errorText } from '#lib/api.ts';
 	import ImageField from '#lib/components/ImageField.svelte';
+	import Verified from '#lib/components/Verified.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { setLocale } from '#lib/paraglide/runtime.js';
-	import { Check } from '@lucide/svelte';
-	import { onMount } from 'svelte';
-	import Verified from '#lib/components/Verified.svelte';
 	import { disablePush, enablePush, pushEnabled, pushSupported } from '#lib/push.ts';
-	import { ApiError } from '#lib/api.ts';
+	import { toast } from '#lib/toasts.svelte.ts';
+	import { Button, Card, Dialog, Field, Notice, Switch, Tabs } from '#lib/ui/index.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -25,18 +37,23 @@
 			cover_id: data.me.cover_id
 		}))
 	);
-	let saved = $state(false);
+	let saving = $state(false);
 	let error = $state('');
 	let resetSent = $state(false);
+	let resetting = $state(false);
 	let confirmHandle = $state('');
+	let deleteOpen = $state(false);
+	let deleting = $state(false);
+	let deleteError = $state('');
 
 	let providers = $state<string[]>([]);
 	let push = $state<'unsupported' | 'on' | 'off' | 'denied'>('off');
 	let payout = $state<{ connected: boolean; payouts_enabled: boolean } | null>(null);
+	let onboarding = $state(false);
 	const oauthError = page.url.searchParams.get('error');
 
 	onMount(async () => {
-		providers = await api<string[]>('/auth/providers');
+		providers = await api<string[]>('/auth/providers').catch(() => []);
 		push = !pushSupported()
 			? 'unsupported'
 			: Notification.permission === 'denied'
@@ -47,8 +64,8 @@
 		payout = await api<{ connected: boolean; payouts_enabled: boolean }>('/payments/status').catch(() => null);
 	});
 
-	async function togglePush() {
-		if (push === 'on') {
+	async function togglePush(on: boolean) {
+		if (!on) {
 			await disablePush();
 			push = 'off';
 		} else {
@@ -57,19 +74,27 @@
 	}
 
 	async function onboard() {
-		location.href = (await api<{ url: string }>('/payments/onboard', { method: 'POST' })).url;
+		onboarding = true;
+		try {
+			location.href = (await api<{ url: string }>('/payments/onboard', { method: 'POST' })).url;
+		} catch (err) {
+			toast(errorText(err), { tone: 'error' });
+			onboarding = false;
+		}
 	}
 
 	async function save(e: SubmitEvent) {
 		e.preventDefault();
 		error = '';
-		saved = false;
+		saving = true;
 		try {
 			await api('/me', { method: 'PATCH', body: { ...f, avatar_id: f.avatar_id ?? '', cover_id: f.cover_id ?? '' } });
 			await invalidateAll();
-			saved = true;
+			toast(m.saved());
 		} catch (err) {
 			error = errorText(err);
+		} finally {
+			saving = false;
 		}
 	}
 
@@ -79,180 +104,384 @@
 	}
 
 	async function resetPassword() {
-		await api('/auth/reset/request', { method: 'POST', body: { email: me.email } });
-		resetSent = true;
+		resetting = true;
+		try {
+			await api('/auth/reset/request', { method: 'POST', body: { email: me.email } });
+			resetSent = true;
+		} catch (err) {
+			toast(errorText(err), { tone: 'error' });
+		} finally {
+			resetting = false;
+		}
 	}
 
 	async function deleteAccount() {
+		deleting = true;
+		deleteError = '';
 		try {
 			await api('/me', { method: 'DELETE', body: { handle: confirmHandle } });
 			location.href = '/login';
 		} catch (err) {
-			error = errorText(err);
+			deleteError = errorText(err);
+			deleting = false;
 		}
+	}
+
+	async function logout() {
+		await api('/auth/logout', { method: 'POST' });
+		forget();
+		location.href = '/login';
+	}
+
+	const sections = $derived([
+		{ id: 'profile', label: m.profile_section(), icon: User },
+		...(providers.includes('mitid') ? [{ id: 'mitid', label: 'MitID', icon: Shield }] : []),
+		{ id: 'push', label: m.push_title(), icon: Bell },
+		...(payout ? [{ id: 'payments', label: m.payments_section(), icon: CreditCard }] : []),
+		{ id: 'language', label: m.language(), icon: Globe },
+		{ id: 'account', label: m.account_section(), icon: KeyRound },
+		{ id: 'data', label: m.privacy_section(), icon: Download }
+	]);
+
+	// The sub-nav follows the section in view
+	let current = $state('profile');
+	function spy(node: HTMLElement) {
+		const io = new IntersectionObserver(
+			(entries) => {
+				for (const e of entries) if (e.isIntersecting) current = e.target.id;
+			},
+			{ rootMargin: '-30% 0px -60% 0px' }
+		);
+		const watch = () => node.querySelectorAll('section[id]').forEach((s) => io.observe(s));
+		watch();
+		const mo = new MutationObserver(watch);
+		mo.observe(node, { childList: true });
+		return () => {
+			io.disconnect();
+			mo.disconnect();
+		};
 	}
 </script>
 
 <svelte:head><title>{m.settings_title()} · Zencial</title></svelte:head>
 
-<div class="page-head"><h1>{m.settings_title()}</h1></div>
+<div class="settings wide-page">
+	<aside class="subnav">
+		<h1>{m.settings_title()}</h1>
+		<nav aria-label={m.settings_title()}>
+			{#each sections as s (s.id)}
+				<a href="#{s.id}" aria-current={current === s.id ? 'true' : undefined}><s.icon size={18} /> {s.label}</a>
+			{/each}
+		</nav>
+	</aside>
 
-<div class="stack">
-	<form class="card pad stack" onsubmit={save}>
-		<h2>{m.profile_section()}</h2>
-		<ImageField bind:value={f.cover_id} label={m.cover()} wide />
-		<ImageField bind:value={f.avatar_id} label={m.avatar()} />
-		<label>{m.display_name()}<input bind:value={f.display_name} required maxlength="80"></label>
-		<label>{m.bio()}<textarea bind:value={f.bio} maxlength="500"></textarea></label>
-		<label>{m.location()}<input bind:value={f.location} maxlength="80"></label>
-		{#if error}
-			<p class="error">{error}</p>
+	<div class="sections" {@attach spy}>
+		{#if page.url.searchParams.get('welcome')}
+			<Notice>
+				{m.edit_profile()}
+				{#snippet action()}
+					<Button size="sm" variant="primary" href="/friends"><Users size={14} /> {m.find_people()}</Button>
+				{/snippet}
+			</Notice>
 		{/if}
-		<div class="row">
-			<button class="btn primary">{m.save()}</button>
-			{#if saved}
-				<span class="small muted">{m.saved()}</span>
-			{/if}
-			{#if page.url.searchParams.get('welcome')}
-				<a class="btn ghost" href="/friends">{m.find_people()} →</a>
-			{/if}
-		</div>
-	</form>
+		{#if oauthError}
+			<Notice tone="error">{errorText(new ApiError(400, oauthError))}</Notice>
+		{/if}
 
-	{#if oauthError}
-		<p class="card pad error">{errorText(new ApiError(400, oauthError))}</p>
-	{/if}
+		<section id="profile">
+			<Card title={m.profile_section()}>
+				<form class="form" onsubmit={save}>
+					<ImageField bind:value={f.cover_id} label={m.cover()} wide />
+					<ImageField bind:value={f.avatar_id} label={m.avatar()} />
+					<Field label={m.display_name()}>
+						{#snippet children(a)}
+							<input {...a} bind:value={f.display_name} required maxlength="80">
+						{/snippet}
+					</Field>
+					<Field label={m.bio()}>
+						{#snippet children(a)}
+							<textarea {...a} bind:value={f.bio} maxlength="500"></textarea>
+						{/snippet}
+					</Field>
+					<Field label={m.location()}>
+						{#snippet children(a)}
+							<input {...a} bind:value={f.location} maxlength="80">
+						{/snippet}
+					</Field>
+					{#if error}
+						<Notice tone="error">{error}</Notice>
+					{/if}
+					<div class="acts">
+						<Button variant="ghost" href="/u/{me.handle}">{m.nav_profile()}</Button>
+						<Button variant="primary" loading={saving}>{m.save()}</Button>
+					</div>
+				</form>
+			</Card>
+		</section>
 
-	{#if providers.includes('mitid')}
-		<section class="card pad stack">
-			<h2>MitID</h2>
-			{#if me.verified}
-				<p class="row"><Verified size={18} /> {m.verified_done()}</p>
-			{:else}
-				<p class="muted">{m.verify_hint()}</p>
-				<div>
-					<a class="btn primary" href="/api/auth/oauth/mitid?next=/settings" data-sveltekit-reload
-						>{m.verify_mitid()}</a
+		{#if providers.includes('mitid')}
+			<section id="mitid">
+				<Card title="MitID">
+					{#if me.verified}
+						<p class="ok"><Verified size={18} /> {m.verified_done()}</p>
+					{:else}
+						<p class="muted">{m.verify_hint()}</p>
+						<div class="acts start">
+							<Button variant="primary" href="/api/auth/oauth/mitid?next=/settings" data-sveltekit-reload
+								>{m.verify_mitid()}</Button
+							>
+						</div>
+					{/if}
+				</Card>
+			</section>
+		{/if}
+
+		<section id="push">
+			<Card title={m.push_title()}>
+				{#if push === 'unsupported'}
+					<p class="muted">{m.push_unsupported()}</p>
+				{:else if push === 'denied'}
+					<p class="muted">{m.push_denied()}</p>
+				{:else}
+					<Switch label={m.push_title()} hint={m.push_hint()} checked={push === 'on'} onchange={togglePush} />
+				{/if}
+			</Card>
+		</section>
+
+		{#if payout}
+			<section id="payments">
+				<Card title={m.payments_section()}>
+					{#if payout.payouts_enabled}
+						<p class="ok"><Check size={18} /> {m.payments_ready()}</p>
+					{:else}
+						<p class="muted">{m.payments_hint()}</p>
+						<div class="acts start">
+							<Button variant="primary" loading={onboarding} onclick={onboard}>
+								{payout.connected ? m.payments_continue() : m.payments_connect()}
+							</Button>
+						</div>
+					{/if}
+					<div class="acts start">
+						<Button variant="ghost" size="sm" href="/marketplace/orders">{m.orders_title()}</Button>
+					</div>
+				</Card>
+			</section>
+		{/if}
+
+		<section id="language">
+			<Card title={m.language()}>
+				<Tabs
+					variant="pill"
+					onselect={(k) => language(k as 'da' | 'en')}
+					items={[
+						{ key: 'da', label: 'Dansk', current: me.locale === 'da' },
+						{ key: 'en', label: 'English', current: me.locale === 'en' }
+					]}
+				/>
+			</Card>
+		</section>
+
+		<section id="account">
+			<Card title={m.account_section()}>
+				<dl class="facts">
+					<dt>{m.email()}</dt>
+					<dd>{me.email}</dd>
+					<dt>{m.handle()}</dt>
+					<dd>@{me.handle}</dd>
+				</dl>
+				<div class="row-item">
+					<div>
+						<strong>{m.change_password()}</strong>
+						<p class="muted">{resetSent ? m.forgot_sent() : m.change_password_hint({ email: me.email })}</p>
+					</div>
+					<Button loading={resetting} disabled={resetSent} onclick={resetPassword}>
+						{#if resetSent}
+							<Check size={16} />
+						{/if}{m.change_password()}
+					</Button>
+				</div>
+				{#if providers.some((p) => p !== 'mitid')}
+					<div class="row-item">
+						<div><strong>{m.linked_accounts()}</strong></div>
+						<div class="acts">
+							{#each providers.filter((p) => p !== 'mitid') as p (p)}
+								{#if me.providers.includes(p)}
+									<Button variant="soft" disabled><Check size={16} /> {p === 'google' ? 'Google' : 'Apple'}</Button>
+								{:else}
+									<Button href="/api/auth/oauth/{p}?next=/settings" data-sveltekit-reload
+										>{p === 'google' ? m.link_google() : m.link_apple()}</Button
+									>
+								{/if}
+							{/each}
+						</div>
+					</div>
+				{/if}
+			</Card>
+		</section>
+
+		<section id="data">
+			<Card title={m.privacy_section()}>
+				<div class="row-item">
+					<div>
+						<strong>{m.export_data()}</strong>
+						<p class="muted">{m.export_hint()}</p>
+					</div>
+					<Button href="/api/me/export" download><Download size={16} /> {m.export_data()}</Button>
+				</div>
+				<div class="row-item danger-zone">
+					<div>
+						<strong>{m.delete_account()}</strong>
+						<p class="muted">{m.delete_account_hint()}</p>
+					</div>
+					<Button variant="danger" onclick={() => (deleteOpen = true)}
+						><Trash2 size={16} /> {m.delete_account()}</Button
 					>
 				</div>
-			{/if}
+			</Card>
 		</section>
-	{/if}
 
-	<section class="card pad stack">
-		<h2>{m.push_title()}</h2>
-		{#if push === 'unsupported'}
-			<p class="muted">{m.push_unsupported()}</p>
-		{:else if push === 'denied'}
-			<p class="muted">{m.push_denied()}</p>
-		{:else}
-			<div>
-				<button class={['btn', push === 'off' && 'primary']} onclick={togglePush}>
-					{push === 'on' ? m.push_off() : m.push_on()}
-				</button>
-			</div>
-			<p class="hint">{m.push_hint()}</p>
-		{/if}
-	</section>
-
-	{#if payout}
-		<section class="card pad stack">
-			<h2>{m.payments_section()}</h2>
-			{#if payout.payouts_enabled}
-				<p>{m.payments_ready()}</p>
-			{:else}
-				<p class="muted">{m.payments_hint()}</p>
-				<div>
-					<button class="btn primary" onclick={onboard}>
-						{payout.connected ? m.payments_continue() : m.payments_connect()}
-					</button>
-				</div>
+		<div class="bottom">
+			{#if me.is_admin}
+				<Button variant="ghost" href="/admin"><Shield size={16} /> {m.admin_title()}</Button>
 			{/if}
-			<a class="small" href="/marketplace/orders">{m.orders_title()} →</a>
-		</section>
-	{/if}
-
-	<section class="card pad stack">
-		<h2>{m.language()}</h2>
-		<div class="row">
-			<button class={['btn', me.locale === 'da' && 'primary']} onclick={() => language('da')}>Dansk</button>
-			<button class={['btn', me.locale === 'en' && 'primary']} onclick={() => language('en')}>English</button>
+			<Button variant="danger" onclick={logout}><LogOut size={16} /> {m.logout()}</Button>
 		</div>
-	</section>
-
-	<section class="card pad stack">
-		<h2>{m.account_section()}</h2>
-		<p class="muted">{m.email()}: {me.email}</p>
-		<div>
-			<button class="btn" onclick={resetPassword} disabled={resetSent}>{m.change_password()}</button>
-			<p class="hint">{resetSent ? m.forgot_sent() : m.change_password_hint({ email: me.email })}</p>
-		</div>
-		{#if providers.some((p) => p !== 'mitid')}
-			<h3>{m.linked_accounts()}</h3>
-			<div class="row">
-				{#each providers.filter((p) => p !== 'mitid') as p (p)}
-					{#if me.providers.includes(p)}
-						<span class="btn" aria-disabled="true"><Check size={16} /> {p === 'google' ? 'Google' : 'Apple'}</span>
-					{:else}
-						<a class="btn" href="/api/auth/oauth/{p}?next=/settings" data-sveltekit-reload
-							>{p === 'google' ? m.link_google() : m.link_apple()}</a
-						>
-					{/if}
-				{/each}
-			</div>
-		{/if}
-	</section>
-
-	<section class="card pad stack">
-		<h2>{m.privacy_section()}</h2>
-		<div>
-			<a class="btn" href="/api/me/export" download>{m.export_data()}</a>
-			<p class="hint">{m.export_hint()}</p>
-		</div>
-		<details>
-			<summary class="danger-text">{m.delete_account()}</summary>
-			<div class="stack del">
-				<p class="small">{m.delete_account_hint()}</p>
-				<label>{m.delete_account_confirm()}<input bind:value={confirmHandle} autocomplete="off"></label>
-				<div>
-					<button class="btn danger" disabled={confirmHandle !== me.handle} onclick={deleteAccount}>
-						{m.delete_account()}
-					</button>
-				</div>
-			</div>
-		</details>
-	</section>
-
-	{#if me.is_admin}
-		<a class="btn ghost logout" href="/admin">{m.admin_title()}</a>
-	{/if}
-	<button
-		class="btn ghost logout"
-		onclick={async () => {
-			await api('/auth/logout', { method: 'POST' });
-			forget();
-			location.href = '/login';
-		}}
-	>
-		{m.logout()}
-	</button>
+	</div>
 </div>
 
+<Dialog bind:open={deleteOpen} title={m.delete_account()}>
+	<p>{m.delete_account_hint()}</p>
+	<Field label={m.delete_account_confirm()} hint="@{me.handle}" error={deleteError}>
+		{#snippet children(a)}
+			<input {...a} bind:value={confirmHandle} autocomplete="off" placeholder={me.handle}>
+		{/snippet}
+	</Field>
+	{#snippet footer()}
+		<Button variant="ghost" onclick={() => (deleteOpen = false)}>{m.cancel()}</Button>
+		<Button variant="danger" loading={deleting} disabled={confirmHandle !== me.handle} onclick={deleteAccount}>
+			<Trash2 size={16} /> {m.delete_account()}
+		</Button>
+	{/snippet}
+</Dialog>
+
 <style>
-	.hint {
-		margin-top: var(--s2);
+	.settings {
+		display: grid;
+		gap: var(--s5);
 	}
-	summary {
-		cursor: pointer;
-		font-weight: 500;
+	.subnav h1 {
+		margin-bottom: var(--s4);
 	}
-	.danger-text {
+	.subnav nav {
+		display: none;
+	}
+	.sections {
+		display: flex;
+		flex-direction: column;
+		gap: var(--s4);
+		min-width: 0;
+	}
+	section {
+		scroll-margin-top: calc(var(--topbar) + var(--s6));
+	}
+	.form {
+		display: flex;
+		flex-direction: column;
+		gap: var(--s5);
+	}
+	.acts {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: flex-end;
+		gap: var(--s2);
+	}
+	.acts.start {
+		justify-content: flex-start;
+		margin-top: var(--s4);
+	}
+	.muted {
+		color: var(--text-3);
+		font-size: var(--fs-sm);
+	}
+	.ok {
+		display: flex;
+		align-items: center;
+		gap: var(--s2);
+		color: var(--success);
+		font-weight: 600;
+	}
+	.facts {
+		display: grid;
+		grid-template-columns: auto 1fr;
+		gap: var(--s2) var(--s5);
+		margin: 0 0 var(--s2);
+		font-size: var(--fs-sm);
+	}
+	.facts dt {
+		color: var(--text-3);
+	}
+	.facts dd {
+		margin: 0;
+		font-weight: 550;
+	}
+	.row-item {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--s3) var(--s5);
+		padding: var(--s4) 0;
+		border-top: 1px solid var(--border);
+	}
+	.row-item > div:first-child {
+		flex: 1 1 260px;
+	}
+	.danger-zone strong {
 		color: var(--danger);
 	}
-	.del {
-		margin-top: var(--s3);
+	.bottom {
+		display: flex;
+		justify-content: flex-end;
+		gap: var(--s2);
 	}
-	.logout {
-		align-self: start;
+
+	@media (min-width: 1000px) {
+		.settings {
+			grid-template-columns: 220px minmax(0, 720px);
+			align-items: start;
+		}
+		.subnav {
+			position: sticky;
+			top: calc(var(--topbar) + var(--s6));
+		}
+		.subnav nav {
+			display: flex;
+			flex-direction: column;
+			gap: 2px;
+		}
+		.subnav a {
+			display: flex;
+			align-items: center;
+			gap: var(--s3);
+			min-height: 40px;
+			padding: var(--s2) var(--s3);
+			line-height: 1.3;
+			border-radius: var(--r-sm);
+			color: var(--text-2);
+			font-size: var(--fs-sm);
+			font-weight: 550;
+			text-decoration: none;
+			transition:
+				background-color var(--t-base) var(--ease-out),
+				color var(--t-base) var(--ease-out);
+		}
+		.subnav a:hover {
+			background: var(--surface-2);
+		}
+		.subnav a[aria-current="true"] {
+			background: var(--brand-soft);
+			color: var(--brand);
+			font-weight: 650;
+		}
 	}
 </style>
