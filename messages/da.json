@@ -368,5 +368,9 @@
 	"prev_photo": "Forrige billede",
 	"next_photo": "Næste billede",
 	"pick_conversation": "Vælg en samtale for at læse den her.",
-	"not_sent": "Ikke sendt"
+	"not_sent": "Ikke sendt",
+	"filter_all": "Alle",
+	"filter_unread": "Ulæste",
+	"filter_requests": "Anmodninger",
+	"declined": "Afvist"
 }

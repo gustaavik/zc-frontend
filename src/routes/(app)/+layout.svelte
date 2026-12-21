@@ -2,6 +2,7 @@
 	import { api, errorText, mediaUrl } from '#lib/api.ts';
 	import Logo from '#lib/components/Logo.svelte';
 	import Rail from '#lib/components/Rail.svelte';
+	import NotificationBell from '#lib/components/NotificationBell.svelte';
 	import Verified from '#lib/components/Verified.svelte';
 	import { forget } from '#lib/e2e.svelte.ts';
 	import { reduced } from '#lib/motion.ts';
@@ -123,8 +124,7 @@
 		{ href: '/', label: m.nav_feed(), icon: House },
 		{ href: '/events', label: m.nav_events(), icon: CalendarDays },
 		{ href: '/marketplace', label: m.nav_marketplace(), icon: Store },
-		{ href: '/messages', label: m.nav_messages(), icon: MessageSquare, count: live.messages },
-		{ href: '/notifications', label: m.nav_notifications(), icon: Bell, count: live.notifications }
+		{ href: '/messages', label: m.nav_messages(), icon: MessageSquare, count: live.messages }
 	]);
 	const active = (href: string) => (href === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(href));
 	// Communities left the sidebar (the profile card links to it) but keeps its phone tab
@@ -182,7 +182,7 @@
 				<span class="dot"><Badge count={live.messages} /></span>
 			</a>
 			<a
-				class="iconlink"
+				class="iconlink phone-bell"
 				href="/notifications"
 				aria-label={m.nav_notifications()}
 				aria-current={active('/notifications') ? 'page' : undefined}
@@ -190,6 +190,7 @@
 				<Bell size={20} />
 				<span class="dot"><Badge count={live.notifications} /></span>
 			</a>
+			<div class="desktop-only"><NotificationBell /></div>
 			<div class="me desktop-only">
 				<Menu label={m.nav_profile()}>
 					{#snippet trigger()}
@@ -566,6 +567,9 @@
 		}
 		.desktop-only {
 			display: block;
+		}
+		.phone-bell {
+			display: none;
 		}
 		.shell {
 			display: grid;

@@ -177,7 +177,7 @@
 	:global(:root[data-morph]) .av {
 		view-transition-name: profile-av;
 	}
-	:global(:root[data-morph~='cover']) .cover {
+	:global(:root[data-morph~="cover"]) .cover {
 		view-transition-name: profile-cover;
 	}
 	.arrived .av,

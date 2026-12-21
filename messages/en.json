@@ -368,5 +368,9 @@
 	"prev_photo": "Previous photo",
 	"next_photo": "Next photo",
 	"pick_conversation": "Pick a conversation to read it here.",
-	"not_sent": "Not sent"
+	"not_sent": "Not sent",
+	"filter_all": "All",
+	"filter_unread": "Unread",
+	"filter_requests": "Requests",
+	"declined": "Declined"
 }
