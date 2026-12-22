@@ -60,6 +60,14 @@ export type Post = {
 	share_count: number;
 	shareable: boolean;
 	shared: { id: string; body: string; created_at: string; author: UserRef; media: Media[] } | null;
+	listing: {
+		id: string;
+		title: string;
+		price_minor: number;
+		currency: string;
+		status: Listing['status'];
+		cover_id: string | null;
+	} | null;
 };
 
 export type Comment = {
@@ -116,6 +124,7 @@ export type Listing = {
 	seller: UserRef;
 	media: Media[];
 	buyable: boolean;
+	communities: { id: string; slug: string; name: string }[]; // only filled on the listing page
 };
 
 export type Conversation = {

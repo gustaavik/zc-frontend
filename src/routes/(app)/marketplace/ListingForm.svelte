@@ -6,16 +6,20 @@
 	import { toMinor } from '#lib/format.ts';
 	import { flip, pop } from '#lib/motion.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import type { Listing } from '#lib/types.ts';
-	import { Button, Card, Field, Notice, Skeleton } from '#lib/ui/index.ts';
+	import type { Community, Listing } from '#lib/types.ts';
+	import { Button, Card, Chip, Field, Notice, Skeleton } from '#lib/ui/index.ts';
 
 	let {
 		initial,
+		communities = [],
+		communityId = '',
 		submitLabel,
 		onsubmit,
 		oncancel
 	}: {
 		initial?: Listing;
+		communities?: Community[]; // only when creating: a listing's groups can't change
+		communityId?: string;
 		submitLabel: string;
 		onsubmit: (v: Record<string, unknown>) => Promise<void>;
 		oncancel?: () => void;
@@ -32,6 +36,8 @@
 			location: initial?.location ?? ''
 		}))
 	);
+	let groups = $state<string[]>(untrack(() => (communityId ? [communityId] : [])));
+	const toggle = (id: string) => (groups = groups.includes(id) ? groups.filter((g) => g !== id) : [...groups, id]);
 	let photos = $state<string[]>(untrack(() => initial?.media.map((x) => x.id) ?? []));
 	let uploading = $state(0);
 	let busy = $state(false);
@@ -70,7 +76,7 @@
 		busy = true;
 		try {
 			const { price, ...rest } = f;
-			await onsubmit({ ...rest, price_minor: priceMinor!, media_ids: photos });
+			await onsubmit({ ...rest, price_minor: priceMinor!, media_ids: photos, community_ids: groups });
 		} catch (err) {
 			error = errorText(err);
 		} finally {
@@ -155,6 +161,17 @@
 				<input {...a} bind:value={f.location} maxlength="120">
 			{/snippet}
 		</Field>
+		{#if communities.length}
+			<div class="photos-wrap" role="group" aria-labelledby="listing-groups">
+				<span class="lbl" id="listing-groups">{m.communities_optional()}</span>
+				<div class="chips">
+					{#each communities as c (c.id)}
+						<Chip selected={groups.includes(c.id)} onclick={() => toggle(c.id)}>{c.name}</Chip>
+					{/each}
+				</div>
+				<span class="hint">{m.listing_groups_hint()}</span>
+			</div>
+		{/if}
 		<Field label={m.description()}>
 			{#snippet children(a)}
 				<textarea {...a} bind:value={f.description} rows="5" maxlength="5000"></textarea>
@@ -246,6 +263,11 @@
 	.add:focus-within {
 		border-color: var(--brand);
 		color: var(--brand);
+	}
+	.chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--s2);
 	}
 	.two {
 		display: grid;

@@ -1,9 +1,11 @@
 <script lang="ts">
-	import { Link, MessageCircle, Pencil, Flag, Repeat2, Trash2 } from '@lucide/svelte';
+	import { ImageOff, Link, MessageCircle, Pencil, Flag, Repeat2, Trash2 } from '@lucide/svelte';
 	import { untrack } from 'svelte';
 	import { Tween } from 'svelte/motion';
 	import { cubicOut } from 'svelte/easing';
-	import { api, errorText } from '#lib/api.ts';
+	import { api, errorText, mediaUrl } from '#lib/api.ts';
+	import { statusLabel } from '#lib/categories.ts';
+	import { price } from '#lib/format.ts';
 	import { reduced, slide } from '#lib/motion.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { toast } from '#lib/toasts.svelte.ts';
@@ -185,6 +187,25 @@
 		</a>
 	{/if}
 
+	{#if post.listing}
+		<a class="listing" href="/marketplace/{post.listing.id}">
+			<span class="cover">
+				{#if post.listing.cover_id}
+					<img src={mediaUrl(post.listing.cover_id)} alt="" loading="lazy">
+				{:else}
+					<ImageOff size={24} strokeWidth={1.5} aria-hidden="true" />
+				{/if}
+			</span>
+			<span class="listing-body">
+				<strong>{price(post.listing.price_minor, post.listing.currency)}</strong>
+				<span>{post.listing.title}</span>
+				{#if post.listing.status !== 'active'}
+					<span class="listing-status">{statusLabel(post.listing.status)}</span>
+				{/if}
+			</span>
+		</a>
+	{/if}
+
 	{#if total || post.comment_count || post.share_count}
 		<div class="stats">
 			<span class="rx">
@@ -337,8 +358,47 @@
 		text-decoration: none;
 		transition: background-color var(--t-fast) var(--ease-out);
 	}
-	.shared:hover {
+	.shared:hover,
+	.listing:hover {
 		background: var(--surface-2);
+	}
+	.listing {
+		display: flex;
+		align-items: center;
+		gap: var(--s3);
+		margin: 0 var(--s5) var(--s3);
+		padding: var(--s2);
+		border: 1px solid var(--border);
+		border-radius: var(--r-sm);
+		color: inherit;
+		text-decoration: none;
+		transition: background-color var(--t-fast) var(--ease-out);
+	}
+	.cover {
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: 80px;
+		height: 80px;
+		overflow: hidden;
+		border-radius: var(--r-sm);
+		background: var(--surface-2);
+		color: var(--text-3);
+	}
+	.cover img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+	.listing-body {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		min-width: 0;
+	}
+	.listing-status {
+		color: var(--text-3);
+		font-size: var(--fs-xs);
 	}
 	.shared .text {
 		padding: 0;

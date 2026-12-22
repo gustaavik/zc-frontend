@@ -140,6 +140,8 @@
 	"starts": "Starter",
 	"ends": "Slutter (valgfrit)",
 	"community_optional": "Fællesskab (valgfrit)",
+	"communities_optional": "Fællesskaber (valgfrit)",
+	"listing_groups_hint": "Opslaget vises også i de valgte fællesskaber.",
 	"none": "Intet",
 	"going": "Deltager",
 	"interested": "Interesseret",

@@ -1,11 +1,12 @@
 <script lang="ts">
-	import { CalendarPlus, Globe, Lock, LockKeyhole, Users } from '@lucide/svelte';
+	import { CalendarPlus, Globe, Lock, LockKeyhole, Plus, Users } from '@lucide/svelte';
 	import { untrack } from 'svelte';
 	import { invalidateAll } from '$app/navigation';
 	import { api, errorText, mediaUrl } from '#lib/api.ts';
 	import Composer from '#lib/components/Composer.svelte';
 	import EventRow from '#lib/components/EventRow.svelte';
 	import ImageField from '#lib/components/ImageField.svelte';
+	import ListingCard from '#lib/components/ListingCard.svelte';
 	import PostList from '#lib/components/PostList.svelte';
 	import { fade } from '#lib/motion.ts';
 	import { m } from '#lib/paraglide/messages.js';
@@ -61,6 +62,7 @@
 	const tabs = $derived([
 		['posts', m.posts()],
 		['members', m.members()],
+		['market', m.market_title()],
 		['about', m.about()]
 	]);
 </script>
@@ -194,6 +196,23 @@
 						</li>
 					{/each}
 				</ul>
+			</Card>
+		{:else if data.tab === 'market'}
+			<Card title={m.market_title()}>
+				{#snippet action()}
+					{#if data.member}
+						<Button size="sm" href="/marketplace/new?community={c.id}"><Plus size={14} /> {m.new_listing()}</Button>
+					{/if}
+				{/snippet}
+				{#if data.listings.length}
+					<ul class="grid">
+						{#each data.listings as l (l.id)}
+							<li><ListingCard {l} /></li>
+						{/each}
+					</ul>
+				{:else}
+					<EmptyState compact text={m.nothing_here()} />
+				{/if}
 			</Card>
 		{:else}
 			<Card title={m.events_title()} flush>
@@ -348,6 +367,11 @@
 	}
 	.events {
 		padding-bottom: var(--s2);
+	}
+	.grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+		gap: var(--s3);
 	}
 	.form {
 		display: flex;
