@@ -424,5 +424,17 @@
 	"err_invite_count": "Vælg mellem 1 og 50 personer",
 	"err_event_end_before_start": "Slutningen skal ligge efter starten",
 	"event_invite_only_hint_community": "Kun du og de medlemmer af {name} du inviterer kan se arrangementet",
-	"err_image_too_large": "Billedet har for mange pixels (højst 50 megapixel)"
+	"err_image_too_large": "Billedet har for mange pixels (højst 50 megapixel)",
+	"add_music": "Musik",
+	"search_music": "Søg efter en sang eller kunstner",
+	"music_none": "Ingen sange fundet",
+	"choose_song": "Vælg",
+	"play_song": "Afspil {title}",
+	"pause_song": "Sæt {title} på pause",
+	"remove_music": "Fjern sang",
+	"prev_item": "Forrige",
+	"next_item": "Næste",
+	"media_n": "{n} af {total}",
+	"err_music_invalid": "Den sang kan ikke bruges",
+	"err_query_too_long": "Søgningen er for lang"
 }
