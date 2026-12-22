@@ -124,7 +124,7 @@ export type Listing = {
 	seller: UserRef;
 	media: Media[];
 	buyable: boolean;
-	community_ids: string[];
+	communities: { id: string; slug: string; name: string }[]; // only filled on the listing page
 };
 
 export type Conversation = {

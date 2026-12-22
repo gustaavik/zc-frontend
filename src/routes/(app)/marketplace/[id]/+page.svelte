@@ -8,7 +8,8 @@
 		MessageSquare,
 		Pencil,
 		ShieldCheck,
-		Trash2
+		Trash2,
+		Users
 	} from '@lucide/svelte';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { api, errorText, mediaUrl } from '#lib/api.ts';
@@ -146,6 +147,13 @@
 						<Chip href="/marketplace?category={l.category}">{categoryLabel(l.category)}</Chip>
 						<span class="cond">{conditionLabel(l.condition)}</span>
 					</div>
+					{#if l.communities.length}
+						<div class="tags">
+							{#each l.communities as c (c.id)}
+								<Chip href="/c/{c.slug}"><Users size={14} /> {c.name}</Chip>
+							{/each}
+						</div>
+					{/if}
 					<p class="meta">
 						{#if l.location}
 							<span><MapPin size={14} /> {l.location}</span>
