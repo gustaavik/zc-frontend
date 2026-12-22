@@ -22,11 +22,16 @@
 				MitID (hvis du vælger det): kun at du er bekræftet og en anonym nøgle fra MitID-mægleren. Aldrig dit CPR-nummer.
 			</li>
 			<li>Handler: beløb, status og Stripe-referencer. Kortoplysninger håndteres alene af Stripe.</li>
+			<li>
+				Brug: hvor mange minutter om dagen du er online. Vi bruger det kun til samlede tal for, hvor mange der bruger
+				Zencial og hvor længe, og administratorer ser aldrig tal for den enkelte.
+			</li>
 		</ul>
 		<h2>Hvorfor</h2>
 		<p>
 			For at levere tjenesten (GDPR art. 6, stk. 1, litra b), opfylde bogføringsloven for handler (litra c) og beskytte
-			tjenesten mod misbrug (litra f). Vi bruger ikke dine data til reklamer og sælger dem ikke.
+			tjenesten mod misbrug og forstå, hvordan den bruges, så vi kan forbedre den (litra f). Vi bruger ikke dine data
+			til reklamer og sælger dem ikke.
 		</p>
 		<h2>Cookies</h2>
 		<p>
@@ -53,7 +58,7 @@
 		<p>
 			Dine data gemmes, så længe du har en konto. Sletter du kontoen, fjernes profil, indhold og uploads straks.
 			Handelsoplysninger gemmes i 5 år efter bogføringsloven, uden kobling til din profil. Sikkerhedskopier slettes
-			efter 14 dage, og serverlogs (med IP-adresser) efter højst 30 dage.
+			efter 14 dage, serverlogs (med IP-adresser) efter højst 30 dage og brugsdata (minutter online) efter 30 dage.
 		</p>
 		<h2>Dine rettigheder</h2>
 		<p>
@@ -75,11 +80,16 @@
 				number.
 			</li>
 			<li>Orders: amount, status and Stripe references. Card details are handled only by Stripe.</li>
+			<li>
+				Usage: how many minutes a day you're online. We only use it for overall numbers on how many people use Zencial
+				and for how long, and admins never see figures for individual people.
+			</li>
 		</ul>
 		<h2>Why</h2>
 		<p>
 			To provide the service (GDPR Art. 6(1)(b)), to meet Danish bookkeeping law for orders (c), and to protect the
-			service from abuse (f). We don't use your data for ads and don't sell it.
+			service from abuse and understand how it's used so we can improve it (f). We don't use your data for ads and don't
+			sell it.
 		</p>
 		<h2>Cookies</h2>
 		<p>
@@ -106,7 +116,8 @@
 		<p>
 			We keep your data while you have an account. Deleting your account removes your profile, content and uploads
 			immediately. Order records are kept for 5 years under Danish bookkeeping law, unlinked from your profile. Backups
-			are deleted after 14 days, and server logs (with IP addresses) after 30 days at most.
+			are deleted after 14 days, server logs (with IP addresses) after 30 days at most, and usage data (minutes online)
+			after 30 days.
 		</p>
 		<h2>Your rights</h2>
 		<p>
