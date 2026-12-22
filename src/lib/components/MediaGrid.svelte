@@ -1,4 +1,5 @@
-<!-- Photos and videos of a post. 1 fills the width; 2–4+ make a grid. A photo opens in a lightbox that grows out of its thumbnail;
+<!-- Photos and videos of a post. 1 fills the width; more make a swipeable carousel (native scroll snapping) whose shape is
+     set by the first item, as on Instagram. A photo opens in a lightbox that grows out of its thumbnail;
      arrows step through, Escape closes. `ondoubletap` (a double click or tap on a photo) is how a post gets liked from its media. -->
 <script lang="ts">
 	import { ChevronLeft, ChevronRight, Heart, X } from '@lucide/svelte';
@@ -8,7 +9,13 @@
 	import type { Media } from '#lib/types.ts';
 
 	let { media, ondoubletap }: { media: Media[]; ondoubletap?: () => void } = $props();
-	const shown = $derived(media.slice(0, 4));
+	// Instagram's range: 4:5 portrait to 1.91:1 landscape
+	const ratio = $derived(Math.min(1.91, Math.max(0.8, media[0]?.width / media[0]?.height || 1)));
+	let strip = $state<HTMLDivElement>();
+	let at = $state(0); // slide in view
+	function go(i: number) {
+		strip?.scrollTo({ left: i * strip.clientWidth, behavior: reduced() ? 'instant' : 'smooth' });
+	}
 	const images = $derived(media.filter((x) => x.kind === 'image' && x.status === 'ready'));
 
 	let open = $state<number | null>(null); // index into images
@@ -74,14 +81,33 @@
 	{#if media.length === 1}
 		{@render item(media[0], true)}
 	{:else if media.length > 1}
-		<div class={['grid', media.length === 3 && 'three', media.length === 2 && 'two']}>
-			{#each shown as x, i (x.id)}
-				<div class="cell">
-					{@render item(x, false)}
-					{#if i === 3 && media.length > 4}
-						<span class="more" aria-hidden="true">+{media.length - 4}</span>
-					{/if}
-				</div>
+		<div class="carousel" style:aspect-ratio={ratio}>
+			<div
+				class="strip"
+				bind:this={strip}
+				onscroll={() => strip && (at = Math.round(strip.scrollLeft / strip.clientWidth))}
+			>
+				{#each media as x, i (x.id)}
+					<div class="slide" aria-label={m.media_n({ n: i + 1, total: media.length })} role="group">
+						{@render item(x, false)}
+					</div>
+				{/each}
+			</div>
+			{#if at > 0}
+				<button class="nav prev-s" aria-label={m.prev_item()} onclick={() => go(at - 1)}>
+					<ChevronLeft size={20} />
+				</button>
+			{/if}
+			{#if at < media.length - 1}
+				<button class="nav next-s" aria-label={m.next_item()} onclick={() => go(at + 1)}>
+					<ChevronRight size={20} />
+				</button>
+			{/if}
+			<span class="pos" aria-hidden="true">{at + 1} / {media.length}</span>
+		</div>
+		<div class="dots" aria-hidden="true">
+			{#each media as x, i (x.id)}
+				<span class={{ on: i === at }}></span>
 			{/each}
 		</div>
 	{/if}
@@ -152,24 +178,85 @@
 	.media-wrap {
 		position: relative;
 	}
-	.grid {
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-		grid-auto-rows: 200px;
-		gap: 4px;
+	.carousel {
+		position: relative;
+		max-height: 640px;
+		width: 100%;
 		border-radius: var(--r-md);
 		overflow: hidden;
-	}
-	.two {
-		grid-auto-rows: 260px;
-	}
-	.three .cell:first-child {
-		grid-row: span 2;
-	}
-	.cell {
-		position: relative;
-		overflow: hidden;
 		background: var(--surface-2);
+	}
+	.strip {
+		display: flex;
+		height: 100%;
+		overflow-x: auto;
+		scroll-snap-type: x mandatory;
+		overscroll-behavior-x: contain;
+		scrollbar-width: none;
+	}
+	.slide {
+		flex: 0 0 100%;
+		height: 100%;
+		scroll-snap-align: start;
+		scroll-snap-stop: always;
+	}
+	.slide .placeholder {
+		height: 100%;
+		border-radius: 0;
+	}
+	.nav {
+		position: absolute;
+		top: 50%;
+		display: grid;
+		place-items: center;
+		width: 32px;
+		height: 32px;
+		border: 0;
+		border-radius: 50%;
+		background: rgb(255 255 255 / 0.85);
+		color: #111;
+		transform: translateY(-50%);
+		cursor: pointer;
+		box-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
+	}
+	.prev-s {
+		left: var(--s2);
+	}
+	.next-s {
+		right: var(--s2);
+	}
+	@media (hover: none) {
+		.nav {
+			display: none; /* swipe instead */
+		}
+	}
+	.pos {
+		position: absolute;
+		top: var(--s2);
+		right: var(--s2);
+		padding: 2px 8px;
+		border-radius: var(--r-pill);
+		background: rgb(0 0 0 / 0.55);
+		color: #fff;
+		font-size: 12px;
+		font-variant-numeric: tabular-nums;
+		pointer-events: none;
+	}
+	.dots {
+		display: flex;
+		justify-content: center;
+		gap: 4px;
+		padding-top: var(--s2);
+	}
+	.dots span {
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		background: var(--border);
+		transition: background-color var(--t-fast);
+	}
+	.dots .on {
+		background: var(--brand);
 	}
 	.img {
 		display: block;
@@ -193,15 +280,6 @@
 	img.loaded {
 		opacity: 1;
 		filter: none;
-	}
-	.cell img {
-		transition:
-			opacity var(--t-slow) var(--ease-out),
-			filter var(--t-slow) var(--ease-out),
-			transform 600ms var(--ease-out);
-	}
-	.cell:hover img {
-		transform: scale(1.03);
 	}
 	img.single,
 	video.single {
@@ -227,17 +305,6 @@
 		background: var(--surface-2);
 		color: var(--text-3);
 		font-size: var(--fs-sm);
-	}
-	.more {
-		position: absolute;
-		inset: 0;
-		display: grid;
-		place-items: center;
-		background: rgb(8 20 17 / 0.55);
-		color: #fff;
-		font-size: var(--fs-2xl);
-		font-weight: 700;
-		pointer-events: none;
 	}
 	.burst {
 		position: absolute;

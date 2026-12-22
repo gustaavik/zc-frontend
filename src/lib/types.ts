@@ -42,6 +42,9 @@ export type Media = {
 	height: number;
 };
 
+// A song from the music catalogue; its preview plays from /api/music/{id}/preview
+export type Track = { id: string; title: string; artist: string; cover: string };
+
 export type ReactionKind = 'like' | 'love' | 'haha' | 'wow' | 'sad' | 'angry';
 
 export type Post = {
@@ -68,6 +71,7 @@ export type Post = {
 		status: Listing['status'];
 		cover_id: string | null;
 	} | null;
+	music: (Track & { start: number }) | null; // start: seconds into the preview where the 15 s clip begins
 };
 
 export type Comment = {

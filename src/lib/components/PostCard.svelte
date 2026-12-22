@@ -13,6 +13,7 @@
 	import { Avatar, Button, Dialog, Menu } from '#lib/ui/index.ts';
 	import Comments from './Comments.svelte';
 	import MediaGrid from './MediaGrid.svelte';
+	import MusicChip from './MusicChip.svelte';
 	import ReactButton from './ReactButton.svelte';
 	import ReportDialog from './ReportDialog.svelte';
 	import Time from './Time.svelte';
@@ -165,6 +166,10 @@
 		</form>
 	{:else if post.body}
 		<p class={['text', post.body.length < 90 && !post.media.length && !post.shared && 'big']}>{post.body}</p>
+	{/if}
+
+	{#if post.music}
+		<div class="song"><MusicChip track={post.music} from={post.music.start} autoplay /></div>
 	{/if}
 
 	{#if post.media.length}
@@ -345,6 +350,9 @@
 	}
 	.media {
 		padding: 0 var(--s3) var(--s3);
+	}
+	.song {
+		padding: 0 var(--s5) var(--s3);
 	}
 	.shared {
 		display: flex;

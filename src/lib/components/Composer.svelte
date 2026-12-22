@@ -1,14 +1,16 @@
-<!-- Write a post: text, photos or video. The draft survives navigation; press n anywhere on the page to start writing. -->
+<!-- Write a post: text, photos or video, and a song. The draft survives navigation; press n anywhere on the page to start writing. -->
 <script lang="ts">
-	import { ImagePlus, X } from '@lucide/svelte';
+	import { ImagePlus, Music, X } from '@lucide/svelte';
 	import { onMount, untrack } from 'svelte';
 	import { page } from '$app/state';
 	import { api, errorText, upload } from '#lib/api.ts';
 	import { flip, pop, slide } from '#lib/motion.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { toast } from '#lib/toasts.svelte.ts';
-	import type { Media, Post } from '#lib/types.ts';
+	import type { Media, Post, Track } from '#lib/types.ts';
 	import { Avatar, Button } from '#lib/ui/index.ts';
+	import MusicChip from './MusicChip.svelte';
+	import MusicPicker from './MusicPicker.svelte';
 
 	let {
 		targetType = 'profile',
@@ -31,6 +33,10 @@
 	let busy = $state(false);
 	let error = $state('');
 	let focused = $state(false);
+	let music = $state<Track | null>(null);
+	let musicStart = $state(0); // where the 15 s clip starts in the 30 s preview
+	const secs = (s: number) => `0:${String(s).padStart(2, '0')}`;
+	let picking = $state(false);
 	let key = 0;
 	let area: HTMLTextAreaElement;
 
@@ -42,7 +48,7 @@
 
 	const uploading = $derived(files.some((f) => !f.media && !f.error));
 	const canPost = $derived(!busy && !uploading && (body.trim() !== '' || files.some((f) => f.media)));
-	const open = $derived(focused || body !== '' || files.length > 0);
+	const open = $derived(focused || body !== '' || files.length > 0 || music !== null);
 
 	// Previews hold the picked file in memory until their URL is revoked
 	function drop(list: Pending[]) {
@@ -80,10 +86,13 @@
 					target_type: targetType,
 					target_id: targetId,
 					body,
-					media_ids: files.flatMap((f) => (f.media ? [f.media.id] : []))
+					media_ids: files.flatMap((f) => (f.media ? [f.media.id] : [])),
+					music_id: music?.id ?? null,
+					music_start: music ? musicStart : 0
 				}
 			});
 			body = '';
+			music = null;
 			drop(files);
 			area.blur();
 			onposted(post);
@@ -151,6 +160,20 @@
 		</ul>
 	{/if}
 
+	{#if music}
+		<div class="song" transition:slide>
+			<MusicChip track={music} from={musicStart}>
+				<button type="button" class="rm-song" aria-label={m.remove_music()} onclick={() => (music = null)}>
+					<X size={16} />
+				</button>
+			</MusicChip>
+			<label class="clip">
+				<span>{m.music_clip({ from: secs(musicStart), to: secs(musicStart + 15) })}</span>
+				<input type="range" min="0" max="15" step="1" bind:value={musicStart}>
+			</label>
+		</div>
+	{/if}
+
 	{#if error}
 		<p class="error" role="alert" transition:slide>{error}</p>
 	{/if}
@@ -168,9 +191,21 @@
 				disabled={files.length >= 10}
 			>
 		</label>
+		<button type="button" class="attach pick-music" onclick={() => (picking = true)}>
+			<Music size={20} />
+			<span>{m.add_music()}</span>
+		</button>
 		<Button variant="primary" size="sm" loading={busy} disabled={!canPost}>{m.post()}</Button>
 	</div>
 </form>
+
+<MusicPicker
+	bind:open={picking}
+	onpick={(t) => {
+		music = t;
+		musicStart = 0;
+	}}
+/>
 
 <style>
 	.composer {
@@ -230,6 +265,46 @@
 		font-weight: 600;
 		cursor: pointer;
 		transition: background-color var(--t-fast) var(--ease-out);
+	}
+	.attach {
+		border: 0;
+		background: none;
+	}
+	.pick-music {
+		margin-right: auto;
+	}
+	.song {
+		padding-left: 56px;
+	}
+	.clip {
+		display: flex;
+		align-items: center;
+		gap: var(--s3);
+		margin-top: var(--s2);
+		color: var(--text-2);
+		font-size: var(--fs-sm);
+		font-variant-numeric: tabular-nums;
+	}
+	.clip span {
+		flex: none;
+	}
+	.clip input {
+		flex: 1;
+		accent-color: var(--brand);
+	}
+	.rm-song {
+		display: grid;
+		place-items: center;
+		width: 32px;
+		height: 32px;
+		border: 0;
+		border-radius: 50%;
+		background: none;
+		color: var(--text-2);
+		cursor: pointer;
+	}
+	.rm-song:hover {
+		background: var(--surface-2);
 	}
 	.attach :global(svg) {
 		color: var(--success);
@@ -306,7 +381,8 @@
 		font-size: var(--fs-sm);
 	}
 	@media (max-width: 480px) {
-		.files {
+		.files,
+		.song {
 			padding-left: 0;
 		}
 	}

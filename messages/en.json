@@ -424,5 +424,20 @@
 	"err_invite_count": "Pick between 1 and 50 people",
 	"err_event_end_before_start": "The end must be after the start",
 	"event_invite_only_hint_community": "Only you and the members of {name} you invite can see the event",
-	"err_image_too_large": "The image has too many pixels (50 megapixels at most)"
+	"err_image_too_large": "The image has too many pixels (50 megapixels at most)",
+	"add_music": "Music",
+	"search_music": "Search for a song or artist",
+	"music_none": "No songs found",
+	"choose_song": "Choose",
+	"play_song": "Play {title}",
+	"pause_song": "Pause {title}",
+	"remove_music": "Remove song",
+	"prev_item": "Previous",
+	"next_item": "Next",
+	"media_n": "{n} of {total}",
+	"err_music_invalid": "That song can't be used",
+	"err_query_too_long": "The search is too long",
+	"mute_music": "Mute music",
+	"music_clip": "Plays {from}–{to}",
+	"err_music_start_invalid": "That part of the song can't be used"
 }
