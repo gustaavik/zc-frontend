@@ -44,6 +44,11 @@
 			deres egne vilkår. Slår du notifikationer til, sender vi dem krypteret via din browsers push-tjeneste (Google,
 			Mozilla eller Apple), som ser, at der kommer en besked, men ikke hvad der står i den.
 		</p>
+		<p>
+			Musik på opslag kommer fra Deezer (Frankrig). Når du søger efter en sang, sender vores server søgeordet til
+			Deezer, uden at sige hvem du er. Når du ser et opslag med en sang, henter din browser omslaget og lydklippet
+			direkte fra Deezer, som derfor ser din IP-adresse; det sker efter Deezers egne vilkår.
+		</p>
 		<h2>Opbevaring</h2>
 		<p>
 			Dine data gemmes, så længe du har en konto. Sletter du kontoen, fjernes profil, indhold og uploads straks.
@@ -91,6 +96,11 @@
 			If you sign in with Google or Apple, they send us your email and name; they handle sign-in under their own terms.
 			If you turn on notifications, we send them encrypted through your browser's push service (Google, Mozilla or
 			Apple), which sees that a message arrives but not what it says.
+		</p>
+		<p>
+			Music on posts comes from Deezer (France). When you search for a song, our server sends the search words to Deezer
+			without saying who you are. When you view a post with a song, your browser loads the cover and the audio clip
+			straight from Deezer, which therefore sees your IP address; that happens under Deezer's own terms.
 		</p>
 		<h2>Retention</h2>
 		<p>
