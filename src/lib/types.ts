@@ -71,7 +71,7 @@ export type Post = {
 		status: Listing['status'];
 		cover_id: string | null;
 	} | null;
-	music: Track | null;
+	music: (Track & { start: number }) | null; // start: seconds into the preview where the 15 s clip begins
 };
 
 export type Comment = {

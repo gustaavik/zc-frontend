@@ -1,5 +1,5 @@
 <!-- A song: cover, title and artist, with play/pause for its 30-second preview, which loops. Only one song plays on the page
-     at a time. Posts' songs (`autoplay`) also get a mute toggle that holds for every song and is remembered in localStorage.
+     at a time. With `from`, only the 15 seconds from there play, looped. Posts' songs (`autoplay`) also get a mute toggle that holds for every song and is remembered in localStorage.
      With `autoplay`, the song starts by itself while its post is the one in focus: mostly on screen and nearest the middle.
      Browsers only allow sound after the visitor has clicked or tapped the page once; muted, it plays straight away.
      `children` goes at the end, for a remove or choose button. -->
@@ -64,7 +64,13 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import type { Track } from '#lib/types.ts';
 
-	let { track, autoplay = false, children }: { track: Track; autoplay?: boolean; children?: Snippet } = $props();
+	let {
+		track,
+		from,
+		autoplay = false,
+		children
+	}: { track: Track; from?: number; autoplay?: boolean; children?: Snippet } = $props();
+	const clipSecs = 15;
 	let audio: HTMLAudioElement | null = null;
 	let playing = $state(false);
 	let paused = false; // paused by the visitor: don't restart until the post has left the screen
@@ -75,12 +81,24 @@
 			audio.loop = true;
 			audio.onplay = () => (playing = true);
 			audio.onpause = audio.onended = () => (playing = false);
+			audio.ontimeupdate = () => audio && outside() && (audio.currentTime = from!);
 		}
+		if (outside()) audio.currentTime = from!;
 		if (current && current !== audio) current.pause();
 		current = audio;
 		audio.muted = muted;
 		audio.play().catch(() => (playing = false)); // blocked until the visitor has interacted with the page
 	}
+
+	// true when a clip is set and playback has left it (timeupdate fires ~4 times a second, so it may overrun by that much)
+	function outside() {
+		return from !== undefined && !!audio && (audio.currentTime < from || audio.currentTime >= from + clipSecs);
+	}
+
+	// Moving the composer's slider jumps to the new start
+	$effect(() => {
+		if (from !== undefined && audio) audio.currentTime = from;
+	});
 
 	function toggle() {
 		paused = playing;

@@ -437,5 +437,7 @@
 	"media_n": "{n} af {total}",
 	"err_music_invalid": "Den sang kan ikke bruges",
 	"err_query_too_long": "Søgningen er for lang",
-	"mute_music": "Slå musik fra"
+	"mute_music": "Slå musik fra",
+	"music_clip": "Spiller {from}–{to}",
+	"err_music_start_invalid": "Den del af sangen kan ikke bruges"
 }

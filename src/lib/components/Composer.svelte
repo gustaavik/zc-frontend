@@ -34,6 +34,8 @@
 	let error = $state('');
 	let focused = $state(false);
 	let music = $state<Track | null>(null);
+	let musicStart = $state(0); // where the 15 s clip starts in the 30 s preview
+	const secs = (s: number) => `0:${String(s).padStart(2, '0')}`;
 	let picking = $state(false);
 	let key = 0;
 	let area: HTMLTextAreaElement;
@@ -85,7 +87,8 @@
 					target_id: targetId,
 					body,
 					media_ids: files.flatMap((f) => (f.media ? [f.media.id] : [])),
-					music_id: music?.id ?? null
+					music_id: music?.id ?? null,
+					music_start: music ? musicStart : 0
 				}
 			});
 			body = '';
@@ -159,11 +162,15 @@
 
 	{#if music}
 		<div class="song" transition:slide>
-			<MusicChip track={music}>
+			<MusicChip track={music} from={musicStart}>
 				<button type="button" class="rm-song" aria-label={m.remove_music()} onclick={() => (music = null)}>
 					<X size={16} />
 				</button>
 			</MusicChip>
+			<label class="clip">
+				<span>{m.music_clip({ from: secs(musicStart), to: secs(musicStart + 15) })}</span>
+				<input type="range" min="0" max="15" step="1" bind:value={musicStart}>
+			</label>
 		</div>
 	{/if}
 
@@ -192,7 +199,13 @@
 	</div>
 </form>
 
-<MusicPicker bind:open={picking} onpick={(t) => (music = t)} />
+<MusicPicker
+	bind:open={picking}
+	onpick={(t) => {
+		music = t;
+		musicStart = 0;
+	}}
+/>
 
 <style>
 	.composer {
@@ -262,6 +275,22 @@
 	}
 	.song {
 		padding-left: 56px;
+	}
+	.clip {
+		display: flex;
+		align-items: center;
+		gap: var(--s3);
+		margin-top: var(--s2);
+		color: var(--text-2);
+		font-size: var(--fs-sm);
+		font-variant-numeric: tabular-nums;
+	}
+	.clip span {
+		flex: none;
+	}
+	.clip input {
+		flex: 1;
+		accent-color: var(--brand);
 	}
 	.rm-song {
 		display: grid;
