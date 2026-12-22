@@ -1,7 +1,52 @@
 <!-- A song: cover, title and artist, with play/pause for its 30-second preview. Only one song plays on the page at a time.
+     With `autoplay`, the song starts by itself while its post is the one in focus: mostly on screen and nearest the middle.
+     Browsers only allow that after the visitor has clicked or tapped the page once; before that it stays paused.
      `children` goes at the end, for a remove or choose button. -->
 <script module lang="ts">
+	type Chip = { play: () => void; stop: () => void; seen: boolean };
 	let current: HTMLAudioElement | null = null;
+	const chips = new Map<Element, Chip>(); // post element → its song
+	let active: Chip | undefined;
+	let io: IntersectionObserver | undefined;
+
+	// The post in focus: at least 60% of it on screen (or 60% of the screen, for tall posts), centre nearest the middle.
+	function refocus(entries: IntersectionObserverEntry[]) {
+		for (const e of entries) {
+			const chip = chips.get(e.target);
+			if (chip)
+				chip.seen =
+					e.intersectionRect.height > 0 &&
+					e.intersectionRect.height >= 0.6 * Math.min(e.boundingClientRect.height, innerHeight);
+		}
+		let next: Chip | undefined;
+		let best = Infinity;
+		for (const [el, chip] of chips) {
+			if (!chip.seen) continue;
+			const r = el.getBoundingClientRect();
+			const d = Math.abs(r.top + r.height / 2 - innerHeight / 2);
+			if (d < best) [next, best] = [chip, d];
+		}
+		if (next === active) return;
+		active?.stop();
+		active = next;
+		active?.play();
+	}
+
+	function watch(el: Element, chip: Chip) {
+		if (!io) {
+			io = new IntersectionObserver(refocus, { threshold: [0, 0.2, 0.4, 0.6, 0.8, 1] });
+			// Autoplay was likely blocked until now: start the post in focus on the first click, tap or key press.
+			for (const t of ['pointerdown', 'keydown'])
+				addEventListener(t, () => active?.play(), { once: true, capture: true });
+		}
+		chips.set(el, chip);
+		io.observe(el);
+		return () => {
+			io?.unobserve(el);
+			chips.delete(el);
+			if (active === chip) active = undefined;
+		};
+	}
 </script>
 
 <script lang="ts">
@@ -11,12 +56,12 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import type { Track } from '#lib/types.ts';
 
-	let { track, children }: { track: Track; children?: Snippet } = $props();
+	let { track, autoplay = false, children }: { track: Track; autoplay?: boolean; children?: Snippet } = $props();
 	let audio: HTMLAudioElement | null = null;
 	let playing = $state(false);
+	let paused = false; // paused by the visitor: don't restart until the post has left the screen
 
-	function toggle() {
-		if (playing) return audio?.pause();
+	function start() {
 		if (!audio) {
 			audio = new Audio(`/api/music/${track.id}/preview`);
 			audio.onplay = () => (playing = true);
@@ -24,13 +69,28 @@
 		}
 		if (current && current !== audio) current.pause();
 		current = audio;
-		audio.play().catch(() => (playing = false));
+		audio.play().catch(() => (playing = false)); // blocked until the visitor has interacted with the page
 	}
+
+	function toggle() {
+		paused = playing;
+		if (playing) audio?.pause();
+		else start();
+	}
+
+	const chip: Chip = {
+		play: () => !paused && start(),
+		stop: () => {
+			paused = false;
+			audio?.pause();
+		},
+		seen: false
+	};
 
 	onDestroy(() => audio?.pause());
 </script>
 
-<div class="music">
+<div class="music" {@attach (n) => (autoplay ? watch(n.closest('article') ?? n, chip) : undefined)}>
 	<button
 		type="button"
 		class="play"

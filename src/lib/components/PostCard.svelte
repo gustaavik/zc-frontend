@@ -169,7 +169,7 @@
 	{/if}
 
 	{#if post.music}
-		<div class="song"><MusicChip track={post.music} /></div>
+		<div class="song"><MusicChip track={post.music} autoplay /></div>
 	{/if}
 
 	{#if post.media.length}
