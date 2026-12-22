@@ -6,12 +6,17 @@
 	import type { Listing } from '#lib/types.ts';
 	import { PageHeader } from '#lib/ui/index.ts';
 	import ListingForm from '../ListingForm.svelte';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
 </script>
 
 <svelte:head><title>{m.new_listing()} · Zencial</title></svelte:head>
 
 <PageHeader title={m.new_listing()} />
 <ListingForm
+	communities={data.communities}
+	communityId={data.communityId}
 	submitLabel={m.create()}
 	oncancel={() => history.back()}
 	onsubmit={async (v) => {

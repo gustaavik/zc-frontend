@@ -140,6 +140,8 @@
 	"starts": "Starts",
 	"ends": "Ends (optional)",
 	"community_optional": "Community (optional)",
+	"communities_optional": "Communities (optional)",
+	"listing_groups_hint": "The listing also shows in the communities you pick.",
 	"none": "None",
 	"going": "Going",
 	"interested": "Interested",
