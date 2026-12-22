@@ -67,6 +67,18 @@
 		else el.addEventListener('load', go, { once: true });
 	});
 
+	// Freeze the page behind the lightbox; the gutter keeps the layout from jumping when the scrollbar goes
+	$effect(() => {
+		if (open === null) return;
+		const s = document.documentElement.style;
+		s.overflow = 'hidden';
+		s.scrollbarGutter = 'stable';
+		return () => {
+			s.overflow = '';
+			s.scrollbarGutter = '';
+		};
+	});
+
 	function keys(e: KeyboardEvent) {
 		if (open === null) return;
 		if (e.key === 'Escape') open = null;
@@ -153,10 +165,24 @@
 {/snippet}
 
 {#if open !== null && images[open]}
-	<div class="lightbox" role="dialog" aria-modal="true" aria-label={m.photo()} transition:fade={{ duration: 200 }}>
+	<!-- A modal <dialog> sits in the top layer, above the header; main's view-transition-name traps any z-index below it -->
+	<dialog
+		class="lightbox"
+		aria-label={m.photo()}
+		transition:fade={{ duration: 200 }}
+		{@attach (n) => n.showModal()}
+		oncancel={(e) => e.preventDefault()}
+	>
 		<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 		<div class="lb-bg" onclick={() => (open = null)}></div>
-		<img bind:this={big} src={mediaUrl(images[open].id)} alt="">
+		<img
+			bind:this={big}
+			src={mediaUrl(images[open].id)}
+			alt=""
+			width={images[open].width}
+			height={images[open].height}
+			style:--ar={images[open].width / images[open].height}
+		>
 		<button class="lb-btn close" aria-label={m.close()} onclick={() => (open = null)}><X size={22} /></button>
 		{#if images.length > 1}
 			<button
@@ -171,7 +197,7 @@
 			</button>
 			<span class="count">{open + 1} / {images.length}</span>
 		{/if}
-	</div>
+	</dialog>
 {/if}
 
 <style>
@@ -344,10 +370,21 @@
 	.lightbox {
 		position: fixed;
 		inset: 0;
-		z-index: var(--z-toast);
 		display: grid;
+		width: 100%;
+		height: 100%;
+		max-width: none;
+		max-height: none;
+		margin: 0;
+		border: 0;
+		background: none;
+		/* a definite cell, so the photo's max-height: 100% means the screen and not its own height */
+		grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 		place-items: center;
-		padding: var(--s7);
+		padding: var(--s2);
+	}
+	.lightbox::backdrop {
+		background: none;
 	}
 	.lb-bg {
 		position: absolute;
@@ -357,7 +394,8 @@
 	}
 	.lightbox img {
 		position: relative;
-		width: auto;
+		/* as big as fits, small photos included; --ar unset (no dimensions) falls back to natural size */
+		width: min(100%, calc((100dvh - 2 * var(--s2)) * var(--ar)));
 		height: auto;
 		max-width: 100%;
 		max-height: 100%;
