@@ -74,3 +74,5 @@ export function toLocalInput(iso: string | null): string {
 	const d = new Date(iso);
 	return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 }
+
+export const count = (n: number) => new Intl.NumberFormat(tag()).format(n);
