@@ -60,6 +60,14 @@ export type Post = {
 	share_count: number;
 	shareable: boolean;
 	shared: { id: string; body: string; created_at: string; author: UserRef; media: Media[] } | null;
+	listing: {
+		id: string;
+		title: string;
+		price_minor: number;
+		currency: string;
+		status: Listing['status'];
+		cover_id: string | null;
+	} | null;
 };
 
 export type Comment = {
