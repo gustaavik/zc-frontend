@@ -1,10 +1,18 @@
-<!-- A song: cover, title and artist, with play/pause for its 30-second preview. Only one song plays on the page at a time.
+<!-- A song: cover, title and artist, with play/pause for its 30-second preview, which loops. Only one song plays on the page
+     at a time. Posts' songs (`autoplay`) also get a mute toggle that holds for every song and is remembered in localStorage.
      With `autoplay`, the song starts by itself while its post is the one in focus: mostly on screen and nearest the middle.
-     Browsers only allow that after the visitor has clicked or tapped the page once; before that it stays paused.
+     Browsers only allow sound after the visitor has clicked or tapped the page once; muted, it plays straight away.
      `children` goes at the end, for a remove or choose button. -->
 <script module lang="ts">
 	type Chip = { play: () => void; stop: () => void; seen: boolean };
 	let current: HTMLAudioElement | null = null;
+	let muted = $state(false); // read from localStorage after mount, so server and browser render the same
+
+	function toggleMute() {
+		muted = !muted;
+		localStorage.setItem('music-muted', muted ? '1' : '0');
+		if (current) current.muted = muted;
+	}
 	const chips = new Map<Element, Chip>(); // post element → its song
 	let active: Chip | undefined;
 	let io: IntersectionObserver | undefined;
@@ -50,9 +58,9 @@
 </script>
 
 <script lang="ts">
-	import { Music, Pause, Play } from '@lucide/svelte';
+	import { Music, Pause, Play, Volume2, VolumeX } from '@lucide/svelte';
 	import type { Snippet } from 'svelte';
-	import { onDestroy } from 'svelte';
+	import { onDestroy, onMount } from 'svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { Track } from '#lib/types.ts';
 
@@ -64,11 +72,13 @@
 	function start() {
 		if (!audio) {
 			audio = new Audio(`/api/music/${track.id}/preview`);
+			audio.loop = true;
 			audio.onplay = () => (playing = true);
 			audio.onpause = audio.onended = () => (playing = false);
 		}
 		if (current && current !== audio) current.pause();
 		current = audio;
+		audio.muted = muted;
 		audio.play().catch(() => (playing = false)); // blocked until the visitor has interacted with the page
 	}
 
@@ -87,6 +97,7 @@
 		seen: false
 	};
 
+	onMount(() => (muted = localStorage.getItem('music-muted') === '1'));
 	onDestroy(() => audio?.pause());
 </script>
 
@@ -112,6 +123,15 @@
 		<strong><Music size={13} aria-hidden="true" /> {track.title}</strong>
 		<span>{track.artist}</span>
 	</span>
+	{#if autoplay}
+		<button type="button" class="mute" onclick={toggleMute} aria-pressed={muted} aria-label={m.mute_music()}>
+			{#if muted}
+				<VolumeX size={18} />
+			{:else}
+				<Volume2 size={18} />
+			{/if}
+		</button>
+	{/if}
 	{@render children?.()}
 </div>
 
@@ -146,6 +166,21 @@
 		place-items: center;
 		background: rgb(0 0 0 / 0.35);
 		color: #fff;
+	}
+	.mute {
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: 32px;
+		height: 32px;
+		border: 0;
+		border-radius: 50%;
+		background: none;
+		color: var(--text-2);
+		cursor: pointer;
+	}
+	.mute:hover {
+		background: var(--surface-2);
 	}
 	.text {
 		display: flex;

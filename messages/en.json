@@ -436,5 +436,6 @@
 	"next_item": "Next",
 	"media_n": "{n} of {total}",
 	"err_music_invalid": "That song can't be used",
-	"err_query_too_long": "The search is too long"
+	"err_query_too_long": "The search is too long",
+	"mute_music": "Mute music"
 }

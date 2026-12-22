@@ -436,5 +436,6 @@
 	"next_item": "Næste",
 	"media_n": "{n} af {total}",
 	"err_music_invalid": "Den sang kan ikke bruges",
-	"err_query_too_long": "Søgningen er for lang"
+	"err_query_too_long": "Søgningen er for lang",
+	"mute_music": "Slå musik fra"
 }
