@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Ban, Copy, ExternalLink, Flag, Plus, ShieldCheck, Trash2, X } from '@lucide/svelte';
+	import { Ban, ChartColumn, Copy, ExternalLink, Flag, Plus, ShieldCheck, Trash2, X } from '@lucide/svelte';
 	import { invalidateAll } from '$app/navigation';
 	import { api, errorText } from '#lib/api.ts';
 	import Time from '#lib/components/Time.svelte';
@@ -70,7 +70,11 @@
 
 <svelte:head><title>{m.admin_title()} · Zencial</title></svelte:head>
 
-<PageHeader title={m.admin_title()} sub="{m.admin_reports()}: {data.reports.length}" />
+<PageHeader title={m.admin_title()} sub="{m.admin_reports()}: {data.reports.length}">
+	{#snippet actions()}
+		<Button href="/admin/analytics"><ChartColumn size={16} /> {m.analytics_title()}</Button>
+	{/snippet}
+</PageHeader>
 
 <div class="list">
 	{#each data.reports as r (r.id)}
