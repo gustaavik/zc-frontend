@@ -37,8 +37,7 @@
 		}))
 	);
 	let groups = $state<string[]>(untrack(() => (communityId ? [communityId] : [])));
-	const toggle = (id: string) =>
-		(groups = groups.includes(id) ? groups.filter((g) => g !== id) : [...groups, id]);
+	const toggle = (id: string) => (groups = groups.includes(id) ? groups.filter((g) => g !== id) : [...groups, id]);
 	let photos = $state<string[]>(untrack(() => initial?.media.map((x) => x.id) ?? []));
 	let uploading = $state(0);
 	let busy = $state(false);
