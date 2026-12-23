@@ -14,6 +14,7 @@
 		<h2>Hvad vi gemmer</h2>
 		<ul>
 			<li>Konto: e-mail, brugernavn, navn, adgangskode (krypteret med argon2id) og sprogvalg.</li>
+			<li>Invitation: hvilken invitationskode du oprettede din konto med. Administratorer kan se det.</li>
 			<li>
 				Indhold du selv deler: opslag, kommentarer, reaktioner, beskeder, billeder, videoer, begivenheder og annoncer.
 			</li>
@@ -97,6 +98,7 @@
 		<h2>What we store</h2>
 		<ul>
 			<li>Account: email, username, name, password (hashed with argon2id) and language.</li>
+			<li>Invite: which invite code you created your account with. Admins can see it.</li>
 			<li>What you share: posts, comments, reactions, messages, photos, videos, events and listings.</li>
 			<li>Connections: friends, communities and RSVPs.</li>
 			<li>

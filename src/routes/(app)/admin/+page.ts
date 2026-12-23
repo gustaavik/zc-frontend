@@ -22,6 +22,7 @@ export type Invite = {
 	expires_at: string | null;
 	revoked_at: string | null;
 	created_at: string;
+	signups: UserRef[];
 };
 
 export const load: PageLoad = async ({ fetch, parent }) => {

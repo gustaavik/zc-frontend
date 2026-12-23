@@ -6,7 +6,7 @@
 	import { flip, slide } from '#lib/motion.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { toast } from '#lib/toasts.svelte.ts';
-	import { Badge, Button, Card, EmptyState, Field, PageHeader } from '#lib/ui/index.ts';
+	import { Badge, Button, Card, EmptyState, Field, PageHeader, UserRow } from '#lib/ui/index.ts';
 	import type { Invite } from './+page.ts';
 	import type { PageProps } from './$types';
 
@@ -163,6 +163,14 @@
 					</Button>
 				</div>
 			{/if}
+			{#if x.signups.length}
+				<details>
+					<summary>{m.invite_signups({ count: x.signups.length })}</summary>
+					{#each x.signups as u (u.id)}
+						<UserRow user={u} sub="@{u.handle}" />
+					{/each}
+				</details>
+			{/if}
 		</li>
 	{/each}
 </ul>
@@ -198,8 +206,18 @@
 		padding: var(--s3) 0;
 		border-bottom: 1px solid var(--border);
 	}
-	.invites .dead {
+	.invites .dead .what {
 		opacity: 0.55;
+	}
+	details {
+		flex-basis: 100%;
+		min-width: 0;
+	}
+	summary {
+		width: fit-content;
+		color: var(--text-2);
+		font-size: var(--fs-sm);
+		cursor: pointer;
 	}
 	.what {
 		display: flex;

@@ -252,6 +252,7 @@
 	"invite_copied": "Link copied",
 	"invite_revoke": "Revoke",
 	"invite_used": "{uses} of {max} used",
+	"invite_signups": "Signed up ({count})",
 	"invite_expires": "Expires",
 	"invite_revoked": "Revoked",
 	"invite_expired": "Expired",

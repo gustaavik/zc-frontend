@@ -252,6 +252,7 @@
 	"invite_copied": "Link kopieret",
 	"invite_revoke": "Tilbagekald",
 	"invite_used": "{uses} af {max} brugt",
+	"invite_signups": "Tilmeldte ({count})",
 	"invite_expires": "Udløber",
 	"invite_revoked": "Tilbagekaldt",
 	"invite_expired": "Udløbet",
