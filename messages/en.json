@@ -408,6 +408,7 @@
 	"event_uninvite": "Remove invite",
 	"event_invites_sent": "Invites sent",
 	"notif_event_invite": "{name} invited you to an event",
+	"notif_poll": "{name} started a poll",
 	"err_event_visibility_invalid": "Invalid event visibility",
 	"err_invite_count": "Pick between 1 and 50 people",
 	"err_event_end_before_start": "The end must be after the start",

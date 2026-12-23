@@ -5,6 +5,7 @@
 		AtSign,
 		Bell,
 		CalendarDays,
+		ChartBar,
 		Check,
 		Heart,
 		MessageCircle,
@@ -85,7 +86,8 @@
 		friend_accept: UserPlus,
 		message: MessageSquare,
 		order: Package,
-		event_invite: CalendarDays
+		event_invite: CalendarDays,
+		poll: ChartBar
 	} as Record<string, typeof Bell>;
 
 	let entered = false;
