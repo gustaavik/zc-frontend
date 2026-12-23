@@ -1,4 +1,4 @@
-<!-- Write a post: text, photos or video, a song, and a poll where `polls` allows it. The draft survives navigation; press n anywhere on the page to start writing. -->
+<!-- Write a post: text, photos or video, a song, and a poll. The draft survives navigation; press n anywhere on the page to start writing. -->
 <script lang="ts">
 	import { ChartBar, ImagePlus, Music, Plus, X } from '@lucide/svelte';
 	import { onMount, untrack } from 'svelte';
@@ -17,14 +17,12 @@
 		targetId = '',
 		placeholder = m.composer_placeholder(),
 		hotkey = true,
-		polls = false,
 		onposted
 	}: {
 		targetType?: Post['target_type'];
 		targetId?: string;
 		placeholder?: string;
 		hotkey?: boolean;
-		polls?: boolean;
 		onposted: (p: Post) => void;
 	} = $props();
 
@@ -240,17 +238,15 @@
 			<Music size={20} />
 			<span>{m.add_music()}</span>
 		</button>
-		{#if polls}
-			<button
-				type="button"
-				class="attach"
-				aria-pressed={poll !== null}
-				onclick={() => (poll = poll ? null : { options: ['', ''], days: 7 })}
-			>
-				<ChartBar size={20} />
-				<span>{m.add_poll()}</span>
-			</button>
-		{/if}
+		<button
+			type="button"
+			class="attach"
+			aria-pressed={poll !== null}
+			onclick={() => (poll = poll ? null : { options: ['', ''], days: 7 })}
+		>
+			<ChartBar size={20} />
+			<span>{m.add_poll()}</span>
+		</button>
 		<Button variant="primary" size="sm" loading={busy} disabled={!canPost}>{m.post()}</Button>
 	</div>
 </form>
