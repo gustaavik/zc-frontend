@@ -538,6 +538,7 @@
 	"supporters_locked": "Dette fællesskab er kun for støttemedlemmer.",
 	"become_supporter": "Bliv støttemedlem",
 	"err_slug_reserved": "Adressen er reserveret. Vælg en anden.",
+	"err_slug_taken": "Adressen er optaget. Vælg en anden.",
 	"err_supporters_only": "Fællesskabet er kun for støttemedlemmer",
 	"add_poll": "Afstemning",
 	"poll_question": "Stil et spørgsmål",

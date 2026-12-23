@@ -538,6 +538,7 @@
 	"supporters_locked": "This community is for supporters only.",
 	"become_supporter": "Become a supporter",
 	"err_slug_reserved": "That address is reserved. Choose another.",
+	"err_slug_taken": "That address is taken. Choose another.",
 	"err_supporters_only": "The community is for supporters only",
 	"add_poll": "Poll",
 	"poll_question": "Ask a question",
