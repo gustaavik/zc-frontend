@@ -230,6 +230,8 @@
 	"err_invalid": "Noget i formularen er ikke gyldigt",
 	"err_bad_json": "Ugyldig forespørgsel",
 	"err_taken": "Det er allerede taget",
+	"err_email_taken": "Der findes allerede en konto med den e-mail. Log ind, eller nulstil din adgangskode.",
+	"err_handle_taken": "Brugernavnet er optaget. Vælg et andet.",
 	"err_rate_limited": "For mange forsøg. Vent et øjeblik.",
 	"err_email_invalid": "Den e-mail ser ikke rigtig ud",
 	"err_handle_invalid": "Brugernavnet skal være 3–30 tegn: bogstaver, tal og _",

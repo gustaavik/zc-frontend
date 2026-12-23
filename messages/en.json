@@ -230,6 +230,8 @@
 	"err_invalid": "Something in the form isn't valid",
 	"err_bad_json": "Invalid request",
 	"err_taken": "That's already taken",
+	"err_email_taken": "An account with that email already exists. Log in, or reset your password.",
+	"err_handle_taken": "That username is taken. Choose another.",
 	"err_rate_limited": "Too many attempts. Wait a moment.",
 	"err_email_invalid": "That email doesn't look right",
 	"err_handle_invalid": "Usernames are 3–30 characters: letters, numbers and _",
