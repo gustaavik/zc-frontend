@@ -136,6 +136,7 @@
 					targetType="community"
 					targetId={c.id}
 					placeholder={m.composer_placeholder_in({ name: c.name })}
+					polls={c.supporters_only && data.isMod}
 					onposted={(p) => posts.unshift(p)}
 				/>
 			{/if}

@@ -14,6 +14,7 @@
 	import Comments from './Comments.svelte';
 	import MediaGrid from './MediaGrid.svelte';
 	import MusicChip from './MusicChip.svelte';
+	import Poll from './Poll.svelte';
 	import ReactButton from './ReactButton.svelte';
 	import ReportDialog from './ReportDialog.svelte';
 	import Time from './Time.svelte';
@@ -170,6 +171,10 @@
 		</form>
 	{:else if post.body}
 		<p class={['text', post.body.length < 90 && !post.media.length && !post.shared && 'big']}>{post.body}</p>
+	{/if}
+
+	{#if post.poll}
+		<Poll bind:post poll={post.poll} />
 	{/if}
 
 	{#if post.music}

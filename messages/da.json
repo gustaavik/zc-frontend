@@ -533,5 +533,20 @@
 	"supporters_locked": "Dette fællesskab er kun for støttemedlemmer.",
 	"become_supporter": "Bliv støttemedlem",
 	"err_slug_reserved": "Adressen er reserveret. Vælg en anden.",
-	"err_supporters_only": "Fællesskabet er kun for støttemedlemmer"
+	"err_supporters_only": "Fællesskabet er kun for støttemedlemmer",
+	"add_poll": "Afstemning",
+	"poll_question": "Stil et spørgsmål",
+	"poll_option": "Svar {n}",
+	"poll_add_option": "Tilføj svar",
+	"poll_runs": "Varer",
+	"poll_days": "{count} dage",
+	"poll_votes": "Stemmer: {count}",
+	"poll_ends": "Slutter {date}",
+	"poll_ended": "Afsluttet {date}",
+	"poll_my_vote": "Din stemme",
+	"poll_hint": "Resultatet vises, når du har stemt. Andre medlemmer kan ikke se, hvad du stemte.",
+	"poll_change_hint": "Du kan ændre din stemme, indtil afstemningen slutter.",
+	"err_poll_invalid": "Skriv et spørgsmål og 2 til 6 forskellige svar",
+	"err_poll_choice_invalid": "Vælg et af svarene",
+	"err_poll_closed": "Afstemningen er slut"
 }

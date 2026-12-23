@@ -90,6 +90,14 @@ export type Post = {
 		cover_id: string | null;
 	} | null;
 	music: (Track & { start: number }) | null; // start: seconds into the preview where the 15 s clip begins
+	poll: {
+		options: string[];
+		votes: number[] | null; // per option; null until you've voted or it has ended
+		total: number;
+		my_choice: number | null; // index into options
+		ends_at: string;
+		closed: boolean;
+	} | null;
 };
 
 export type Comment = {

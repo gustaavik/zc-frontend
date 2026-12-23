@@ -533,5 +533,20 @@
 	"supporters_locked": "This community is for supporters only.",
 	"become_supporter": "Become a supporter",
 	"err_slug_reserved": "That address is reserved. Choose another.",
-	"err_supporters_only": "The community is for supporters only"
+	"err_supporters_only": "The community is for supporters only",
+	"add_poll": "Poll",
+	"poll_question": "Ask a question",
+	"poll_option": "Answer {n}",
+	"poll_add_option": "Add answer",
+	"poll_runs": "Runs for",
+	"poll_days": "{count} days",
+	"poll_votes": "Votes: {count}",
+	"poll_ends": "Ends {date}",
+	"poll_ended": "Ended {date}",
+	"poll_my_vote": "Your vote",
+	"poll_hint": "You'll see the result once you've voted. Other members can't see what you voted for.",
+	"poll_change_hint": "You can change your vote until the poll ends.",
+	"err_poll_invalid": "Write a question and 2 to 6 different answers",
+	"err_poll_choice_invalid": "Choose one of the answers",
+	"err_poll_closed": "The poll has ended"
 }

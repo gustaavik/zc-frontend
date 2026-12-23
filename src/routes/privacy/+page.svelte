@@ -28,6 +28,10 @@
 				kan se dig der, også hvis du skjuler mærket, indtil du forlader det.
 			</li>
 			<li>
+				Afstemninger: hvad du stemte og hvornår, indtil afstemningen eller din konto slettes. Andre brugere ser kun,
+				hvor mange stemmer hvert svar har fået.
+			</li>
+			<li>
 				Adresse, hvis du køber eller sender varer: navn, adresse, land og mobilnummer samt pakkens sporingsnummer. Vi
 				gemmer den kun til næste gang, hvis du vælger det, eller når du sælger med forsendelse.
 			</li>
@@ -104,6 +108,10 @@
 				Supporter membership, if you buy one: status, period and Stripe references. Stripe gets your email to send
 				receipts. If you show the badge, others can see that you're a supporter. Members of the supporters' community
 				can see you there, even if you hide the badge, until you leave it.
+			</li>
+			<li>
+				Polls: what you voted for and when, until the poll or your account is deleted. Other users only see how many
+				votes each answer has.
 			</li>
 			<li>
 				Address, if you buy or send items: name, address, country and mobile number, and the parcel's tracking number.
