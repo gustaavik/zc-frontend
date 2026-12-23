@@ -1,4 +1,11 @@
-export type UserRef = { id: string; handle: string; display_name: string; avatar_id: string | null; verified: boolean };
+export type UserRef = {
+	id: string;
+	handle: string;
+	display_name: string;
+	avatar_id: string | null;
+	verified: boolean;
+	supporter: boolean;
+};
 
 export type Me = UserRef & {
 	email: string;
@@ -16,6 +23,17 @@ export type Me = UserRef & {
 	friends_visibility: Audience;
 	location_visibility: Audience;
 	requests_from: 'everyone' | 'friends_of_friends' | 'nobody';
+	show_supporter: boolean;
+};
+
+export type Membership = {
+	prices: Record<'month' | 'year', number>;
+	currency: string;
+	status: string; // Stripe's; empty when not a member
+	interval: 'month' | 'year' | '';
+	period_end: string | null;
+	cancels: boolean;
+	withdrawable: boolean;
 };
 
 export type Audience = 'everyone' | 'friends' | 'only_me';

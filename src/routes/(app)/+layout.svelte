@@ -3,6 +3,7 @@
 	import Logo from '#lib/components/Logo.svelte';
 	import Rail from '#lib/components/Rail.svelte';
 	import NotificationBell from '#lib/components/NotificationBell.svelte';
+	import Supporter from '#lib/components/Supporter.svelte';
 	import Verified from '#lib/components/Verified.svelte';
 	import { logout } from '#lib/e2e.svelte.ts';
 	import { reduced } from '#lib/motion.ts';
@@ -217,6 +218,8 @@
 				<span class="card-name"
 					>{data.me.display_name}{#if data.me.verified}
 						<Verified size={16} />
+					{/if}{#if data.me.supporter}
+						<Supporter size={16} />
 					{/if}</span
 				>
 				<span class="card-handle">@{data.me.handle}</span>

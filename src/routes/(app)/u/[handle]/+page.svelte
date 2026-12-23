@@ -6,6 +6,7 @@
 	import Composer from '#lib/components/Composer.svelte';
 	import FriendButton from '#lib/components/FriendButton.svelte';
 	import PostList from '#lib/components/PostList.svelte';
+	import Supporter from '#lib/components/Supporter.svelte';
 	import Verified from '#lib/components/Verified.svelte';
 	import { dateShort } from '#lib/format.ts';
 	import { reduced } from '#lib/motion.ts';
@@ -84,6 +85,8 @@
 					<h1>
 						{p.display_name}{#if p.verified}
 							<Verified size={24} />
+						{/if}{#if p.supporter}
+							<Supporter size={24} />
 						{/if}
 					</h1>
 					<p class="handle">@{p.handle}</p>
@@ -241,6 +244,10 @@
 			opacity: 0;
 			transform: scale(0.7);
 		}
+	}
+	/* the cover is dark in both themes */
+	.names :global(.s) {
+		color: var(--heather-300);
 	}
 	.names {
 		min-width: 0;

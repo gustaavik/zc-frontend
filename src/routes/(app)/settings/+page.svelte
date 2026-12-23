@@ -5,6 +5,7 @@
 		CreditCard,
 		Download,
 		Globe,
+		Heart,
 		KeyRound,
 		Lock,
 		LogOut,
@@ -28,7 +29,7 @@
 	import { setLocale } from '#lib/paraglide/runtime.js';
 	import { disablePush, enablePush, pushEnabled, pushSupported } from '#lib/push.ts';
 	import { toast } from '#lib/toasts.svelte.ts';
-	import type { Address } from '#lib/types.ts';
+	import type { Address, Membership } from '#lib/types.ts';
 	import { Button, Card, Dialog, Field, Notice, Switch, Tabs } from '#lib/ui/index.ts';
 	import type { PageProps } from './$types';
 
@@ -56,6 +57,7 @@
 	let push = $state<'unsupported' | 'on' | 'off' | 'denied'>('off');
 	let payout = $state<{ connected: boolean; payouts_enabled: boolean } | null>(null);
 	let onboarding = $state(false);
+	let member = $state<Membership | null>(null);
 	const noAddress: Address = { name: '', line1: '', line2: '', postal_code: '', city: '', country: '', phone: '' };
 	let address = $state<Address>({ ...noAddress });
 	let hasAddress = $state(false);
@@ -74,6 +76,7 @@
 		const a = await api<Address | null>('/me/address').catch(() => null);
 		if (a) address = a;
 		hasAddress = !!a;
+		member = await api<Membership>('/me/membership').catch(() => null); // off on this server
 		payout = await api<{ connected: boolean; payouts_enabled: boolean }>('/payments/status').catch(() => null);
 	});
 
@@ -188,6 +191,7 @@
 		{ id: 'push', label: m.push_title(), icon: Bell },
 		{ id: 'address', label: m.address_section(), icon: MapPin },
 		...(payout ? [{ id: 'payments', label: m.payments_section(), icon: CreditCard }] : []),
+		...(member ? [{ id: 'membership', label: m.member_title(), icon: Heart }] : []),
 		{ id: 'language', label: m.language(), icon: Globe },
 		{ id: 'account', label: m.account_section(), icon: KeyRound },
 		{ id: 'data', label: m.privacy_section(), icon: Download }
@@ -372,6 +376,17 @@
 					{/if}
 					<div class="acts start">
 						<Button variant="ghost" size="sm" href="/marketplace/orders">{m.orders_title()}</Button>
+					</div>
+				</Card>
+			</section>
+		{/if}
+
+		{#if member}
+			<section id="membership">
+				<Card title={m.member_title()}>
+					<p class="muted">{member.status ? m.member_active() : m.member_settings_hint()}</p>
+					<div class="acts start">
+						<Button href="/membership"><Heart size={16} /> {m.member_see()}</Button>
 					</div>
 				</Card>
 			</section>
