@@ -49,6 +49,17 @@
 			fragtfirmaet har scannet pakken. Er det ikke sket inden 14 dage efter betalingen, eller 7 dage efter at labelen
 			blev hentet, hvis det er senere, får køber automatisk hele beløbet tilbage, også fragten.
 		</p>
+		<h2>Støttemedlemskab</h2>
+		<p>
+			Du skal være mindst 18 år for at købe støttemedlemskab. Det giver et mærke ved dit navn og adgang til at stemme
+			om, hvad vi bygger. Prisen vises inkl. moms før betaling, og medlemskabet fornyes automatisk hver måned eller
+			hvert år, til du opsiger det på siden Støttemedlemskab. Opsiger du, løber det til slutningen af den periode, du
+			har betalt for. Sletter du din konto, stopper det straks, uden at resten af perioden betales tilbage.
+		</p>
+		<p>
+			Du har 14 dages fortrydelsesret fra den dag, du køber. Brug knappen "Fortryd aftalen her" samme sted, eller skriv
+			til legal@zencial.net, så får du hele beløbet tilbage senest 14 dage efter.
+		</p>
 		<h2>Ændringer</h2>
 		<p>Vi giver besked mindst 30 dage før væsentlige ændringer af vilkårene.</p>
 		<h2>Kontakt</h2>
@@ -100,6 +111,17 @@
 			PostNord, and the seller must pack the item properly, keep to the chosen weight and use the label. The item counts
 			as shipped once the carrier has scanned the parcel. If that hasn't happened within 14 days of payment, or 7 days
 			after the seller got the label if that is later, the buyer is automatically refunded in full, including shipping.
+		</p>
+		<h2>Supporter membership</h2>
+		<p>
+			You must be at least 18 to buy a supporter membership. It gives you a badge by your name and a vote on what we
+			build. The price is shown including VAT before you pay, and the membership renews automatically every month or
+			year until you cancel it on the Supporter membership page. If you cancel, it runs until the end of the period
+			you've paid for. If you delete your account it ends at once, and the rest of the period isn't refunded.
+		</p>
+		<p>
+			You have a 14-day right of withdrawal from the day you buy. Use the "Withdraw from contract here" button in the
+			same place, or write to legal@zencial.net, and you get the full amount back within 14 days.
 		</p>
 		<h2>Changes</h2>
 		<p>We give at least 30 days' notice before material changes to these terms.</p>

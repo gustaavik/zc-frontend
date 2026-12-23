@@ -2,6 +2,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import Avatar from './Avatar.svelte';
+	import Supporter from '#lib/components/Supporter.svelte';
 	import Verified from '#lib/components/Verified.svelte';
 	import type { UserRef } from '#lib/types.ts';
 
@@ -29,6 +30,8 @@
 			<span class={['name', bold && 'bold']}
 				>{user.display_name}{#if user.verified}
 					<Verified />
+				{/if}{#if user.supporter}
+					<Supporter />
 				{/if}</span
 			>
 			{#if sub}

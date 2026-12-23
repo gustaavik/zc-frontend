@@ -17,6 +17,7 @@
 	import ReactButton from './ReactButton.svelte';
 	import ReportDialog from './ReportDialog.svelte';
 	import Time from './Time.svelte';
+	import Supporter from './Supporter.svelte';
 	import Verified from './Verified.svelte';
 	import { glyph } from './reactions.ts';
 
@@ -114,6 +115,9 @@
 				<a class="name" href="/u/{post.author.handle}">{post.author.display_name}</a>
 				{#if post.author.verified}
 					<Verified />
+				{/if}
+				{#if post.author.supporter}
+					<Supporter />
 				{/if}
 				{#if post.target_type === 'community' && post.target}
 					<span class="target">› <a href="/c/{post.target.slug}">{post.target.name}</a></span>

@@ -23,6 +23,10 @@
 			</li>
 			<li>Handler: beløb, status og Stripe-referencer. Kortoplysninger håndteres alene af Stripe.</li>
 			<li>
+				Støttemedlemskab, hvis du køber det: status, periode og Stripe-referencer. Stripe får din e-mail for at sende
+				kvitteringer. Viser du mærket, kan andre se, at du er støttemedlem.
+			</li>
+			<li>
 				Adresse, hvis du køber eller sender varer: navn, adresse, land og mobilnummer samt pakkens sporingsnummer. Vi
 				gemmer den kun til næste gang, hvis du vælger det, eller når du sælger med forsendelse.
 			</li>
@@ -33,9 +37,9 @@
 		</ul>
 		<h2>Hvorfor</h2>
 		<p>
-			For at levere tjenesten (GDPR art. 6, stk. 1, litra b), opfylde bogføringsloven for handler (litra c) og beskytte
-			tjenesten mod misbrug og forstå, hvordan den bruges, så vi kan forbedre den (litra f). Vi bruger ikke dine data
-			til reklamer og sælger dem ikke.
+			For at levere tjenesten (GDPR art. 6, stk. 1, litra b), opfylde bogføringsloven for handler og medlemskaber (litra
+			c) og beskytte tjenesten mod misbrug og forstå, hvordan den bruges, så vi kan forbedre den (litra f). Vi bruger
+			ikke dine data til reklamer og sælger dem ikke.
 		</p>
 		<h2>Cookies</h2>
 		<p>
@@ -70,10 +74,10 @@
 		<h2>Opbevaring</h2>
 		<p>
 			Dine data gemmes, så længe du har en konto. Sletter du kontoen, fjernes profil, indhold og uploads straks.
-			Handelsoplysninger gemmes i 5 år efter bogføringsloven, uden kobling til din profil. Adresser på en handel slettes
-			90 dage efter, at den er afsluttet, og din gemte adresse, når du sletter den under Indstillinger. Sikkerhedskopier
-			slettes efter 14 dage, serverlogs (med IP-adresser) efter højst 30 dage og brugsdata (minutter online) efter 30
-			dage.
+			Oplysninger om handler og medlemsbetalinger gemmes i 5 år efter bogføringsloven, uden kobling til din profil.
+			Adresser på en handel slettes 90 dage efter, at den er afsluttet, og din gemte adresse, når du sletter den under
+			Indstillinger. Sikkerhedskopier slettes efter 14 dage, serverlogs (med IP-adresser) efter højst 30 dage og
+			brugsdata (minutter online) efter 30 dage.
 		</p>
 		<h2>Dine rettigheder</h2>
 		<p>
@@ -96,6 +100,10 @@
 			</li>
 			<li>Orders: amount, status and Stripe references. Card details are handled only by Stripe.</li>
 			<li>
+				Supporter membership, if you buy one: status, period and Stripe references. Stripe gets your email to send
+				receipts. If you show the badge, others can see that you're a supporter.
+			</li>
+			<li>
 				Address, if you buy or send items: name, address, country and mobile number, and the parcel's tracking number.
 				We only keep it for next time if you choose to, or when you sell with shipping.
 			</li>
@@ -106,9 +114,9 @@
 		</ul>
 		<h2>Why</h2>
 		<p>
-			To provide the service (GDPR Art. 6(1)(b)), to meet Danish bookkeeping law for orders (c), and to protect the
-			service from abuse and understand how it's used so we can improve it (f). We don't use your data for ads and don't
-			sell it.
+			To provide the service (GDPR Art. 6(1)(b)), to meet Danish bookkeeping law for orders and memberships (c), and to
+			protect the service from abuse and understand how it's used so we can improve it (f). We don't use your data for
+			ads and don't sell it.
 		</p>
 		<h2>Cookies</h2>
 		<p>
@@ -143,10 +151,10 @@
 		<h2>Retention</h2>
 		<p>
 			We keep your data while you have an account. Deleting your account removes your profile, content and uploads
-			immediately. Order records are kept for 5 years under Danish bookkeeping law, unlinked from your profile. The
-			addresses on an order are deleted 90 days after it ends, and your saved address when you delete it in Settings.
-			Backups are deleted after 14 days, server logs (with IP addresses) after 30 days at most, and usage data (minutes
-			online) after 30 days.
+			immediately. Order and membership payment records are kept for 5 years under Danish bookkeeping law, unlinked from
+			your profile. The addresses on an order are deleted 90 days after it ends, and your saved address when you delete
+			it in Settings. Backups are deleted after 14 days, server logs (with IP addresses) after 30 days at most, and
+			usage data (minutes online) after 30 days.
 		</p>
 		<h2>Your rights</h2>
 		<p>
