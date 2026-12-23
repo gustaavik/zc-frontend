@@ -1,12 +1,12 @@
 ---
 
 name: ui-ux-pro-max
-description: "UI/UX design intelligence. 50 styles, 21 palettes, 50 font pairings, 20 charts, 9 stacks (React, Next.js, Vue, Svelte, SwiftUI, React Native, Flutter, Tailwind, shadcn/ui). Actions: plan, build, create, design, implement, review, fix, improve, optimize, enhance, refactor, check UI/UX code. Projects: website, landing page, dashboard, admin panel, e-commerce, SaaS, portfolio, blog, mobile app, .html, .tsx, .vue, .svelte. Elements: button, modal, navbar, sidebar, card, table, form, chart. Styles: glassmorphism, claymorphism, minimalism, brutalism, neumorphism, bento grid, dark mode, responsive, skeuomorphism, flat design. Topics: color palette, accessibility, animation, layout, typography, font pairing, spacing, hover, shadow, gradient. Integrations: shadcn/ui MCP for component search and examples."
+description: "Searchable UI/UX reference data: styles, color palettes, font pairings, chart types, UX guidelines and per-stack best practices. Use when designing, building or reviewing UI and you need concrete options or a checklist for style, color, typography, layout, accessibility, animation or charts."
 ---
 
 # UI/UX Pro Max - Design Intelligence
 
-Comprehensive design guide for web and mobile applications. Contains 50+ styles, 97 color palettes, 57 font pairings, 99 UX guidelines, and 25 chart types across 9 technology stacks. Searchable database with priority-based recommendations.
+Searchable database of styles, color palettes, font pairings, UX guidelines and chart types, with best practices per technology stack.
 
 ## When to Apply
 
@@ -89,37 +89,7 @@ Reference these guidelines when:
 
 ## How to Use
 
-Search specific domains using the CLI tool below.
-
----
-
-## Prerequisites
-
-Check if Python is installed:
-
-```bash
-python3 --version || python --version
-```
-
-If Python is not installed, install it based on user's OS:
-
-**macOS:**
-
-```bash
-brew install python3
-```
-
-**Ubuntu/Debian:**
-
-```bash
-sudo apt update && sudo apt install python3
-```
-
-**Windows:**
-
-```powershell
-winget install Python.Python.3.12
-```
+Search specific domains using the CLI tool below. Run the commands from `frontend/`; they need `python3`.
 
 ---
 
@@ -134,11 +104,11 @@ Extract key information from user request:
 - **Product type**: SaaS, e-commerce, portfolio, dashboard, landing page, etc.
 - **Style keywords**: minimal, playful, professional, elegant, dark mode, etc.
 - **Industry**: healthcare, fintech, gaming, education, etc.
-- **Stack**: React, Vue, Next.js, or default to `html-tailwind`
+- **Stack**: `svelte` for `frontend/`, `react-native` for `app/`
 
-### Step 2: Generate Design System (REQUIRED)
+### Step 2: Generate Design System
 
-**Always start with `--design-system`** to get comprehensive recommendations with reasoning:
+Zencial already has a design system: the semantic tokens in `frontend/src/app.css`. Follow it for existing screens. Use `--design-system` when the user wants a new visual direction:
 
 ```bash
 python3 .claude/skills/ui-ux-pro-max/scripts/search.py "<product_type> <industry> <keywords>" --design-system [-p "Project Name"]
@@ -175,15 +145,15 @@ python3 .claude/skills/ui-ux-pro-max/scripts/search.py "<keyword>" --domain <dom
 | Alternative fonts     | `typography` | `--domain typography "elegant luxury"`  |
 | Landing structure     | `landing`    | `--domain landing "hero social-proof"`  |
 
-### Step 4: Stack Guidelines (Default: html-tailwind)
+### Step 4: Stack Guidelines
 
-Get implementation-specific best practices. If user doesn't specify a stack, **default to `html-tailwind`**.
+Get implementation-specific best practices for the stack you are editing.
 
 ```bash
-python3 .claude/skills/ui-ux-pro-max/scripts/search.py "<keyword>" --stack html-tailwind
+python3 .claude/skills/ui-ux-pro-max/scripts/search.py "<keyword>" --stack svelte
 ```
 
-Available stacks: `html-tailwind`, `react`, `nextjs`, `vue`, `svelte`, `swiftui`, `react-native`, `flutter`, `shadcn`
+Available stacks: `html-tailwind`, `react`, `nextjs`, `vue`, `nuxtjs`, `nuxt-ui`, `svelte`, `swiftui`, `react-native`, `flutter`, `shadcn`
 
 ---
 
@@ -208,54 +178,17 @@ Available stacks: `html-tailwind`, `react`, `nextjs`, `vue`, `svelte`, `swiftui`
 
 | Stack           | Focus                                          |
 | --------------- | ---------------------------------------------- |
-| `html-tailwind` | Tailwind utilities, responsive, a11y (DEFAULT) |
+| `html-tailwind` | Tailwind utilities, responsive, a11y           |
 | `react`         | State, hooks, performance, patterns            |
 | `nextjs`        | SSR, routing, images, API routes               |
 | `vue`           | Composition API, Pinia, Vue Router             |
+| `nuxtjs`        | Nuxt                                           |
+| `nuxt-ui`       | Nuxt UI components                             |
 | `svelte`        | Runes, stores, SvelteKit                       |
 | `swiftui`       | Views, State, Navigation, Animation            |
 | `react-native`  | Components, Navigation, Lists                  |
 | `flutter`       | Widgets, State, Layout, Theming                |
 | `shadcn`        | shadcn/ui components, theming, forms, patterns |
-
----
-
-## Example Workflow
-
-**User request:** "Làm landing page cho dịch vụ chăm sóc da chuyên nghiệp"
-
-### Step 1: Analyze Requirements
-
-- Product type: Beauty/Spa service
-- Style keywords: elegant, professional, soft
-- Industry: Beauty/Wellness
-- Stack: html-tailwind (default)
-
-### Step 2: Generate Design System (REQUIRED)
-
-```bash
-python3 .claude/skills/ui-ux-pro-max/scripts/search.py "beauty spa wellness service elegant" --design-system -p "Serenity Spa"
-```
-
-**Output:** Complete design system with pattern, style, colors, typography, effects, and anti-patterns.
-
-### Step 3: Supplement with Detailed Searches (as needed)
-
-```bash
-# Get UX guidelines for animation and accessibility
-python3 .claude/skills/ui-ux-pro-max/scripts/search.py "animation accessibility" --domain ux
-
-# Get alternative typography options if needed
-python3 .claude/skills/ui-ux-pro-max/scripts/search.py "elegant luxury serif" --domain typography
-```
-
-### Step 4: Stack Guidelines
-
-```bash
-python3 .claude/skills/ui-ux-pro-max/scripts/search.py "layout responsive form" --stack html-tailwind
-```
-
-**Then:** Synthesize design system + detailed searches and implement the design.
 
 ---
 
@@ -307,12 +240,7 @@ These are frequently overlooked issues that make UI look unprofessional:
 
 ### Light/Dark Mode Contrast
 
-| Rule                      | Do                                  | Don't                                   |
-| ------------------------- | ----------------------------------- | --------------------------------------- |
-| **Glass card light mode** | Use `bg-white/80` or higher opacity | Use `bg-white/10` (too transparent)     |
-| **Text contrast light**   | Use `#0F172A` (slate-900) for text  | Use `#94A3B8` (slate-400) for body text |
-| **Muted text light**      | Use `#475569` (slate-600) minimum   | Use gray-400 or lighter                 |
-| **Border visibility**     | Use `border-gray-200` in light mode | Use `border-white/10` (invisible)       |
+Use the semantic tokens in `frontend/src/app.css` (`--text`, `--surface`, `--border`, …), not hard-coded colors or Tailwind classes. Check 4.5:1 text contrast in both themes.
 
 ### Layout & Spacing
 
@@ -334,7 +262,7 @@ Before delivering UI code, verify these items:
 - [ ] All icons from consistent icon set (Heroicons/Lucide)
 - [ ] Brand logos are correct (verified from Simple Icons)
 - [ ] Hover states don't cause layout shift
-- [ ] Use theme colors directly (bg-primary) not var() wrapper
+- [ ] Colors come from the semantic tokens in `app.css` via `var(--…)`
 
 ### Interaction
 
