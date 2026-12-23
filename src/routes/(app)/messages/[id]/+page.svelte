@@ -28,7 +28,7 @@
 	import { clock, dateTime, dayLabel, sameDay } from '#lib/format.ts';
 	import { fade, fly, reduced, slide } from '#lib/motion.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { live, onMessage, onReaction, type ReactionEvent } from '#lib/realtime.svelte.ts';
+	import { live, onMessage, onReaction, onReconnect, type ReactionEvent, syncCounts } from '#lib/realtime.svelte.ts';
 	import { toast } from '#lib/toasts.svelte.ts';
 	import type { Message } from '#lib/types.ts';
 	import { Avatar, Button } from '#lib/ui/index.ts';
@@ -49,7 +49,9 @@
 	let atBottom = $state(true);
 	let unseen = $state(0);
 	let tmp = 0;
-	const c = $derived(data.conversation);
+	// Fixed for this page's life (the layout keys it by conversation): a derived one would point a message
+	// still being sent at whichever conversation the reader opens next.
+	const c = untrack(() => data.conversation);
 
 	// Decrypted payloads by message id: undefined while working, null when unreadable.
 	let plain = $state<Record<string, Payload | null>>({});
@@ -161,7 +163,27 @@
 		});
 	});
 
+	/** Fetches what arrived while the socket was down. */
+	async function catchUp() {
+		const fresh = (await api<Message[]>(`/conversations/${c.id}/messages?limit=50`)).reverse();
+		const missed = fresh.filter((x) => !messages.some((y) => y.id === x.id));
+		if (!missed.length) return;
+		if (missed.length < fresh.length) messages.push(...missed);
+		else {
+			// More was missed than one page holds: start over from the newest, older ones load on demand
+			messages = fresh;
+			more = fresh.length >= 50;
+		}
+		reveal(missed);
+		await api(`/conversations/${c.id}/read`, { method: 'POST' });
+		syncCounts();
+		invalidate((u) => u.pathname === '/api/conversations');
+		if (atBottom) toBottom(true);
+		else unseen += missed.length;
+	}
+
 	onMount(() => {
+		const offReconnect = onReconnect(() => catchUp().catch(() => {}));
 		const offReaction = onReaction((e) => e.conversation_id === c.id && applyReaction(e));
 		const offMessage = onMessage((msg) => {
 			if (msg.conversation_id !== c.id || messages.some((x) => x.id === msg.id)) return;
@@ -179,6 +201,7 @@
 			else unseen++;
 		});
 		return () => {
+			offReconnect();
 			offReaction();
 			offMessage();
 		};

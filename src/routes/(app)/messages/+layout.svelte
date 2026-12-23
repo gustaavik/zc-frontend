@@ -5,7 +5,7 @@
 	import { create, decrypt, e2e, init, unlock } from '#lib/e2e.svelte.ts';
 	import { flip } from '#lib/motion.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { onMessage } from '#lib/realtime.svelte.ts';
+	import { onMessage, onReconnect } from '#lib/realtime.svelte.ts';
 	import { Avatar, Badge, Button, EmptyState, Field } from '#lib/ui/index.ts';
 	import { invalidate } from '$app/navigation';
 	import { page } from '$app/state';
@@ -33,6 +33,8 @@
 			invalidate((u) => u.pathname === '/api/conversations');
 		})
 	);
+
+	onMount(() => onReconnect(() => invalidate((u) => u.pathname === '/api/conversations')));
 
 	const setup = $derived(e2e.status === 'none' || starting_over);
 	const open = $derived(page.params.id);
@@ -112,7 +114,10 @@
 			</ul>
 		</section>
 		<section class="pane">
-			{@render children()}
+			<!-- A thread per conversation: an unsent draft or a running upload must not follow into the next one -->
+			{#key open}
+				{@render children()}
+			{/key}
 		</section>
 	</div>
 {:else if e2e.status !== 'loading' || error}

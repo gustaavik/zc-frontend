@@ -35,8 +35,9 @@
 		</p>
 		<h2>Cookies</h2>
 		<p>
-			Vi bruger kun to nødvendige cookies: én der holder dig logget ind og én med dit sprogvalg. Ingen sporing, ingen
-			tredjepartscookies.
+			Vi bruger kun nødvendige cookies: én der holder dig logget ind, én med dit sprogvalg og, mens du logger ind med
+			Google eller Apple eller bruger MitID, én der i højst 10 minutter sikrer, at det er dig, der vender tilbage. Ingen
+			sporing, ingen tredjepartscookies.
 		</p>
 		<h2>Hvor data ligger</h2>
 		<p>
@@ -47,7 +48,9 @@
 		<p>
 			Logger du ind med Google eller Apple, modtager vi din e-mail og dit navn fra dem; de behandler selv login efter
 			deres egne vilkår. Slår du notifikationer til, sender vi dem krypteret via din browsers push-tjeneste (Google,
-			Mozilla eller Apple), som ser, at der kommer en besked, men ikke hvad der står i den.
+			Mozilla eller Apple), som ser, at der kommer en besked, men ikke hvad der står i den. I mobilappen går
+			notifikationer gennem Expo (amerikansk selskab) og derfra Apple eller Google. De kan se notifikationens tekst, fx
+			"Ny besked fra Anna", men aldrig indholdet af dine private beskeder.
 		</p>
 		<p>
 			Musik på opslag kommer fra Deezer (Frankrig). Når du søger efter en sang, sender vores server søgeordet til
@@ -93,7 +96,8 @@
 		</p>
 		<h2>Cookies</h2>
 		<p>
-			Only two essential cookies: one keeps you logged in, one remembers your language. No tracking, no third-party
+			Only essential cookies: one keeps you logged in, one remembers your language and, while you sign in with Google or
+			Apple or use MitID, one that for at most 10 minutes makes sure it's you coming back. No tracking, no third-party
 			cookies.
 		</p>
 		<h2>Where data lives</h2>
@@ -105,7 +109,9 @@
 		<p>
 			If you sign in with Google or Apple, they send us your email and name; they handle sign-in under their own terms.
 			If you turn on notifications, we send them encrypted through your browser's push service (Google, Mozilla or
-			Apple), which sees that a message arrives but not what it says.
+			Apple), which sees that a message arrives but not what it says. In the mobile app, notifications go through Expo
+			(a US company) and on to Apple or Google. They can see the notification's text, such as "New message from Anna",
+			but never what your private messages say.
 		</p>
 		<p>
 			Music on posts comes from Deezer (France). When you search for a song, our server sends the search words to Deezer

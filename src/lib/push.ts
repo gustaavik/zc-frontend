@@ -30,9 +30,13 @@ export async function enablePush(): Promise<boolean> {
 	return true;
 }
 
+/** Unsubscribes this browser; the browser's side goes first, so pushes stop even when the API can't be reached. */
 export async function disablePush() {
-	const sub = await (await registration()).pushManager.getSubscription();
+	if (!pushSupported()) return;
+	// Not registration(): that waits forever when there is no service worker, as in dev
+	const sub = await (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription();
 	if (!sub) return;
-	await api('/push/unsubscribe', { method: 'POST', body: sub.toJSON() });
+	const body = sub.toJSON();
 	await sub.unsubscribe();
+	await api('/push/unsubscribe', { method: 'POST', body });
 }
