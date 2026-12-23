@@ -1,12 +1,15 @@
 <script lang="ts">
 	import { ImagePlus, X } from '@lucide/svelte';
-	import { untrack } from 'svelte';
-	import { errorText, mediaUrl, upload } from '#lib/api.ts';
+	import { onMount, untrack } from 'svelte';
+	import { api, errorText, mediaUrl, upload } from '#lib/api.ts';
 	import { categories, categoryLabel, conditionLabel, conditions } from '#lib/categories.ts';
+	import AddressForm from '#lib/components/AddressForm.svelte';
+	import CountrySelect from '#lib/components/CountrySelect.svelte';
 	import { toMinor } from '#lib/format.ts';
 	import { flip, pop } from '#lib/motion.ts';
+	import { canOrderIn } from '#lib/orders.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import type { Community, Listing } from '#lib/types.ts';
+	import type { Address, Community, Listing } from '#lib/types.ts';
 	import { Button, Card, Chip, Field, Notice, Skeleton } from '#lib/ui/index.ts';
 
 	let {
@@ -33,9 +36,19 @@
 			currency: initial?.currency ?? 'DKK',
 			category: initial?.category ?? 'other',
 			condition: initial?.condition ?? 'used',
-			location: initial?.location ?? ''
+			location: initial?.location ?? '',
+			parcel_size: initial?.parcel_size ?? ''
 		}))
 	);
+	// Shipping needs an address in Scandinavia; it is asked for once and then saved on the account.
+	let saved = $state<Address | null>(null);
+	let country = $state('');
+	let address = $state<Address>({ name: '', line1: '', line2: '', postal_code: '', city: '', country: '', phone: '' });
+	const needsAddress = $derived(f.parcel_size !== '' && canOrderIn(country) && saved?.country !== country);
+	onMount(async () => {
+		saved = await api<Address | null>('/me/address').catch(() => null);
+		country ||= saved?.country ?? '';
+	});
 	let groups = $state<string[]>(untrack(() => (communityId ? [communityId] : [])));
 	const toggle = (id: string) => (groups = groups.includes(id) ? groups.filter((g) => g !== id) : [...groups, id]);
 	let photos = $state<string[]>(untrack(() => initial?.media.map((x) => x.id) ?? []));
@@ -76,6 +89,8 @@
 		busy = true;
 		try {
 			const { price, ...rest } = f;
+			if (country && !canOrderIn(country)) rest.parcel_size = '';
+			if (needsAddress) saved = await api<Address>('/me/address', { method: 'PUT', body: { ...address, country } });
 			await onsubmit({ ...rest, price_minor: priceMinor!, media_ids: photos, community_ids: groups });
 		} catch (err) {
 			error = errorText(err);
@@ -161,6 +176,25 @@
 				<input {...a} bind:value={f.location} maxlength="120">
 			{/snippet}
 		</Field>
+		<CountrySelect label={m.sell_country()} bind:value={country} />
+		{#if canOrderIn(country)}
+			<Field label={m.parcel_size()} hint={m.parcel_hint()}>
+				{#snippet children(a)}
+					<select {...a} bind:value={f.parcel_size}>
+						<option value="">{m.parcel_pickup()}</option>
+						<option value="s">{m.parcel_s()}</option>
+						<option value="m">{m.parcel_m()}</option>
+						<option value="l">{m.parcel_l()}</option>
+					</select>
+				{/snippet}
+			</Field>
+			{#if needsAddress}
+				<AddressForm bind:value={address} />
+				<span class="hint">{m.sell_address_hint()}</span>
+			{/if}
+		{:else if country}
+			<Notice>{m.sell_other_country()}</Notice>
+		{/if}
 		{#if communities.length}
 			<div class="photos-wrap" role="group" aria-labelledby="listing-groups">
 				<span class="lbl" id="listing-groups">{m.communities_optional()}</span>

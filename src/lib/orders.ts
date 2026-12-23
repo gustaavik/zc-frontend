@@ -1,5 +1,5 @@
 import { m } from '#lib/paraglide/messages.js';
-import type { OrderStatus } from '#lib/types.ts';
+import type { Carrier, OrderStatus } from '#lib/types.ts';
 
 export const orderStatus = (s: OrderStatus) =>
 	({
@@ -10,3 +10,9 @@ export const orderStatus = (s: OrderStatus) =>
 		cancelled: m.order_cancelled,
 		refunded: m.order_refunded
 	})[s]();
+
+export const carrierName = (c: Carrier) => ({ gls: 'GLS', postnord: 'PostNord' })[c];
+
+/** The countries where online ordering works. */
+export const countries = { DK: m.country_dk, SE: m.country_se, NO: m.country_no };
+export const canOrderIn = (country: string) => country in countries;

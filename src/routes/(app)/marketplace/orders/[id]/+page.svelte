@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { ArrowLeft, Check, CircleCheck, X } from '@lucide/svelte';
+	import { ArrowLeft, Check, CircleCheck, Download, ExternalLink, X } from '@lucide/svelte';
 	import { invalidateAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import { api, errorText } from '#lib/api.ts';
 	import { dateShort, dateTime, price } from '#lib/format.ts';
-	import { orderStatus } from '#lib/orders.ts';
+	import { carrierName, orderStatus } from '#lib/orders.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { toast } from '#lib/toasts.svelte.ts';
 	import { Button, Card, Dialog, Notice, UserRow } from '#lib/ui/index.ts';
@@ -28,13 +28,13 @@
 	const reached = $derived(steps.findLastIndex((s) => s.at));
 	const stopped = $derived(o.status === 'cancelled' || o.status === 'refunded');
 
-	async function act(action: 'ship' | 'confirm' | 'cancel') {
+	async function act(action: 'ship' | 'label' | 'confirm' | 'cancel') {
 		asking = false;
 		busy = action;
 		try {
 			await api(`/orders/${o.id}/${action}`, { method: 'POST' });
 			await invalidateAll();
-			toast(orderStatus(data.order.status));
+			if (action !== 'label') toast(orderStatus(data.order.status));
 		} catch (err) {
 			toast(errorText(err), { tone: 'error' });
 		} finally {
@@ -88,6 +88,12 @@
 		<dl>
 			<dt>{m.amount()}</dt>
 			<dd>{price(o.amount_minor, o.currency)}</dd>
+			{#if o.role === 'buyer' && o.shipping}
+				<dt>{m.shipping()} ({carrierName(o.shipping.carrier)})</dt>
+				<dd>{price(o.shipping_minor, o.currency)}</dd>
+				<dt class="total">{m.checkout_total()}</dt>
+				<dd class="total">{price(o.amount_minor + o.shipping_minor, o.currency)}</dd>
+			{/if}
 			{#if o.role === 'seller'}
 				<dt>{m.fee()}</dt>
 				<dd>−{price(o.fee_minor, o.currency)}</dd>
@@ -97,8 +103,17 @@
 		</dl>
 
 		<div class="acts">
+			{#if o.role === 'seller' && o.shipping?.labelled && (o.status === 'paid' || o.status === 'shipped')}
+				<Button variant="primary" href="/api/orders/{o.id}/label" download>
+					<Download size={16} /> {m.label_download()}
+				</Button>
+			{/if}
 			{#if o.role === 'seller' && o.status === 'paid'}
-				<Button variant="primary" loading={busy === 'ship'} onclick={() => act('ship')}>{m.mark_shipped()}</Button>
+				{#if !o.shipping}
+					<Button variant="primary" loading={busy === 'ship'} onclick={() => act('ship')}>{m.mark_shipped()}</Button>
+				{:else if !o.shipping.labelled}
+					<Button variant="primary" loading={busy === 'label'} onclick={() => act('label')}>{m.label_get()}</Button>
+				{/if}
 				<Button variant="danger" loading={busy === 'cancel'} onclick={() => ask('cancel')}>{m.cancel_refund()}</Button>
 			{/if}
 			{#if o.role === 'buyer' && (o.status === 'paid' || o.status === 'shipped')}
@@ -106,11 +121,19 @@
 					<CircleCheck size={16} /> {m.confirm_received()}
 				</Button>
 			{/if}
+			{#if o.shipping?.tracking_url}
+				<Button href={o.shipping.tracking_url} target="_blank" rel="noreferrer">
+					<ExternalLink size={16} /> {m.track_parcel()}
+				</Button>
+			{/if}
 		</div>
+		{#if o.role === 'seller' && o.status === 'paid' && o.shipping?.labelled}
+			<p class="hint">{m.label_next({ carrier: carrierName(o.shipping.carrier) })}</p>
+		{/if}
 		{#if o.status === 'paid' && o.auto_refund_at}
 			<p class="hint">
 				{o.role === 'seller'
-					? m.ship_deadline_seller({ date: dateShort(o.auto_refund_at) })
+					? (o.shipping ? m.ship_deadline_label : m.ship_deadline_seller)({ date: dateShort(o.auto_refund_at) })
 					: m.ship_deadline_buyer({ date: dateShort(o.auto_refund_at) })}
 			</p>
 		{/if}
