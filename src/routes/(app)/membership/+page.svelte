@@ -6,7 +6,7 @@
 	import { toast } from '#lib/toasts.svelte.ts';
 	import type { Membership } from '#lib/types.ts';
 	import { Button, Card, Dialog, Notice, PageHeader, Switch } from '#lib/ui/index.ts';
-	import { invalidateAll, replaceState } from '$app/navigation';
+	import { goto, invalidateAll, replaceState } from '$app/navigation';
 	import { page } from '$app/state';
 	import { Check } from '@lucide/svelte';
 	import { onMount, untrack } from 'svelte';
@@ -18,6 +18,14 @@
 	let busy = $state('');
 	let waiting = $state(false); // paid, but Stripe hasn't told us yet
 	let withdrawOpen = $state(false);
+
+	const club = $derived(data.community); // null until an admin has created it
+	const perks = $derived([
+		m.member_perk_badge(),
+		...(club ? [m.member_perk_community({ name: club.name })] : []),
+		m.member_perk_vote(),
+		m.member_perk_free()
+	]);
 
 	const cost = (i: 'month' | 'year') =>
 		(i === 'month' ? m.member_per_month : m.member_per_year)({ price: price(member.prices[i], member.currency) });
@@ -46,6 +54,7 @@
 			member = await post<Membership>('sync');
 			waiting = !member.status;
 			if (waiting) return;
+			if (page.url.pathname !== '/membership') return; // they've moved on; don't pull them back
 			replaceState('/membership', page.state);
 			await invalidateAll();
 			toast(m.member_thanks());
@@ -59,6 +68,12 @@
 			await api('/me', { method: 'PATCH', body: { show_supporter } });
 			await invalidateAll();
 			toast(m.saved());
+		});
+
+	const joinCommunity = (slug: string) =>
+		run('join', async () => {
+			await api(`/communities/${slug}/join`, { method: 'POST' });
+			await goto(`/c/${slug}`);
 		});
 
 	const withdraw = () =>
@@ -110,6 +125,24 @@
 				</div>
 			</div>
 		</Card>
+		{#if club && busy !== 'sync' && (club.my_role || club.can_join)}
+			<Card
+				title={club.my_role ? m.member_community_in({ name: club.name }) : m.member_community_out({ name: club.name })}
+			>
+				<div class="stack">
+					<p class="muted">{club.my_role ? m.member_community_in_hint() : m.member_community_out_hint()}</p>
+					<div class="acts">
+						{#if club.my_role}
+							<Button variant="primary" href="/c/{club.slug}">{m.member_community_open({ name: club.name })}</Button>
+						{:else}
+							<Button variant="primary" loading={busy === 'join'} onclick={() => joinCommunity(club.slug)}
+								>{m.member_community_join({ name: club.name })}</Button
+							>
+						{/if}
+					</div>
+				</div>
+			</Card>
+		{/if}
 	{:else}
 		{#if waiting && !busy}
 			<Notice>
@@ -129,7 +162,7 @@
 			>
 				<p>{m.member_lead()}</p>
 				<ul>
-					{#each [m.member_perk_badge(), m.member_perk_vote(), m.member_perk_free()] as perk (perk)}
+					{#each perks as perk (perk)}
 						<li><Check size={18} /> {perk}</li>
 					{/each}
 				</ul>

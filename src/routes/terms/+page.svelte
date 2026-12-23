@@ -57,6 +57,11 @@
 			har betalt for. Sletter du din konto, stopper det straks, uden at resten af perioden betales tilbage.
 		</p>
 		<p>
+			Når du køber, bliver du automatisk medlem af støttemedlemmernes lukkede fællesskab på zencial.net/c/ezencials. Du
+			kan forlade det og komme ind igen, så længe medlemskabet løber. Når det slutter, mister du adgangen, men dine
+			opslag bliver i fællesskabet, til du sletter dem.
+		</p>
+		<p>
 			Du har 14 dages fortrydelsesret fra den dag, du køber. Brug knappen "Fortryd aftalen her" samme sted, eller skriv
 			til legal@zencial.net, så får du hele beløbet tilbage senest 14 dage efter.
 		</p>
@@ -118,6 +123,11 @@
 			build. The price is shown including VAT before you pay, and the membership renews automatically every month or
 			year until you cancel it on the Supporter membership page. If you cancel, it runs until the end of the period
 			you've paid for. If you delete your account it ends at once, and the rest of the period isn't refunded.
+		</p>
+		<p>
+			When you buy, you automatically join the supporters' closed community at zencial.net/c/ezencials. You can leave it
+			and join again for as long as the membership runs. When it ends you lose access, but your posts stay in the
+			community until you delete them.
 		</p>
 		<p>
 			You have a 14-day right of withdrawal from the day you buy. Use the "Withdraw from contract here" button in the

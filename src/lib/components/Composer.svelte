@@ -1,6 +1,6 @@
-<!-- Write a post: text, photos or video, and a song. The draft survives navigation; press n anywhere on the page to start writing. -->
+<!-- Write a post: text, photos or video, a song, and a poll where `polls` allows it. The draft survives navigation; press n anywhere on the page to start writing. -->
 <script lang="ts">
-	import { ImagePlus, Music, X } from '@lucide/svelte';
+	import { ChartBar, ImagePlus, Music, Plus, X } from '@lucide/svelte';
 	import { onMount, untrack } from 'svelte';
 	import { page } from '$app/state';
 	import { api, errorText, upload } from '#lib/api.ts';
@@ -17,12 +17,14 @@
 		targetId = '',
 		placeholder = m.composer_placeholder(),
 		hotkey = true,
+		polls = false,
 		onposted
 	}: {
 		targetType?: Post['target_type'];
 		targetId?: string;
 		placeholder?: string;
 		hotkey?: boolean;
+		polls?: boolean;
 		onposted: (p: Post) => void;
 	} = $props();
 
@@ -37,6 +39,8 @@
 	let musicStart = $state(0); // where the 15 s clip starts in the 30 s preview
 	const secs = (s: number) => `0:${String(s).padStart(2, '0')}`;
 	let picking = $state(false);
+	let poll = $state<{ options: string[]; days: number } | null>(null);
+	const answers = $derived(poll?.options.filter((o) => o.trim()) ?? []);
 	let key = 0;
 	let area: HTMLTextAreaElement;
 
@@ -47,8 +51,12 @@
 	});
 
 	const uploading = $derived(files.some((f) => !f.media && !f.error));
-	const canPost = $derived(!busy && !uploading && (body.trim() !== '' || files.some((f) => f.media)));
-	const open = $derived(focused || body !== '' || files.length > 0 || music !== null);
+	const canPost = $derived(
+		!busy &&
+			!uploading &&
+			(poll ? body.trim() !== '' && answers.length > 1 : body.trim() !== '' || files.some((f) => f.media))
+	);
+	const open = $derived(focused || body !== '' || files.length > 0 || music !== null || poll !== null);
 
 	// Previews hold the picked file in memory until their URL is revoked
 	function drop(list: Pending[]) {
@@ -88,11 +96,13 @@
 					body,
 					media_ids: files.flatMap((f) => (f.media ? [f.media.id] : [])),
 					music_id: music?.id ?? null,
-					music_start: music ? musicStart : 0
+					music_start: music ? musicStart : 0,
+					poll: poll && { options: answers, days: poll.days }
 				}
 			});
 			body = '';
 			music = null;
+			poll = null;
 			drop(files);
 			area.blur();
 			onposted(post);
@@ -122,9 +132,9 @@
 		<textarea
 			bind:this={area}
 			bind:value={body}
-			{placeholder}
+			placeholder={poll ? m.poll_question() : placeholder}
 			rows="1"
-			aria-label={placeholder}
+			aria-label={poll ? m.poll_question() : placeholder}
 			maxlength="10000"
 			onfocus={() => (focused = true)}
 			onblur={() => (focused = false)}
@@ -174,6 +184,41 @@
 		</div>
 	{/if}
 
+	{#if poll}
+		<div class="poll" transition:slide>
+			{#each poll.options as _, i (i)}
+				<div class="answer">
+					<input
+						bind:value={poll.options[i]}
+						placeholder={m.poll_option({ n: i + 1 })}
+						aria-label={m.poll_option({ n: i + 1 })}
+						maxlength="100"
+					>
+					{#if poll.options.length > 2}
+						<button type="button" class="rm-song" aria-label={m.remove()} onclick={() => poll?.options.splice(i, 1)}>
+							<X size={16} />
+						</button>
+					{/if}
+				</div>
+			{/each}
+			<div class="answer">
+				{#if poll.options.length < 6}
+					<button type="button" class="attach" onclick={() => poll?.options.push('')}>
+						<Plus size={18} /> {m.poll_add_option()}
+					</button>
+				{/if}
+				<label class="runs">
+					{m.poll_runs()}
+					<select bind:value={poll.days}>
+						{#each [3, 7, 14, 30] as days (days)}
+							<option value={days}>{m.poll_days({ count: days })}</option>
+						{/each}
+					</select>
+				</label>
+			</div>
+		</div>
+	{/if}
+
 	{#if error}
 		<p class="error" role="alert" transition:slide>{error}</p>
 	{/if}
@@ -191,10 +236,21 @@
 				disabled={files.length >= 10}
 			>
 		</label>
-		<button type="button" class="attach pick-music" onclick={() => (picking = true)}>
+		<button type="button" class="attach" onclick={() => (picking = true)}>
 			<Music size={20} />
 			<span>{m.add_music()}</span>
 		</button>
+		{#if polls}
+			<button
+				type="button"
+				class="attach"
+				aria-pressed={poll !== null}
+				onclick={() => (poll = poll ? null : { options: ['', ''], days: 7 })}
+			>
+				<ChartBar size={20} />
+				<span>{m.add_poll()}</span>
+			</button>
+		{/if}
 		<Button variant="primary" size="sm" loading={busy} disabled={!canPost}>{m.post()}</Button>
 	</div>
 </form>
@@ -247,8 +303,8 @@
 	}
 	.bar {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
-		justify-content: space-between;
 		gap: var(--s2);
 		padding-top: var(--s3);
 		border-top: 1px solid var(--border);
@@ -270,8 +326,37 @@
 		border: 0;
 		background: none;
 	}
-	.pick-music {
-		margin-right: auto;
+	.attach[aria-pressed="true"] {
+		background: var(--brand-soft);
+	}
+	.bar > :global(:last-child) {
+		margin-left: auto;
+	}
+	.poll {
+		display: flex;
+		flex-direction: column;
+		gap: var(--s2);
+		padding-left: 56px;
+	}
+	.answer {
+		display: flex;
+		align-items: center;
+		gap: var(--s2);
+	}
+	.answer input {
+		flex: 1;
+		min-width: 0;
+	}
+	.runs {
+		display: flex;
+		align-items: center;
+		gap: var(--s2);
+		margin-left: auto;
+		color: var(--text-2);
+		font-size: var(--fs-sm);
+	}
+	.runs select {
+		width: auto;
 	}
 	.song {
 		padding-left: 56px;
@@ -382,6 +467,7 @@
 	}
 	@media (max-width: 480px) {
 		.files,
+		.poll,
 		.song {
 			padding-left: 0;
 		}
