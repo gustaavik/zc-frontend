@@ -10,7 +10,7 @@ type Report = {
 	reason: string;
 	created_at: string;
 	reporter: UserRef;
-	subject: { text: string; author: string; link: string | null } | null;
+	subject: { text: string; author: string; link: string | null; author_id: string; revoked: boolean } | null;
 };
 
 export type Invite = {
@@ -22,7 +22,7 @@ export type Invite = {
 	expires_at: string | null;
 	revoked_at: string | null;
 	created_at: string;
-	signups: UserRef[];
+	signups: (UserRef & { revoked: boolean })[];
 };
 
 export const load: PageLoad = async ({ fetch, parent }) => {

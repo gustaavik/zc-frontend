@@ -17,6 +17,7 @@
 		<ul>
 			<li>Ulovligt indhold, chikane, trusler og hadefuld tale.</li>
 			<li>Spam, svindel og falske profiler.</li>
+			<li>Upassende navne og brugernavne. Vi kan lukke adgangen til kontoen med det samme.</li>
 			<li>Salg af ulovlige varer, våben, medicin, dyr eller forfalskninger på markedspladsen.</li>
 		</ul>
 		<h2>Moderation</h2>
@@ -86,6 +87,7 @@
 		<ul>
 			<li>Illegal content, harassment, threats and hate speech.</li>
 			<li>Spam, scams and fake profiles.</li>
+			<li>Inappropriate names and usernames. We can revoke access to the account right away.</li>
 			<li>Selling illegal goods, weapons, medicine, animals or counterfeits on the marketplace.</li>
 		</ul>
 		<h2>Moderation</h2>

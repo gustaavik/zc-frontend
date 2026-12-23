@@ -1,12 +1,24 @@
 <script lang="ts">
-	import { Ban, ChartColumn, Copy, ExternalLink, Flag, Plus, ShieldCheck, Trash2, X } from '@lucide/svelte';
+	import {
+		Ban,
+		ChartColumn,
+		Copy,
+		ExternalLink,
+		Flag,
+		Plus,
+		RotateCcw,
+		ShieldCheck,
+		Trash2,
+		UserX,
+		X
+	} from '@lucide/svelte';
 	import { invalidateAll } from '$app/navigation';
 	import { api, errorText } from '#lib/api.ts';
 	import Time from '#lib/components/Time.svelte';
 	import { flip, slide } from '#lib/motion.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { toast } from '#lib/toasts.svelte.ts';
-	import { Badge, Button, Card, EmptyState, Field, PageHeader, UserRow } from '#lib/ui/index.ts';
+	import { Badge, Button, Card, Dialog, EmptyState, Field, PageHeader, UserRow } from '#lib/ui/index.ts';
 	import type { Invite } from './+page.ts';
 	import type { PageProps } from './$types';
 
@@ -50,6 +62,23 @@
 		}
 	}
 
+	let target = $state({ id: '', handle: '' });
+	let confirming = $state(false);
+
+	async function setAccess(id: string, method: 'POST' | 'DELETE') {
+		busy = id + 'access';
+		try {
+			await api(`/admin/users/${id}/revoke`, { method });
+			confirming = false;
+			await invalidateAll();
+			toast(method === 'POST' ? m.access_revoked() : m.saved());
+		} catch (err) {
+			toast(errorText(err), { tone: 'error' });
+		} finally {
+			busy = '';
+		}
+	}
+
 	const pretty = (code: string) => `${code.slice(0, 4)}-${code.slice(4)}`;
 	const expired = (x: Invite) => x.expires_at !== null && new Date(x.expires_at) < new Date();
 	const dead = (x: Invite) => x.revoked_at !== null || expired(x) || x.uses >= x.max_uses;
@@ -69,6 +98,24 @@
 </script>
 
 <svelte:head><title>{m.admin_title()} · Zencial</title></svelte:head>
+
+{#snippet access(id: string, handle: string, revoked: boolean)}
+	{#if revoked}
+		<Button variant="ghost" loading={busy === id + 'access'} onclick={() => setAccess(id, 'DELETE')}>
+			<RotateCcw size={16} /> {m.access_restore()}
+		</Button>
+	{:else}
+		<Button
+			variant="danger"
+			onclick={() => {
+				target = { id, handle };
+				confirming = true;
+			}}
+		>
+			<UserX size={16} /> {m.access_revoke()}
+		</Button>
+	{/if}
+{/snippet}
 
 <PageHeader title={m.admin_title()} sub="{m.admin_reports()}: {data.reports.length}">
 	{#snippet actions()}
@@ -104,6 +151,9 @@
 					<Button variant="ghost" loading={busy === r.id + 'dismiss'} onclick={() => resolve(r.id, 'dismiss')}>
 						<X size={16} /> {m.admin_dismiss()}
 					</Button>
+					{#if r.subject}
+						{@render access(r.subject.author_id, r.subject.author, r.subject.revoked)}
+					{/if}
 				</div>
 			</Card>
 		</div>
@@ -167,13 +217,27 @@
 				<details>
 					<summary>{m.invite_signups({ count: x.signups.length })}</summary>
 					{#each x.signups as u (u.id)}
-						<UserRow user={u} sub="@{u.handle}" />
+						<UserRow user={u} sub="@{u.handle}{u.revoked ? ` · ${m.access_revoked()}` : ''}">
+							{#snippet trailing()}
+								{@render access(u.id, u.handle, u.revoked)}
+							{/snippet}
+						</UserRow>
 					{/each}
 				</details>
 			{/if}
 		</li>
 	{/each}
 </ul>
+
+<Dialog bind:open={confirming} title={m.access_revoke_title({ name: `@${target.handle}` })}>
+	<p>{m.access_revoke_text()}</p>
+	{#snippet footer()}
+		<Button variant="ghost" onclick={() => (confirming = false)}>{m.cancel()}</Button>
+		<Button variant="danger" loading={busy === target.id + 'access'} onclick={() => setAccess(target.id, 'POST')}>
+			{m.access_revoke()}
+		</Button>
+	{/snippet}
+</Dialog>
 
 <style>
 	.section {
@@ -289,6 +353,7 @@
 	}
 	.acts {
 		display: flex;
+		flex-wrap: wrap;
 		gap: var(--s2);
 		margin-top: var(--s4);
 	}
