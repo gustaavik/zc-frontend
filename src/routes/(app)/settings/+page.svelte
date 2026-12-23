@@ -8,6 +8,7 @@
 		KeyRound,
 		Lock,
 		LogOut,
+		MapPin,
 		Shield,
 		Trash2,
 		User,
@@ -18,12 +19,16 @@
 	import { page } from '$app/state';
 	import { logout } from '#lib/e2e.svelte.ts';
 	import { api, ApiError, errorText } from '#lib/api.ts';
+	import AddressForm from '#lib/components/AddressForm.svelte';
+	import CountrySelect from '#lib/components/CountrySelect.svelte';
 	import ImageField from '#lib/components/ImageField.svelte';
 	import Verified from '#lib/components/Verified.svelte';
+	import { canOrderIn } from '#lib/orders.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { setLocale } from '#lib/paraglide/runtime.js';
 	import { disablePush, enablePush, pushEnabled, pushSupported } from '#lib/push.ts';
 	import { toast } from '#lib/toasts.svelte.ts';
+	import type { Address } from '#lib/types.ts';
 	import { Button, Card, Dialog, Field, Notice, Switch, Tabs } from '#lib/ui/index.ts';
 	import type { PageProps } from './$types';
 
@@ -51,6 +56,10 @@
 	let push = $state<'unsupported' | 'on' | 'off' | 'denied'>('off');
 	let payout = $state<{ connected: boolean; payouts_enabled: boolean } | null>(null);
 	let onboarding = $state(false);
+	const noAddress: Address = { name: '', line1: '', line2: '', postal_code: '', city: '', country: '', phone: '' };
+	let address = $state<Address>({ ...noAddress });
+	let hasAddress = $state(false);
+	let addressBusy = $state('');
 	const oauthError = page.url.searchParams.get('error');
 
 	onMount(async () => {
@@ -62,6 +71,9 @@
 				: (await pushEnabled())
 					? 'on'
 					: 'off';
+		const a = await api<Address | null>('/me/address').catch(() => null);
+		if (a) address = a;
+		hasAddress = !!a;
 		payout = await api<{ connected: boolean; payouts_enabled: boolean }>('/payments/status').catch(() => null);
 	});
 
@@ -96,6 +108,33 @@
 			error = errorText(err);
 		} finally {
 			saving = false;
+		}
+	}
+
+	async function saveAddress(e: SubmitEvent) {
+		e.preventDefault();
+		addressBusy = 'save';
+		try {
+			address = await api<Address>('/me/address', { method: 'PUT', body: address });
+			hasAddress = true;
+			toast(m.saved());
+		} catch (err) {
+			toast(errorText(err), { tone: 'error' });
+		} finally {
+			addressBusy = '';
+		}
+	}
+	async function deleteAddress() {
+		addressBusy = 'delete';
+		try {
+			await api('/me/address', { method: 'DELETE' });
+			address = { ...noAddress };
+			hasAddress = false;
+			toast(m.deleted());
+		} catch (err) {
+			toast(errorText(err), { tone: 'error' });
+		} finally {
+			addressBusy = '';
 		}
 	}
 
@@ -147,6 +186,7 @@
 		...(providers.includes('mitid') ? [{ id: 'mitid', label: 'MitID', icon: Shield }] : []),
 		{ id: 'privacy', label: m.privacy_settings(), icon: Lock },
 		{ id: 'push', label: m.push_title(), icon: Bell },
+		{ id: 'address', label: m.address_section(), icon: MapPin },
 		...(payout ? [{ id: 'payments', label: m.payments_section(), icon: CreditCard }] : []),
 		{ id: 'language', label: m.language(), icon: Globe },
 		{ id: 'account', label: m.account_section(), icon: KeyRound },
@@ -290,6 +330,30 @@
 				{:else}
 					<Switch label={m.push_title()} hint={m.push_hint()} checked={push === 'on'} onchange={togglePush} />
 				{/if}
+			</Card>
+		</section>
+
+		<section id="address">
+			<Card title={m.address_section()}>
+				<form class="form" onsubmit={saveAddress}>
+					<p class="muted">{m.address_hint()}</p>
+					<CountrySelect label={m.country()} bind:value={address.country} />
+					{#if canOrderIn(address.country)}
+						<AddressForm bind:value={address} />
+					{:else if address.country}
+						<Notice>{m.err_country_unsupported()}</Notice>
+					{/if}
+					<div class="acts">
+						{#if hasAddress}
+							<Button variant="ghost" type="button" loading={addressBusy === 'delete'} onclick={deleteAddress}
+								>{m.delete()}</Button
+							>
+						{/if}
+						<Button variant="primary" loading={addressBusy === 'save'} disabled={!canOrderIn(address.country)}
+							>{m.save()}</Button
+						>
+					</div>
+				</form>
 			</Card>
 		</section>
 

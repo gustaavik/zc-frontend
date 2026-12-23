@@ -35,9 +35,19 @@
 		<h2>Markedspladsen</h2>
 		<p>
 			Du skal være mindst 18 år for at sælge. Handler indgås mellem køber og sælger. Betaler du gennem Zencial, holdes
-			pengene, til du bekræfter at have modtaget varen eller 7 dage efter afsendelse. Har sælger ikke markeret varen som
-			afsendt inden 14 dage efter betalingen, får du automatisk pengene tilbage. Zencial tager et gebyr på 5 % af
-			salgsprisen fra sælger.
+			pengene, til du bekræfter at have modtaget varen eller 7 dage efter afsendelse. Zencial tager et gebyr på 5 % af
+			varens pris fra sælger.
+		</p>
+		<p>
+			Du kan kun købe og sælge online med en adresse i Danmark, Sverige eller Norge (ikke Grønland og Færøerne). Varer
+			kan sendes inden for hvert land og mellem Danmark og Sverige, hvor et fragtfirma er vist ved bestilling. Alle
+			andre steder kan annoncer kun bruges til afhentning, som køber og sælger selv aftaler og betaler uden om Zencial.
+		</p>
+		<p>
+			Køber betaler fragten, og prisen vises før betaling. Zencial køber fragtlabelen hos GLS eller PostNord, og sælger
+			skal pakke varen forsvarligt, overholde den valgte vægt og bruge labelen. Varen regnes som afsendt, når
+			fragtfirmaet har scannet pakken. Er det ikke sket inden 14 dage efter betalingen, eller 7 dage efter at labelen
+			blev hentet, hvis det er senere, får køber automatisk hele beløbet tilbage, også fragten.
 		</p>
 		<h2>Ændringer</h2>
 		<p>Vi giver besked mindst 30 dage før væsentlige ændringer af vilkårene.</p>
@@ -77,8 +87,19 @@
 		<h2>Marketplace</h2>
 		<p>
 			You must be at least 18 to sell. Sales are between buyer and seller. If you pay through Zencial, the money is held
-			until you confirm receipt or 7 days after shipping. If the seller hasn't marked the item as shipped within 14 days
-			of payment, you're refunded automatically. Zencial charges sellers a fee of 5 % of the price.
+			until you confirm receipt or 7 days after shipping. Zencial charges sellers a fee of 5 % of the item's price.
+		</p>
+		<p>
+			You can only buy and sell online with an address in Denmark, Sweden or Norway (not Greenland or the Faroe
+			Islands). Items can be sent within each country and between Denmark and Sweden, where a carrier is shown when
+			ordering. Everywhere else, listings are for local pickup only, which buyer and seller arrange and pay for outside
+			Zencial.
+		</p>
+		<p>
+			The buyer pays for shipping, and the price is shown before payment. Zencial buys the shipping label from GLS or
+			PostNord, and the seller must pack the item properly, keep to the chosen weight and use the label. The item counts
+			as shipped once the carrier has scanned the parcel. If that hasn't happened within 14 days of payment, or 7 days
+			after the seller got the label if that is later, the buyer is automatically refunded in full, including shipping.
 		</p>
 		<h2>Changes</h2>
 		<p>We give at least 30 days' notice before material changes to these terms.</p>

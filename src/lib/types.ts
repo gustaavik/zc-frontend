@@ -128,6 +128,7 @@ export type Listing = {
 	seller: UserRef;
 	media: Media[];
 	buyable: boolean;
+	parcel_size: '' | 's' | 'm' | 'l'; // empty: local pickup only
 	communities: { id: string; slug: string; name: string }[]; // only filled on the listing page
 };
 
@@ -172,6 +173,7 @@ export type Order = {
 	status: OrderStatus;
 	amount_minor: number;
 	fee_minor: number;
+	shipping_minor: number;
 	currency: 'DKK' | 'EUR';
 	created_at: string;
 	paid_at: string | null;
@@ -183,4 +185,18 @@ export type Order = {
 	listing: { id: string | null; title: string; media: Media[] };
 	buyer: UserRef | null;
 	seller: UserRef | null;
+	shipping: { carrier: Carrier; labelled: boolean; tracking_number: string; tracking_url: string } | null; // null: shipped by hand
+};
+
+export type Carrier = 'gls' | 'postnord';
+
+/** Where parcels go to and come from. The API only saves DK, SE and NO. */
+export type Address = {
+	name: string;
+	line1: string;
+	line2: string;
+	postal_code: string;
+	city: string;
+	country: string;
+	phone: string;
 };

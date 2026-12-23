@@ -23,6 +23,10 @@
 			</li>
 			<li>Handler: beløb, status og Stripe-referencer. Kortoplysninger håndteres alene af Stripe.</li>
 			<li>
+				Adresse, hvis du køber eller sender varer: navn, adresse, land og mobilnummer samt pakkens sporingsnummer. Vi
+				gemmer den kun til næste gang, hvis du vælger det, eller når du sælger med forsendelse.
+			</li>
+			<li>
 				Brug: hvor mange minutter om dagen du er online. Vi bruger det kun til samlede tal for, hvor mange der bruger
 				Zencial og hvor længe, og administratorer ser aldrig tal for den enkelte.
 			</li>
@@ -53,6 +57,12 @@
 			"Ny besked fra Anna", men aldrig indholdet af dine private beskeder.
 		</p>
 		<p>
+			Når en handel sendes, giver vi købers og sælgers navn, adresse, e-mail og mobilnummer til Shipmondo (fragtbooking,
+			Danmark) og det valgte fragtfirma, GLS eller PostNord, så pakken kan leveres, og de kan give besked om den. Købers
+			og sælgers navn og adresse står på pakkens label, så de kan se hinandens. Vi bruger landet til at afgøre, om du
+			kan handle online.
+		</p>
+		<p>
 			Musik på opslag kommer fra Deezer (Frankrig). Når du søger efter en sang, sender vores server søgeordet til
 			Deezer, uden at sige hvem du er. Når du ser et opslag med en sang, henter din browser omslaget og lydklippet
 			direkte fra Deezer, som derfor ser din IP-adresse; det sker efter Deezers egne vilkår.
@@ -60,8 +70,10 @@
 		<h2>Opbevaring</h2>
 		<p>
 			Dine data gemmes, så længe du har en konto. Sletter du kontoen, fjernes profil, indhold og uploads straks.
-			Handelsoplysninger gemmes i 5 år efter bogføringsloven, uden kobling til din profil. Sikkerhedskopier slettes
-			efter 14 dage, serverlogs (med IP-adresser) efter højst 30 dage og brugsdata (minutter online) efter 30 dage.
+			Handelsoplysninger gemmes i 5 år efter bogføringsloven, uden kobling til din profil. Adresser på en handel slettes
+			90 dage efter, at den er afsluttet, og din gemte adresse, når du sletter den under Indstillinger. Sikkerhedskopier
+			slettes efter 14 dage, serverlogs (med IP-adresser) efter højst 30 dage og brugsdata (minutter online) efter 30
+			dage.
 		</p>
 		<h2>Dine rettigheder</h2>
 		<p>
@@ -83,6 +95,10 @@
 				number.
 			</li>
 			<li>Orders: amount, status and Stripe references. Card details are handled only by Stripe.</li>
+			<li>
+				Address, if you buy or send items: name, address, country and mobile number, and the parcel's tracking number.
+				We only keep it for next time if you choose to, or when you sell with shipping.
+			</li>
 			<li>
 				Usage: how many minutes a day you're online. We only use it for overall numbers on how many people use Zencial
 				and for how long, and admins never see figures for individual people.
@@ -114,6 +130,12 @@
 			but never what your private messages say.
 		</p>
 		<p>
+			When an order is shipped, we give the buyer's and seller's name, address, email and mobile number to Shipmondo
+			(shipping booking, Denmark) and the chosen carrier, GLS or PostNord, so the parcel can be delivered and they can
+			send updates about it. The buyer's and seller's names and addresses are on the parcel's label, so they can see
+			each other's. We use the country to decide whether you can order online.
+		</p>
+		<p>
 			Music on posts comes from Deezer (France). When you search for a song, our server sends the search words to Deezer
 			without saying who you are. When you view a post with a song, your browser loads the cover and the audio clip
 			straight from Deezer, which therefore sees your IP address; that happens under Deezer's own terms.
@@ -121,9 +143,10 @@
 		<h2>Retention</h2>
 		<p>
 			We keep your data while you have an account. Deleting your account removes your profile, content and uploads
-			immediately. Order records are kept for 5 years under Danish bookkeeping law, unlinked from your profile. Backups
-			are deleted after 14 days, server logs (with IP addresses) after 30 days at most, and usage data (minutes online)
-			after 30 days.
+			immediately. Order records are kept for 5 years under Danish bookkeeping law, unlinked from your profile. The
+			addresses on an order are deleted 90 days after it ends, and your saved address when you delete it in Settings.
+			Backups are deleted after 14 days, server logs (with IP addresses) after 30 days at most, and usage data (minutes
+			online) after 30 days.
 		</p>
 		<h2>Your rights</h2>
 		<p>

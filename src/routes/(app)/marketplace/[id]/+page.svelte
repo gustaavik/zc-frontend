@@ -21,7 +21,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { toast } from '#lib/toasts.svelte.ts';
 	import type { Conversation } from '#lib/types.ts';
-	import { Badge, Button, Card, Chip, Dialog, PageHeader, UserRow } from '#lib/ui/index.ts';
+	import { Badge, Button, Card, Chip, Dialog, Notice, PageHeader, UserRow } from '#lib/ui/index.ts';
 	import ListingForm from '../ListingForm.svelte';
 	import type { PageProps } from './$types';
 
@@ -39,15 +39,6 @@
 		try {
 			const c = await api<Conversation>('/conversations', { method: 'POST', body: { user_ids: [l.seller.id] } });
 			goto(`/messages/${c.id}?about=${l.id}`);
-		} catch (err) {
-			toast(errorText(err), { tone: 'error' });
-			busy = '';
-		}
-	}
-	async function buy() {
-		busy = 'buy';
-		try {
-			location.href = (await api<{ url: string }>(`/listings/${l.id}/buy`, { method: 'POST' })).url;
 		} catch (err) {
 			toast(errorText(err), { tone: 'error' });
 			busy = '';
@@ -158,13 +149,19 @@
 						{#if l.location}
 							<span><MapPin size={14} /> {l.location}</span>
 						{/if}
+						{#if l.status === 'active' && !l.buyable}
+							<span>{m.parcel_pickup()}</span>
+						{/if}
 						<span><Time iso={l.created_at} /></span>
 					</p>
+					{#if mine && l.parcel_size && l.status === 'active' && !l.buyable}
+						<Notice>{m.ship_setup_needed()}</Notice>
+					{/if}
 
 					{#if !mine}
 						<div class="cta">
 							{#if l.buyable}
-								<Button variant="primary" full loading={busy === 'buy'} onclick={buy}>{m.buy_now()}</Button>
+								<Button variant="primary" full href="/marketplace/{l.id}/checkout">{m.buy_now()}</Button>
 								<p class="safe"><ShieldCheck size={16} /> {m.buy_hint()}</p>
 							{/if}
 							<Button full variant={l.buyable ? 'secondary' : 'primary'} loading={busy === 'contact'} onclick={contact}>
