@@ -8,7 +8,7 @@
 	import { reduced } from '#lib/motion.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale, setLocale } from '#lib/paraglide/runtime.js';
-	import { connect, disconnect, live } from '#lib/realtime.svelte.ts';
+	import { connect, disconnect, live, onReconnect, syncCounts } from '#lib/realtime.svelte.ts';
 	import { toast } from '#lib/toasts.svelte.ts';
 	import type { Community } from '#lib/types.ts';
 	import { Avatar, Badge, Button, Menu, NavItem, Notice, SearchField, Sheet, Skeleton } from '#lib/ui/index.ts';
@@ -72,13 +72,17 @@
 	onMount(() => {
 		if (data.me.locale !== getLocale()) setLocale(data.me.locale); // follow the account's language across devices
 		connect(data.me.id);
+		const offReconnect = onReconnect(syncCounts);
 		loadFriendCount();
 		// 50 is the API's page cap: enough to count them, the list shows the first 5
 		api<Community[]>('/communities?mine=1&limit=50').then(
 			(c) => (communities = c),
 			() => {}
 		);
-		return disconnect;
+		return () => {
+			offReconnect();
+			disconnect();
+		};
 	});
 
 	// Page changes cross-fade the centre column; the shell stays put. Same-path changes (tabs, filters) swap in place.

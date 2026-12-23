@@ -35,7 +35,8 @@
 		<h2>Markedspladsen</h2>
 		<p>
 			Du skal være mindst 18 år for at sælge. Handler indgås mellem køber og sælger. Betaler du gennem Zencial, holdes
-			pengene, til du bekræfter at have modtaget varen eller 7 dage efter afsendelse. Zencial tager et gebyr på 5 % af
+			pengene, til du bekræfter at have modtaget varen eller 7 dage efter afsendelse. Har sælger ikke markeret varen som
+			afsendt inden 14 dage efter betalingen, får du automatisk pengene tilbage. Zencial tager et gebyr på 5 % af
 			salgsprisen fra sælger.
 		</p>
 		<h2>Ændringer</h2>
@@ -76,7 +77,8 @@
 		<h2>Marketplace</h2>
 		<p>
 			You must be at least 18 to sell. Sales are between buyer and seller. If you pay through Zencial, the money is held
-			until you confirm receipt or 7 days after shipping. Zencial charges sellers a fee of 5 % of the price.
+			until you confirm receipt or 7 days after shipping. If the seller hasn't marked the item as shipped within 14 days
+			of payment, you're refunded automatically. Zencial charges sellers a fee of 5 % of the price.
 		</p>
 		<h2>Changes</h2>
 		<p>We give at least 30 days' notice before material changes to these terms.</p>

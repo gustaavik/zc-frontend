@@ -106,3 +106,11 @@ describe('e2e reactions', () => {
 		expect(await openReaction('c1', 'm1', 'alice', msg.keys.alice, ct ?? '')).toBeNull();
 	});
 });
+
+test('an attachment type that could run scripts is not passed on', async () => {
+	const { safeType } = await import('../src/lib/e2e.svelte.ts');
+	for (const t of ['image/webp', 'image/jpeg', 'image/gif', 'video/mp4', 'video/quicktime'])
+		expect(safeType(t)).toBe(t);
+	for (const t of ['text/html', 'image/svg+xml', 'application/xhtml+xml', 'image/png\ntext/html', 'IMAGE/SVG+XML', ''])
+		expect(safeType(t)).toBe('application/octet-stream');
+});

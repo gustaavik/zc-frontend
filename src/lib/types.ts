@@ -178,6 +178,7 @@ export type Order = {
 	shipped_at: string | null;
 	completed_at: string | null;
 	auto_release_at: string | null;
+	auto_refund_at: string | null;
 	role: 'buyer' | 'seller';
 	listing: { id: string | null; title: string; media: Media[] };
 	buyer: UserRef | null;

@@ -13,6 +13,7 @@
 import { argon2idAsync } from '@noble/hashes/argon2.js';
 import { ml_kem768_x25519 as xwing } from '@noble/post-quantum/hybrid.js';
 import { ApiError, api, mediaUrl, upload } from '#lib/api.ts';
+import { disablePush } from '#lib/push.ts';
 import { disconnect } from '#lib/realtime.svelte.ts';
 
 type KeyPair = { public_key: string; sealed_key: string; salt: string };
@@ -115,10 +116,11 @@ export function forget() {
 	e2e.status = 'loading';
 }
 
-/** Wipes this browser's key first, so it goes even when the API can't be reached. */
-export function logout() {
+/** Wipes this browser's key and push subscription first, so they go even when the API can't be reached. */
+export async function logout() {
 	forget();
 	disconnect();
+	await disablePush().catch(() => {}); // while still logged in, or the next person here gets this user's notifications
 	api('/auth/logout', { method: 'POST' })
 		.catch(() => {})
 		.finally(() => (location.href = '/login'));
@@ -229,6 +231,10 @@ export async function uploadFile(file: File, onProgress?: (p: number) => void) {
 	return { id, key: b64(k), type: blob.type };
 }
 
+/** The sender picks a file's type, and a blob: page runs as our own site: only types that can't hold scripts (not SVG). */
+export const safeType = (type: string) =>
+	/^(image\/(webp|jpeg|png|gif|avif|heic|heif)|video\/[\w.+-]+)$/.test(type) ? type : 'application/octet-stream';
+
 const files = new Map<string, Promise<string>>();
 
 /** Downloads and decrypts an attachment once per page load; resolves to an object URL. */
@@ -238,7 +244,7 @@ export function fileUrl(f: NonNullable<Payload['file']>) {
 		url = fetch(mediaUrl(f.id))
 			.then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
 			.then((b) => unseal(unb64(f.key), new Uint8Array(b)))
-			.then((plain) => URL.createObjectURL(new Blob([plain], { type: f.type })));
+			.then((plain) => URL.createObjectURL(new Blob([plain], { type: safeType(f.type) })));
 		url.catch(() => files.delete(f.id));
 		files.set(f.id, url);
 	}

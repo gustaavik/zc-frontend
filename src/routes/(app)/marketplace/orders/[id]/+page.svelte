@@ -107,6 +107,13 @@
 				</Button>
 			{/if}
 		</div>
+		{#if o.status === 'paid' && o.auto_refund_at}
+			<p class="hint">
+				{o.role === 'seller'
+					? m.ship_deadline_seller({ date: dateShort(o.auto_refund_at) })
+					: m.ship_deadline_buyer({ date: dateShort(o.auto_refund_at) })}
+			</p>
+		{/if}
 		{#if o.role === 'buyer' && o.status === 'shipped' && o.auto_release_at}
 			<p class="hint">{m.confirm_received_hint({ date: dateShort(o.auto_release_at) })}</p>
 		{/if}
