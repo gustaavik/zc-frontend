@@ -410,6 +410,7 @@
 	"notif_event_invite": "{name} inviterede dig til et arrangement",
 	"notif_poll": "{name} startede en afstemning",
 	"notif_poll_ending": "Sidste chance for at stemme i afstemningen fra {name}",
+	"notif_poll_result": "Afstemningen er slut. Flest stemmer: {name}",
 	"err_event_visibility_invalid": "Ugyldig synlighed for arrangementet",
 	"err_invite_count": "Vælg mellem 1 og 50 personer",
 	"err_event_end_before_start": "Slutningen skal ligge efter starten",

@@ -68,7 +68,7 @@
 		const fn = (m as unknown as Record<string, (p: { name: string }) => string>)['notif_' + n.kind];
 		if (!fn) return [n.kind, null, ''];
 		const [before, after = ''] = fn({ name: '\u0000' }).split('\u0000');
-		return [before, n.actor?.display_name ?? 'Zencial', after];
+		return [before, n.kind === 'poll_result' ? (n.winner ?? '–') : (n.actor?.display_name ?? 'Zencial'), after];
 	}
 	function href(n: Notification) {
 		if (n.subject_type === 'post') return `/p/${n.subject_id}`;
@@ -88,7 +88,8 @@
 		order: Package,
 		event_invite: CalendarDays,
 		poll: ChartBar,
-		poll_ending: ChartBar
+		poll_ending: ChartBar,
+		poll_result: ChartBar
 	} as Record<string, typeof Bell>;
 
 	let entered = false;

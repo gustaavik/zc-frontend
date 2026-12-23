@@ -195,6 +195,7 @@ export type Notification = {
 	created_at: string;
 	read: boolean;
 	actor: UserRef | null;
+	winner: string | null; // of the poll, for poll_result
 };
 
 export type OrderStatus = 'pending' | 'paid' | 'shipped' | 'completed' | 'cancelled' | 'refunded';
