@@ -87,7 +87,8 @@
 		message: MessageSquare,
 		order: Package,
 		event_invite: CalendarDays,
-		poll: ChartBar
+		poll: ChartBar,
+		poll_ending: ChartBar
 	} as Record<string, typeof Bell>;
 
 	let entered = false;
