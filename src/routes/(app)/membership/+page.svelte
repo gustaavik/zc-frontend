@@ -1,8 +1,4 @@
 <script lang="ts">
-	import { Check } from '@lucide/svelte';
-	import { onMount, untrack } from 'svelte';
-	import { invalidateAll, replaceState } from '$app/navigation';
-	import { page } from '$app/state';
 	import { api, errorText } from '#lib/api.ts';
 	import Supporter from '#lib/components/Supporter.svelte';
 	import { dateShort, price } from '#lib/format.ts';
@@ -10,6 +6,10 @@
 	import { toast } from '#lib/toasts.svelte.ts';
 	import type { Membership } from '#lib/types.ts';
 	import { Button, Card, Dialog, Notice, PageHeader, Switch } from '#lib/ui/index.ts';
+	import { invalidateAll, replaceState } from '$app/navigation';
+	import { page } from '$app/state';
+	import { Check } from '@lucide/svelte';
+	import { onMount, untrack } from 'svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -82,9 +82,10 @@
 					<p class="on"><Supporter size={20} /> {m.member_active()}</p>
 					<p class="muted">
 						{#if member.interval}
-							{cost(member.interval)}.
+							{cost(member.interval)}
 						{/if}
 						{#if member.period_end && member.status === 'active'}
+							·
 							{member.cancels
 								? m.member_ends({ date: dateShort(member.period_end) })
 								: m.member_renews({ date: dateShort(member.period_end) })}
