@@ -85,7 +85,9 @@
 		<div class="title">
 			<h1>{c.name}</h1>
 			<p class="meta">
-				{#if c.visibility === 'private'}
+				{#if c.supporters_only}
+					<Lock size={14} /> {m.supporters_only()}
+				{:else if c.visibility === 'private'}
 					<Lock size={14} /> {m.private()}
 				{:else}
 					<Globe size={14} /> {m.public()}
@@ -95,9 +97,11 @@
 			</p>
 		</div>
 		<div class="join">
-			{#if !c.my_role}
+			{#if !c.my_role && !c.can_join}
+				<Button variant="primary" href="/membership">{m.become_supporter()}</Button>
+			{:else if !c.my_role}
 				<Button variant="primary" loading={busy === 'join'} onclick={() => act('join', `/communities/${c.slug}/join`)}>
-					{c.visibility === 'public' ? m.join() : m.request_join()}
+					{c.visibility === 'public' || c.supporters_only ? m.join() : m.request_join()}
 				</Button>
 			{:else if c.my_role === 'pending'}
 				<Button variant="soft" loading={busy === 'leave'} onclick={() => act('leave', `/communities/${c.slug}/leave`)}
@@ -123,7 +127,9 @@
 {#key data.tab}
 	<div class="body" in:fade={{ duration: 200 }}>
 		{#if !data.canSee}
-			<Card><EmptyState icon={LockKeyhole} text={m.private_locked()} /></Card>
+			<Card
+				><EmptyState icon={LockKeyhole} text={c.supporters_only ? m.supporters_locked() : m.private_locked()} /></Card
+			>
 		{:else if data.tab === 'posts'}
 			{#if data.member}
 				<Composer
@@ -242,14 +248,16 @@
 								<textarea {...a} bind:value={edit.description} maxlength="2000"></textarea>
 							{/snippet}
 						</Field>
-						<Field label={m.visibility()}>
-							{#snippet children(a)}
-								<select {...a} bind:value={edit.visibility}>
-									<option value="public">{m.public()}</option>
-									<option value="private">{m.private()}</option>
-								</select>
-							{/snippet}
-						</Field>
+						{#if !c.supporters_only}
+							<Field label={m.visibility()}>
+								{#snippet children(a)}
+									<select {...a} bind:value={edit.visibility}>
+										<option value="public">{m.public()}</option>
+										<option value="private">{m.private()}</option>
+									</select>
+								{/snippet}
+							</Field>
+						{/if}
 						<ImageField bind:value={edit.avatar_id} label={m.avatar()} />
 						<ImageField bind:value={edit.cover_id} label={m.cover()} wide />
 						<div><Button variant="primary" loading={busy === 'save'}>{m.save()}</Button></div>

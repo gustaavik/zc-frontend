@@ -521,5 +521,17 @@
 	"member_see": "See membership",
 	"err_membership_interval": "Choose monthly or yearly payment",
 	"err_already_member": "You're already a supporter",
-	"err_withdraw_expired": "The time to withdraw has passed. You can still cancel the membership."
+	"err_withdraw_expired": "The time to withdraw has passed. You can still cancel the membership.",
+	"member_perk_community": "Access to the closed community {name}, where we hold votes. You join automatically and can always leave.",
+	"member_community_in": "You're in {name}",
+	"member_community_in_hint": "This is where supporters vote on what we build. You can leave on the community's page and join again whenever you like.",
+	"member_community_out": "You're not in {name}",
+	"member_community_out_hint": "As a supporter you can join at any time.",
+	"member_community_open": "Open {name}",
+	"member_community_join": "Join {name}",
+	"supporters_only": "Supporters only",
+	"supporters_locked": "This community is for supporters only.",
+	"become_supporter": "Become a supporter",
+	"err_slug_reserved": "That address is reserved. Choose another.",
+	"err_supporters_only": "The community is for supporters only"
 }

@@ -521,5 +521,17 @@
 	"member_see": "Se medlemskab",
 	"err_membership_interval": "Vælg månedlig eller årlig betaling",
 	"err_already_member": "Du er allerede støttemedlem",
-	"err_withdraw_expired": "Fristen for at fortryde er udløbet. Du kan stadig opsige medlemskabet."
+	"err_withdraw_expired": "Fristen for at fortryde er udløbet. Du kan stadig opsige medlemskabet.",
+	"member_perk_community": "Adgang til det lukkede fællesskab {name}, hvor vi holder afstemninger. Du kommer automatisk med og kan altid forlade det.",
+	"member_community_in": "Du er med i {name}",
+	"member_community_in_hint": "Her stemmer støttemedlemmer om, hvad vi bygger. Du kan forlade fællesskabet på dets side og komme ind igen, når du vil.",
+	"member_community_out": "Du er ikke med i {name}",
+	"member_community_out_hint": "Som støttemedlem kan du komme ind når som helst.",
+	"member_community_open": "Åbn {name}",
+	"member_community_join": "Deltag i {name}",
+	"supporters_only": "Kun for støttemedlemmer",
+	"supporters_locked": "Dette fællesskab er kun for støttemedlemmer.",
+	"become_supporter": "Bliv støttemedlem",
+	"err_slug_reserved": "Adressen er reserveret. Vælg en anden.",
+	"err_supporters_only": "Fællesskabet er kun for støttemedlemmer"
 }

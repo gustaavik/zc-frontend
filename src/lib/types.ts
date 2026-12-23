@@ -114,7 +114,12 @@ export type Community = {
 	created_at: string;
 	member_count: number;
 	my_role: 'owner' | 'moderator' | 'member' | 'pending' | null;
+	supporters_only: boolean;
+	can_join: boolean;
 };
+
+/** Address of the supporters' community; it exists once an admin has created it. */
+export const supporterCommunity = 'ezencials';
 
 export type Event = {
 	id: string;
