@@ -26,7 +26,11 @@ Private messages are end-to-end encrypted in the browser (`src/lib/e2e.svelte.ts
 private key sealed with an Argon2id passphrase). The server never sees plaintext, so anything that reads message
 bodies (previews, search, attachments) has to happen here. `tests/e2e.test.ts` covers it.
 
-In production `ORIGIN` must be the public URL (`https://zencial.net`).
+The public homepage is `src/routes/home`: `http://localhost:5173/home` in dev, `zencial.net/` in production, where the app
+is on `app.zencial.net` (`src/lib/site.ts`). Its screenshots are in `static/home`, one per language, with demo data.
+
+The zencial.net server runs without `ORIGIN`, because it tells the two apart by the Host header. If you host the app
+yourself on one domain, set `ORIGIN` to its public URL.
 
 ## Open source
 
