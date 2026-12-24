@@ -124,6 +124,8 @@ export type Community = {
 	my_role: 'owner' | 'moderator' | 'member' | 'pending' | null;
 	supporters_only: boolean;
 	can_join: boolean;
+	invited: boolean; // joins a private one without approval
+	can_invite: boolean;
 };
 
 /** Address of the supporters' community; it exists once an admin has created it. */
@@ -143,7 +145,10 @@ export type Event = {
 	interested: number;
 	my_rsvp: 'going' | 'interested' | null;
 	visibility: 'public' | 'invite_only';
+	can_invite: boolean;
 };
+
+export type InviteCandidate = { user: UserRef; invited: boolean };
 
 export type Listing = {
 	id: string;
@@ -196,6 +201,7 @@ export type Notification = {
 	read: boolean;
 	actor: UserRef | null;
 	winner: string | null; // of the poll, for poll_result
+	slug: string | null; // of the community, for a community subject
 };
 
 export type OrderStatus = 'pending' | 'paid' | 'shipped' | 'completed' | 'cancelled' | 'refunded';

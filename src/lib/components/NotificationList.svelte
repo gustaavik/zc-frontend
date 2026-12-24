@@ -12,7 +12,8 @@
 		MessageSquare,
 		Package,
 		Repeat2,
-		UserPlus
+		UserPlus,
+		UsersRound
 	} from '@lucide/svelte';
 	import { api, errorText } from '#lib/api.ts';
 	import { dayLabel, sameDay } from '#lib/format.ts';
@@ -74,6 +75,7 @@
 		if (n.subject_type === 'post') return `/p/${n.subject_id}`;
 		if (n.subject_type === 'order') return `/marketplace/orders/${n.subject_id}`;
 		if (n.subject_type === 'event') return `/events/${n.subject_id}`;
+		if (n.subject_type === 'community' && n.slug) return `/c/${n.slug}`;
 		return n.actor ? `/u/${n.actor.handle}` : '/';
 	}
 	const icons = {
@@ -87,6 +89,7 @@
 		message: MessageSquare,
 		order: Package,
 		event_invite: CalendarDays,
+		community_invite: UsersRound,
 		poll: ChartBar,
 		poll_ending: ChartBar,
 		poll_result: ChartBar

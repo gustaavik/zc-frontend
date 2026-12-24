@@ -1,18 +1,19 @@
 <script lang="ts">
-	import { CalendarPlus, Flag, Globe, Lock, LockKeyhole, Plus, Users } from '@lucide/svelte';
+	import { CalendarPlus, Flag, Globe, Lock, LockKeyhole, Plus, UserPlus, Users } from '@lucide/svelte';
 	import { untrack } from 'svelte';
 	import { invalidateAll } from '$app/navigation';
 	import { api, errorText, mediaUrl } from '#lib/api.ts';
 	import Composer from '#lib/components/Composer.svelte';
 	import EventRow from '#lib/components/EventRow.svelte';
 	import ImageField from '#lib/components/ImageField.svelte';
+	import InviteDialog from '#lib/components/InviteDialog.svelte';
 	import ListingCard from '#lib/components/ListingCard.svelte';
 	import PostList from '#lib/components/PostList.svelte';
 	import ReportDialog from '#lib/components/ReportDialog.svelte';
 	import { fade } from '#lib/motion.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { toast } from '#lib/toasts.svelte.ts';
-	import type { UserRef } from '#lib/types.ts';
+	import type { InviteCandidate, UserRef } from '#lib/types.ts';
 	import { Badge, Button, Card, Dialog, EmptyState, Field, Menu, Tabs, UserRow } from '#lib/ui/index.ts';
 	import type { PageProps } from './$types';
 
@@ -24,6 +25,7 @@
 	const c = $derived(data.c);
 	let busy = $state('');
 	let reporting = $state(false);
+	let inviting = $state(false);
 
 	async function act(key: string, path: string, method = 'POST', body?: unknown) {
 		busy = key;
@@ -99,11 +101,14 @@
 			</p>
 		</div>
 		<div class="join">
+			{#if c.can_invite}
+				<Button onclick={() => (inviting = true)}><UserPlus size={16} /> {m.event_invite()}</Button>
+			{/if}
 			{#if !c.my_role && !c.can_join}
 				<Button variant="primary" href="/membership">{m.become_supporter()}</Button>
 			{:else if !c.my_role}
 				<Button variant="primary" loading={busy === 'join'} onclick={() => act('join', `/communities/${c.slug}/join`)}>
-					{c.visibility === 'public' || c.supporters_only ? m.join() : m.request_join()}
+					{c.visibility === 'public' || c.supporters_only || c.invited ? m.join() : m.request_join()}
 				</Button>
 			{:else if c.my_role === 'pending'}
 				<Button variant="soft" loading={busy === 'leave'} onclick={() => act('leave', `/communities/${c.slug}/leave`)}
@@ -276,6 +281,11 @@
 {/key}
 
 <ReportDialog bind:open={reporting} subjectType="community" subjectId={c.id} />
+<InviteDialog
+	bind:open={inviting}
+	path="/communities/{c.slug}/invites"
+	load={() => api<InviteCandidate[]>(`/communities/${c.slug}/invites`)}
+/>
 
 <Dialog bind:open={kickOpen} title={m.kick()}>
 	{#if kicking}

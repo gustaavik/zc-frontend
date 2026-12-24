@@ -461,6 +461,8 @@
 	"event_uninvite": "Fjern invitation",
 	"event_invites_sent": "Invitationer sendt",
 	"notif_event_invite": "{name} inviterede dig til et arrangement",
+	"notif_community_invite": "{name} inviterede dig til et fællesskab",
+	"invited": "Inviteret",
 	"notif_poll": "{name} startede en afstemning",
 	"notif_poll_ending": "Sidste chance for at stemme i afstemningen fra {name}",
 	"notif_poll_result": "Afstemningen er slut. Flest stemmer: {name}",

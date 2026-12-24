@@ -461,6 +461,8 @@
 	"event_uninvite": "Remove invite",
 	"event_invites_sent": "Invites sent",
 	"notif_event_invite": "{name} invited you to an event",
+	"notif_community_invite": "{name} invited you to a community",
+	"invited": "Invited",
 	"notif_poll": "{name} started a poll",
 	"notif_poll_ending": "Last chance to vote in the poll from {name}",
 	"notif_poll_result": "The poll has ended. Most votes: {name}",
