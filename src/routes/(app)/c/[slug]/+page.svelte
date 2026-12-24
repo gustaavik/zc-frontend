@@ -341,8 +341,9 @@
 		font-weight: 760;
 		animation: pop 500ms var(--ease-spring) 150ms both;
 	}
+	/* Takes the free width before .join does; .join only grows once it wraps to its own row */
 	.title {
-		flex: 1;
+		flex: 999;
 		min-width: 180px;
 	}
 	h1 {
