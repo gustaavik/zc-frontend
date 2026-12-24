@@ -1,15 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
 	<title>Zencial</title>
-	<!-- Two people (dots) joined by the line of a z -->
-	<rect width="32" height="32" rx="9" fill="#0f6e5c" />
-	<path
-		d="M10 10H22L10 22H22"
-		fill="none"
-		stroke="#fff"
-		stroke-width="3.4"
-		stroke-linecap="round"
-		stroke-linejoin="round"
-	/>
-	<circle cx="10" cy="10" r="3.6" fill="#fff" />
-	<circle cx="22" cy="22" r="3.6" fill="#fff" />
+	<!-- Two speech bubbles, one turned half round, that form a z -->
+	<rect width="32" height="32" fill="#0f6e5c" />
+	<path d="M6 6H26V12L16.8 18.4V12H6Z" fill="#fff" />
+	<path d="M26 26H6V20L15.2 13.6V20H26Z" fill="#b6dccd" />
 </svg>
