@@ -46,7 +46,7 @@
 			const picker = new Picker({
 				locale: getLocale(),
 				dataSource: isDa ? daData : enData,
-				i18n: isDa ? da : undefined
+				...(isDa && { i18n: da }) // an undefined i18n would replace the picker's English labels
 			});
 			picker.addEventListener('emoji-click', (e) => e.detail.unicode && onpick(e.detail.unicode));
 			host.append(picker);

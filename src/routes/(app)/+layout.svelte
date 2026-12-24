@@ -70,6 +70,17 @@
 		live.messages = data.me.unread_messages;
 	});
 
+	// Saved on the account first, or the page switches back to the account's language when it reloads.
+	async function switchLanguage() {
+		const locale = getLocale() === 'da' ? 'en' : 'da';
+		try {
+			await api('/me', { method: 'PATCH', body: { locale } });
+			setLocale(locale);
+		} catch (err) {
+			toast(errorText(err), { tone: 'error' });
+		}
+	}
+
 	onMount(() => {
 		if (data.me.locale !== getLocale()) setLocale(data.me.locale); // follow the account's language across devices
 		connect(data.me.id);
@@ -281,7 +292,7 @@
 		<footer class="foot">
 			<p>
 				<a href="/privacy">{m.footer_privacy()}</a> · <a href="/terms">{m.footer_terms()}</a> ·
-				<button class="lang" onclick={() => setLocale(getLocale() === 'da' ? 'en' : 'da')}>
+				<button class="lang" onclick={switchLanguage}>
 					{getLocale() === 'da' ? 'English' : 'Dansk'}
 				</button>
 			</p>
