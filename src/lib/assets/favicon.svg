@@ -1,7 +1,30 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
 	<title>Zencial</title>
-	<!-- Two speech bubbles, one turned half round, that form a z -->
-	<rect width="32" height="32" fill="#0f6e5c" />
-	<path d="M6 6H26V12L16.8 18.4V12H6Z" fill="#fff" />
-	<path d="M26 26H6V20L15.2 13.6V20H26Z" fill="#b6dccd" />
+	<!-- Two speech bubbles, one turned half round; the z between them ends in two network nodes. Lighter greens on dark browser tabs -->
+	<style>
+		.a {
+			fill: #0f6e5c;
+		}
+		.b {
+			fill: #3db596;
+		}
+		@media (prefers-color-scheme: dark) {
+			.a {
+				fill: #3db596;
+			}
+			.b {
+				fill: #b6dccd;
+			}
+		}
+	</style>
+	<path
+		d="M2.6 1.5H15.9A13.5 13.5 0 0 1 29.4 15V16.51A5.4 5.4 0 0 0 22.71 20.2H14.42L24.02 8.8H9.29A5.4 5.4 0 0 0 2.6 5.11Z"
+		class="a"
+	/>
+	<path
+		d="M29.4 30.5H16.1A13.5 13.5 0 0 1 2.6 17V15.49A5.4 5.4 0 0 0 9.29 11.8H17.58L7.98 23.2H22.71A5.4 5.4 0 0 0 29.4 26.89Z"
+		class="b"
+	/>
+	<circle cx="4.1" cy="10.3" r="3.5" class="b" />
+	<circle cx="27.9" cy="21.7" r="3.5" class="a" />
 </svg>

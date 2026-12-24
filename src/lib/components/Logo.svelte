@@ -1,4 +1,4 @@
-<!-- The mark (two speech bubbles, one turned half round, that form a z) and the wordmark. Sizes with the surrounding font.
+<!-- The mark (two speech bubbles, one turned half round; the z between them ends in two network nodes) and the wordmark. Sizes with the surrounding font.
      `light` draws it white, for spruce fields. -->
 <script lang="ts">
 	let { light = false, mark = false }: { light?: boolean; mark?: boolean } = $props();
@@ -6,9 +6,16 @@
 
 <span class={['logo', light && 'light']}>
 	<svg viewBox="0 0 32 32" aria-hidden="true">
-		<rect width="32" height="32" class="tile" />
-		<path d="M6 6H26V12L16.8 18.4V12H6Z" class="bubble" />
-		<path d="M26 26H6V20L15.2 13.6V20H26Z" class="reply" />
+		<path
+			d="M2.6 1.5H15.9A13.5 13.5 0 0 1 29.4 15V16.51A5.4 5.4 0 0 0 22.71 20.2H14.42L24.02 8.8H9.29A5.4 5.4 0 0 0 2.6 5.11Z"
+			class="bubble"
+		/>
+		<path
+			d="M29.4 30.5H16.1A13.5 13.5 0 0 1 2.6 17V15.49A5.4 5.4 0 0 0 9.29 11.8H17.58L7.98 23.2H22.71A5.4 5.4 0 0 0 29.4 26.89Z"
+			class="reply"
+		/>
+		<circle cx="4.1" cy="10.3" r="3.5" class="reply" />
+		<circle cx="27.9" cy="21.7" r="3.5" class="bubble" />
 	</svg>
 	{#if !mark}
 		<span class="word">zencial</span>
@@ -36,25 +43,19 @@
 	.word {
 		margin-top: -0.06em;
 	}
-	.tile {
+	.bubble {
 		fill: var(--brand);
 	}
-	.bubble {
-		fill: var(--on-brand);
-	}
 	.reply {
-		fill: var(--on-brand-2);
+		fill: var(--brand-2);
 	}
 	.light {
 		color: #fff;
 	}
-	.light .tile {
+	.light .bubble {
 		fill: #fff;
 	}
-	.light .bubble {
-		fill: var(--spruce-700);
-	}
 	.light .reply {
-		fill: var(--spruce-400);
+		fill: var(--spruce-300);
 	}
 </style>

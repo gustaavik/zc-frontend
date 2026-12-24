@@ -49,10 +49,10 @@
 	--border: var(--mist-200);
 	--border-strong: #b9c7c0;
 	--brand: var(--spruce-600);
+	--brand-2: var(--spruce-400);
 	--brand-hover: var(--spruce-700);
 	--brand-soft: var(--spruce-100);
 	--on-brand: #ffffff;
-	--on-brand-2: var(--spruce-200);
 	--signal: var(--lingon-500);
 	--on-signal: #ffffff;
 	--danger: #c62f3b;
@@ -106,7 +106,7 @@
 	--topbar: 64px;
 
 	/* The logo's two bubbles, repeated as a faint pattern on spruce fields (cover without photo, auth) */
-	--zmark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cpath d='M18 18H38V24L28.8 30.4V24H18Z' fill='white' fill-opacity='.025'/%3E%3Cpath d='M38 38H18V32L27.2 25.6V32H38Z' fill='white' fill-opacity='.015'/%3E%3C/svg%3E");
+	--zmark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg transform='translate(17.3 17.3) scale(.67)' fill='white'%3E%3Cpath d='M2.6 1.5H15.9A13.5 13.5 0 0 1 29.4 15V16.51A5.4 5.4 0 0 0 22.71 20.2H14.42L24.02 8.8H9.29A5.4 5.4 0 0 0 2.6 5.11Z' fill-opacity='.03'/%3E%3Cpath d='M29.4 30.5H16.1A13.5 13.5 0 0 1 2.6 17V15.49A5.4 5.4 0 0 0 9.29 11.8H17.58L7.98 23.2H22.71A5.4 5.4 0 0 0 29.4 26.89Z' fill-opacity='.018'/%3E%3Ccircle cx='4.1' cy='10.3' r='3.5' fill-opacity='.018'/%3E%3Ccircle cx='27.9' cy='21.7' r='3.5' fill-opacity='.03'/%3E%3C/g%3E%3C/svg%3E");
 
 	color-scheme: light dark;
 }
@@ -122,10 +122,10 @@
 		--border: var(--night-800);
 		--border-strong: #3a4b45;
 		--brand: var(--spruce-400);
+		--brand-2: var(--spruce-200);
 		--brand-hover: #57c6a9;
 		--brand-soft: #163a31;
 		--on-brand: var(--spruce-950);
-		--on-brand-2: var(--spruce-700);
 		--signal: var(--lingon-300);
 		--on-signal: #2a0611;
 		--danger: #f07a7f;
