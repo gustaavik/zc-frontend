@@ -24,6 +24,7 @@
 	import type { Comment, UserRef } from '#lib/types.ts';
 	import { Avatar, Button, Skeleton } from '#lib/ui/index.ts';
 	import ReactButton from './ReactButton.svelte';
+	import ReportDialog from './ReportDialog.svelte';
 	import Time from './Time.svelte';
 
 	let {
@@ -99,6 +100,8 @@
 	/** Splits a comment into text and @handles: odd indices are handles. */
 	const segments = (s: string) => s.split(/(?<![\w@])@(\w{3,30})\b/);
 
+	let reported = $state('');
+	let reporting = $state(false);
 	const top = $derived(comments.filter((c) => !c.parent_id));
 	const replies = (id: string) => comments.filter((c) => c.parent_id === id);
 
@@ -240,6 +243,8 @@
 	</form>
 </div>
 
+<ReportDialog bind:open={reporting} subjectType="comment" subjectId={reported} />
+
 {#snippet item(c: Comment)}
 	<article class="c">
 		<a href="/u/{c.author.handle}" tabindex="-1" aria-hidden="true"><Avatar user={c.author} size={32} /></a>
@@ -264,6 +269,17 @@
 				{/if}
 				{#if c.author.id === me || postAuthor === me}
 					<button class="link" onclick={() => remove(c)}>{m.delete()}</button>
+				{/if}
+				{#if c.author.id !== me}
+					<button
+						class="link"
+						onclick={() => {
+							reported = c.id;
+							reporting = true;
+						}}
+					>
+						{m.report()}
+					</button>
 				{/if}
 			</div>
 		</div>

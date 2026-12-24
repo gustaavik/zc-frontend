@@ -17,15 +17,17 @@
 		<ul>
 			<li>Ulovligt indhold, chikane, trusler og hadefuld tale.</li>
 			<li>Spam, svindel og falske profiler.</li>
+			<li>Upassende navne og brugernavne. Vi kan lukke adgangen til kontoen med det samme.</li>
 			<li>Salg af ulovlige varer, våben, medicin, dyr eller forfalskninger på markedspladsen.</li>
 		</ul>
 		<h2>Moderation</h2>
 		<p>
 			Alle kan anmelde indhold med anmeld-knappen, eller uden konto ved at skrive til legal@zencial.net med link til
 			indholdet og hvorfor det er ulovligt. Et menneske gennemgår hver anmeldelse; vi bruger ikke automatisk moderation.
-			Fjerner vi dit indhold, får du en e-mail med begrundelsen, og den der anmeldte, får besked om afgørelsen. Gentagne
-			overtrædelser kan føre til lukning af kontoen. Private beskeder er end-to-end-krypterede, så vi kan kun se en
-			besked, hvis en deltager anmelder den.
+			Fjerner vi dit indhold, får du en e-mail med begrundelsen, og den der anmeldte, får besked om afgørelsen. Bryder
+			du vilkårene, kan vi advare dig, suspendere din konto for en tid eller lukke den. Du får en e-mail med
+			begrundelsen. Private beskeder er end-to-end-krypterede, så vi kan kun se en besked, hvis en deltager anmelder
+			den.
 		</p>
 		<p>
 			Er du uenig i en afgørelse, så skriv til legal@zencial.net, så ser en anden på den. Du kan også gå til et
@@ -86,15 +88,16 @@
 		<ul>
 			<li>Illegal content, harassment, threats and hate speech.</li>
 			<li>Spam, scams and fake profiles.</li>
+			<li>Inappropriate names and usernames. We can revoke access to the account right away.</li>
 			<li>Selling illegal goods, weapons, medicine, animals or counterfeits on the marketplace.</li>
 		</ul>
 		<h2>Moderation</h2>
 		<p>
 			Anyone can report content with the report button, or without an account by writing to legal@zencial.net with a
 			link to the content and why it's illegal. A person reviews every report; we don't use automated moderation. If we
-			remove your content, you get an email with the reasons, and whoever reported it hears the outcome. Repeated
-			violations can lead to account closure. Private messages are end-to-end encrypted, so we only see a message if
-			someone in the conversation reports it.
+			remove your content, you get an email with the reasons, and whoever reported it hears the outcome. If you break
+			the terms, we may warn you, suspend your account for a time or close it. You get an email with the reason. Private
+			messages are end-to-end encrypted, so we only see a message if someone in the conversation reports it.
 		</p>
 		<p>
 			If you disagree with a decision, write to legal@zencial.net and someone else will review it. You can also turn to

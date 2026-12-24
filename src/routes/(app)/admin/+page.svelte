@@ -1,8 +1,23 @@
 <script lang="ts">
-	import { Ban, ChartColumn, Copy, ExternalLink, Flag, Plus, ShieldCheck, Trash2, X } from '@lucide/svelte';
+	import {
+		Ban,
+		ChartColumn,
+		Copy,
+		ExternalLink,
+		Flag,
+		Plus,
+		RotateCcw,
+		ShieldCheck,
+		Trash2,
+		UserX,
+		X
+	} from '@lucide/svelte';
 	import { invalidateAll } from '$app/navigation';
 	import { api, errorText } from '#lib/api.ts';
+	import SanctionDialog from '#lib/components/SanctionDialog.svelte';
 	import Time from '#lib/components/Time.svelte';
+	import { dateShort } from '#lib/format.ts';
+	import { reasonLabel } from '#lib/moderation.ts';
 	import { flip, slide } from '#lib/motion.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { toast } from '#lib/toasts.svelte.ts';
@@ -50,6 +65,22 @@
 		}
 	}
 
+	let target = $state({ id: '', handle: '' });
+	let confirming = $state(false);
+
+	async function restore(id: string) {
+		busy = id + 'access';
+		try {
+			await api(`/admin/users/${id}/revoke`, { method: 'DELETE' });
+			await invalidateAll();
+			toast(m.saved());
+		} catch (err) {
+			toast(errorText(err), { tone: 'error' });
+		} finally {
+			busy = '';
+		}
+	}
+
 	const pretty = (code: string) => `${code.slice(0, 4)}-${code.slice(4)}`;
 	const expired = (x: Invite) => x.expires_at !== null && new Date(x.expires_at) < new Date();
 	const dead = (x: Invite) => x.revoked_at !== null || expired(x) || x.uses >= x.max_uses;
@@ -70,6 +101,24 @@
 
 <svelte:head><title>{m.admin_title()} · Zencial</title></svelte:head>
 
+{#snippet access(id: string, handle: string, revoked: boolean)}
+	{#if revoked}
+		<Button variant="ghost" loading={busy === id + 'access'} onclick={() => restore(id)}>
+			<RotateCcw size={16} /> {m.access_restore()}
+		</Button>
+	{:else}
+		<Button
+			variant="danger"
+			onclick={() => {
+				target = { id, handle };
+				confirming = true;
+			}}
+		>
+			<UserX size={16} /> {m.access_revoke()}
+		</Button>
+	{/if}
+{/snippet}
+
 <PageHeader title={m.admin_title()} sub="{m.admin_reports()}: {data.reports.length}">
 	{#snippet actions()}
 		<Button href="/admin/analytics"><ChartColumn size={16} /> {m.analytics_title()}</Button>
@@ -88,7 +137,7 @@
 				<p class="reason">“{r.reason}”</p>
 				{#if r.subject}
 					<blockquote>
-						<p class="who">@{r.subject.author}</p>
+						<p class="who"><a href="/u/{r.subject.author}">@{r.subject.author}</a></p>
 						<p class="text">{r.subject.text}</p>
 						{#if r.subject.link}
 							<a href={r.subject.link}><ExternalLink size={14} /> {m.open()}</a>
@@ -98,12 +147,17 @@
 					<p class="gone">{m.err_not_found()}</p>
 				{/if}
 				<div class="acts">
-					<Button variant="danger" loading={busy === r.id + 'remove'} onclick={() => resolve(r.id, 'remove')}>
-						<Trash2 size={16} /> {m.admin_remove()}
-					</Button>
+					{#if r.subject_type !== 'user'}
+						<Button variant="danger" loading={busy === r.id + 'remove'} onclick={() => resolve(r.id, 'remove')}>
+							<Trash2 size={16} /> {m.admin_remove()}
+						</Button>
+					{/if}
 					<Button variant="ghost" loading={busy === r.id + 'dismiss'} onclick={() => resolve(r.id, 'dismiss')}>
 						<X size={16} /> {m.admin_dismiss()}
 					</Button>
+					{#if r.subject}
+						{@render access(r.subject.author_id, r.subject.author, r.subject.revoked)}
+					{/if}
 				</div>
 			</Card>
 		</div>
@@ -111,6 +165,22 @@
 		<Card><EmptyState icon={ShieldCheck} text={m.nothing_here()} /></Card>
 	{/each}
 </div>
+
+{#if data.suspended.length}
+	<h2 class="section">{m.mod_suspended()}</h2>
+	<Card>
+		{#each data.suspended as u (u.id)}
+			<UserRow user={u}>
+				{#snippet trailing()}
+					{@render access(u.id, u.handle, true)}
+				{/snippet}
+			</UserRow>
+			<p class="gone">
+				{u.until ? m.mod_until({ date: dateShort(u.until) }) : m.access_revoked()} · {reasonLabel(u.reason)}
+			</p>
+		{/each}
+	</Card>
+{/if}
 
 <h2 class="section">{m.admin_invites()}</h2>
 <Card>
@@ -167,13 +237,19 @@
 				<details>
 					<summary>{m.invite_signups({ count: x.signups.length })}</summary>
 					{#each x.signups as u (u.id)}
-						<UserRow user={u} sub="@{u.handle}" />
+						<UserRow user={u} sub="@{u.handle}{u.revoked ? ` · ${m.access_revoked()}` : ''}">
+							{#snippet trailing()}
+								{@render access(u.id, u.handle, u.revoked)}
+							{/snippet}
+						</UserRow>
 					{/each}
 				</details>
 			{/if}
 		</li>
 	{/each}
 </ul>
+
+<SanctionDialog bind:open={confirming} kind="suspend" user={target} ondone={invalidateAll} />
 
 <style>
 	.section {
@@ -274,7 +350,7 @@
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;
 	}
-	blockquote a {
+	blockquote > a {
 		display: inline-flex;
 		align-items: center;
 		gap: 4px;
@@ -289,6 +365,7 @@
 	}
 	.acts {
 		display: flex;
+		flex-wrap: wrap;
 		gap: var(--s2);
 		margin-top: var(--s4);
 	}

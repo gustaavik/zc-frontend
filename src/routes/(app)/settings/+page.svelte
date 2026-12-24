@@ -29,8 +29,8 @@
 	import { setLocale } from '#lib/paraglide/runtime.js';
 	import { disablePush, enablePush, pushEnabled, pushSupported } from '#lib/push.ts';
 	import { toast } from '#lib/toasts.svelte.ts';
-	import type { Address, Membership } from '#lib/types.ts';
-	import { Button, Card, Dialog, Field, Notice, Switch, Tabs } from '#lib/ui/index.ts';
+	import type { Address, Membership, UserRef } from '#lib/types.ts';
+	import { Button, Card, Dialog, Field, Notice, Switch, Tabs, UserRow } from '#lib/ui/index.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -58,6 +58,7 @@
 	let payout = $state<{ connected: boolean; payouts_enabled: boolean } | null>(null);
 	let onboarding = $state(false);
 	let member = $state<Membership | null>(null);
+	let blocked = $state<UserRef[]>([]);
 	const noAddress: Address = { name: '', line1: '', line2: '', postal_code: '', city: '', country: '', phone: '' };
 	let address = $state<Address>({ ...noAddress });
 	let hasAddress = $state(false);
@@ -73,12 +74,22 @@
 				: (await pushEnabled())
 					? 'on'
 					: 'off';
+		blocked = await api<UserRef[]>('/blocks').catch(() => []);
 		const a = await api<Address | null>('/me/address').catch(() => null);
 		if (a) address = a;
 		hasAddress = !!a;
 		member = await api<Membership>('/me/membership').catch(() => null); // off on this server
 		payout = await api<{ connected: boolean; payouts_enabled: boolean }>('/payments/status').catch(() => null);
 	});
+
+	async function unblock(id: string) {
+		try {
+			await api(`/blocks/${id}`, { method: 'DELETE' });
+			blocked = blocked.filter((u) => u.id !== id);
+		} catch (err) {
+			toast(errorText(err), { tone: 'error' });
+		}
+	}
 
 	async function togglePush(on: boolean) {
 		if (!on) {
@@ -322,6 +333,16 @@
 						{/snippet}
 					</Field>
 				</div>
+				<h3 class="blocked">{m.blocked_people()}</h3>
+				{#each blocked as u (u.id)}
+					<UserRow user={u} sub="@{u.handle}">
+						{#snippet trailing()}
+							<Button size="sm" onclick={() => unblock(u.id)}>{m.unblock()}</Button>
+						{/snippet}
+					</UserRow>
+				{:else}
+					<p class="muted">{m.blocked_none()}</p>
+				{/each}
 			</Card>
 		</section>
 
@@ -489,6 +510,10 @@
 </Dialog>
 
 <style>
+	.blocked {
+		margin: var(--s5) 0 var(--s2);
+		font-size: var(--fs-md);
+	}
 	.settings {
 		display: grid;
 		gap: var(--s5);

@@ -1,10 +1,23 @@
 <script lang="ts">
-	import { ArrowLeft, Check, Clock, Lock, MapPin, Pencil, Star, Trash2, UserPlus, UsersRound } from '@lucide/svelte';
+	import {
+		ArrowLeft,
+		Check,
+		Clock,
+		Flag,
+		Lock,
+		MapPin,
+		Pencil,
+		Star,
+		Trash2,
+		UserPlus,
+		UsersRound
+	} from '@lucide/svelte';
 	import { untrack } from 'svelte';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { api, errorText, mediaUrl } from '#lib/api.ts';
 	import Composer from '#lib/components/Composer.svelte';
 	import PostList from '#lib/components/PostList.svelte';
+	import ReportDialog from '#lib/components/ReportDialog.svelte';
 	import { dateTime, monthDay } from '#lib/format.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { toast } from '#lib/toasts.svelte.ts';
@@ -28,6 +41,7 @@
 	const d = $derived(monthDay(e.starts_at));
 	let editing = $state(false);
 	let confirmDelete = $state(false);
+	let reporting = $state(false);
 	let deleting = $state(false);
 
 	async function rsvp(status: 'going' | 'interested' | null) {
@@ -147,6 +161,11 @@
 							</button>
 						</Menu>
 					</div>
+				{:else}
+					<Menu label={m.nav_more()}>
+						<button role="menuitem" onclick={() => (reporting = true)}><Flag size={18} /> {m.report()}</button>
+					</Menu>
+					<ReportDialog bind:open={reporting} subjectType="event" subjectId={e.id} />
 				{/if}
 			</div>
 			<ul class="facts">

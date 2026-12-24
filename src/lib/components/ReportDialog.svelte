@@ -7,8 +7,9 @@
 	let {
 		open = $bindable(false),
 		subjectType,
-		subjectId
-	}: { open: boolean; subjectType: string; subjectId: string } = $props();
+		subjectId,
+		hint
+	}: { open: boolean; subjectType: string; subjectId: string; hint?: string } = $props();
 	let reason = $state('');
 	let busy = $state(false);
 	let error = $state('');
@@ -33,7 +34,7 @@
 
 <Dialog bind:open title={m.report_title()}>
 	<form id={formId} onsubmit={submit}>
-		<Field label={m.report_reason()} {error}>
+		<Field label={m.report_reason()} {hint} {error}>
 			{#snippet children(a)}
 				<textarea {...a} bind:value={reason} required maxlength="1000"></textarea>
 			{/snippet}
