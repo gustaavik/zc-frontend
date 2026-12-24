@@ -16,13 +16,14 @@
 	import { goto, invalidateAll } from '$app/navigation';
 	import { api, errorText, mediaUrl } from '#lib/api.ts';
 	import Composer from '#lib/components/Composer.svelte';
+	import InviteDialog from '#lib/components/InviteDialog.svelte';
 	import PostList from '#lib/components/PostList.svelte';
 	import ReportDialog from '#lib/components/ReportDialog.svelte';
 	import { dateTime, monthDay } from '#lib/format.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { toast } from '#lib/toasts.svelte.ts';
-	import type { Event, UserRef } from '#lib/types.ts';
-	import { Avatar, Button, Card, Dialog, Menu, PageHeader, UserRow } from '#lib/ui/index.ts';
+	import type { Event, InviteCandidate, UserRef } from '#lib/types.ts';
+	import { Avatar, Button, Card, Dialog, Menu, PageHeader } from '#lib/ui/index.ts';
 	import EventForm from '../EventForm.svelte';
 	import type { PageProps } from './$types';
 
@@ -71,51 +72,20 @@
 	}
 	const going = $derived(data.attendees.filter((a) => a.status === 'going'));
 
-	// Host-only invite dialog: pick among the community's members (community events) or your friends,
-	// or remove someone already invited
-	let inviteOpen = $state(false);
-	let candidates = $state<UserRef[] | null>(null);
-	let invited = $state<UserRef[]>([]);
-	let picked = $state<string[]>([]);
 	let inviting = $state(false);
-	const invitedIds = $derived(new Set(invited.map((u) => u.id)));
-	async function openInvites() {
-		inviteOpen = true;
-		picked = [];
-		try {
-			[candidates, invited] = await Promise.all([
-				e.community
-					? api<{ user: UserRef }[]>(`/communities/${e.community.slug}/members`).then((ms) =>
-							ms.map((x) => x.user).filter((u) => u.id !== data.me.id)
-						)
-					: api<UserRef[]>(`/users/${data.me.id}/friends`),
-				api<UserRef[]>(`/events/${e.id}/invites`)
-			]);
-		} catch (err) {
-			candidates = [];
-			toast(errorText(err), { tone: 'error' });
-		}
-	}
-	async function sendInvites() {
-		inviting = true;
-		try {
-			invited = await api<UserRef[]>(`/events/${e.id}/invites`, { method: 'POST', body: { user_ids: picked } });
-			picked = [];
-			toast(m.event_invites_sent());
-		} catch (err) {
-			toast(errorText(err), { tone: 'error' });
-		} finally {
-			inviting = false;
-		}
-	}
-	async function uninvite(u: UserRef) {
-		try {
-			await api(`/events/${e.id}/invites/${u.id}`, { method: 'DELETE' });
-			invited = invited.filter((x) => x.id !== u.id);
-			invalidateAll();
-		} catch (err) {
-			toast(errorText(err), { tone: 'error' });
-		}
+	/** The community's members (community events) or your friends, after those already invited. */
+	async function loadInvites(): Promise<InviteCandidate[]> {
+		const [people, invited] = await Promise.all([
+			e.community
+				? api<{ user: UserRef }[]>(`/communities/${e.community.slug}/members`).then((ms) => ms.map((x) => x.user))
+				: api<UserRef[]>(`/users/${data.me.id}/friends`),
+			api<UserRef[]>(`/events/${e.id}/invites`)
+		]);
+		const skip = new Set([data.me.id, e.host.id, ...invited.map((u) => u.id)]);
+		return [
+			...invited.map((user) => ({ user, invited: true })),
+			...people.filter((u) => !skip.has(u.id)).map((user) => ({ user, invited: false }))
+		];
 	}
 </script>
 
@@ -148,25 +118,23 @@
 		<div class="body">
 			<div class="top">
 				<h1>{e.title}</h1>
-				{#if isHost}
-					<div class="host-acts">
-						{#if e.visibility === 'invite_only'}
-							<Button size="sm" onclick={openInvites}><UserPlus size={16} /> {m.event_invite()}</Button>
-						{/if}
-						<Menu label={m.nav_more()}>
+				<div class="acts">
+					{#if e.can_invite}
+						<Button size="sm" onclick={() => (inviting = true)}><UserPlus size={16} /> {m.event_invite()}</Button>
+					{/if}
+					<Menu label={m.nav_more()}>
+						{#if isHost}
 							<button role="menuitem" onclick={() => (editing = true)}><Pencil size={18} /> {m.edit()}</button>
 							<hr>
 							<button role="menuitem" class="danger" onclick={() => (confirmDelete = true)}>
 								<Trash2 size={18} /> {m.delete()}
 							</button>
-						</Menu>
-					</div>
-				{:else}
-					<Menu label={m.nav_more()}>
-						<button role="menuitem" onclick={() => (reporting = true)}><Flag size={18} /> {m.report()}</button>
+						{:else}
+							<button role="menuitem" onclick={() => (reporting = true)}><Flag size={18} /> {m.report()}</button>
+						{/if}
 					</Menu>
-					<ReportDialog bind:open={reporting} subjectType="event" subjectId={e.id} />
-				{/if}
+				</div>
+				<ReportDialog bind:open={reporting} subjectType="event" subjectId={e.id} />
 			</div>
 			<ul class="facts">
 				<li>
@@ -245,33 +213,13 @@
 		<PostList bind:posts path="/posts?target_type=event&target_id={e.id}" me={data.me.id} />
 	</section>
 
-	<Dialog bind:open={inviteOpen} title={m.event_invite()}>
-		{#if candidates && !candidates.length}
-			<p class="muted">{m.nothing_here()}</p>
-		{:else}
-			<ul class="invite-list">
-				{#each candidates ?? [] as f (f.id)}
-					<li>
-						<UserRow user={f}>
-							{#snippet trailing()}
-								{#if invitedIds.has(f.id)}
-									<Button size="sm" variant="ghost" onclick={() => uninvite(f)}>{m.event_uninvite()}</Button>
-								{:else}
-									<input type="checkbox" bind:group={picked} value={f.id} aria-label={f.display_name}>
-								{/if}
-							{/snippet}
-						</UserRow>
-					</li>
-				{/each}
-			</ul>
-		{/if}
-		{#snippet footer()}
-			<Button variant="ghost" onclick={() => (inviteOpen = false)}>{m.cancel()}</Button>
-			<Button variant="primary" loading={inviting} disabled={!picked.length} onclick={sendInvites}>
-				<UserPlus size={16} /> {m.event_invite()}{picked.length ? ` (${picked.length})` : ''}
-			</Button>
-		{/snippet}
-	</Dialog>
+	<InviteDialog
+		bind:open={inviting}
+		path="/events/{e.id}/invites"
+		load={loadInvites}
+		canRemove={isHost}
+		onremoved={invalidateAll}
+	/>
 
 	<Dialog bind:open={confirmDelete} title={m.delete()}>
 		<p>{m.confirm_delete()}</p>
@@ -283,30 +231,10 @@
 {/if}
 
 <style>
-	.host-acts {
+	.acts {
 		display: flex;
 		align-items: center;
 		gap: var(--s2);
-	}
-	.muted {
-		color: var(--text-3);
-		font-size: var(--fs-sm);
-	}
-	.invite-list {
-		display: flex;
-		flex-direction: column;
-		gap: var(--s2);
-		/* room for UserRow's negative side margin (hover bleed), so the scroller doesn't scroll sideways */
-		margin: 0 calc(var(--s2) * -1);
-		padding: 0 var(--s2);
-		list-style: none;
-		max-height: 60vh;
-		overflow-y: auto;
-	}
-	.invite-list input {
-		width: 20px;
-		height: 20px;
-		accent-color: var(--brand);
 	}
 	.back {
 		margin-bottom: var(--s3);
