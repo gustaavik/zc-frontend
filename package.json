@@ -22,20 +22,20 @@
 		"@biomejs/biome": "2.6.11",
 		"@fontsource-variable/schibsted-grotesk": "^5.3.1",
 		"@inlang/paraglide-js": "^3.5.1",
-		"@lucide/svelte": "^1.94.0",
-		"@sveltejs/adapter-node": "^6.0.7",
-		"@sveltejs/kit": "^3.5.3",
-		"@sveltejs/vite-plugin-svelte": "^7.3.3",
+		"@lucide/svelte": "^1.96.0",
+		"@sveltejs/adapter-node": "^6.0.8",
+		"@sveltejs/kit": "^3.7.0",
+		"@sveltejs/vite-plugin-svelte": "^7.4.0",
 		"@types/bun": "^1.5.0",
 		"@types/node": "^26.6.12",
 		"svelte": "^5.63.0",
-		"svelte-check": "^4.8.1",
+		"svelte-check": "^4.8.2",
 		"typescript": "^6.0.3",
 		"vite": "^8.4.5"
 	},
 	"dependencies": {
 		"@noble/hashes": "^2.5.1",
-		"@noble/post-quantum": "^0.8.0",
+		"@noble/post-quantum": "^0.8.1",
 		"emoji-picker-element": "^1.30.2",
 		"emoji-picker-element-data": "^1.9.0"
 	}
