@@ -18,7 +18,13 @@
 			<li>
 				Indhold du selv deler: opslag, kommentarer, reaktioner, beskeder, billeder, videoer, begivenheder og annoncer.
 			</li>
-			<li>Relationer: venner, fællesskaber og tilmeldinger.</li>
+			<li>
+				Relationer: venner, fællesskaber, tilmeldinger og hvem du har blokeret. Den du blokerer, får det ikke at vide.
+			</li>
+			<li>
+				Moderation: anmeldelser af dig eller dit indhold samt advarsler og suspenderinger med begrundelse. Kun
+				administratorer kan se det, og det slettes med din konto.
+			</li>
 			<li>
 				MitID (hvis du vælger det): kun at du er bekræftet og en anonym nøgle fra MitID-mægleren. Aldrig dit CPR-nummer.
 			</li>
@@ -100,7 +106,11 @@
 			<li>Account: email, username, name, password (hashed with argon2id) and language.</li>
 			<li>Invite: which invite code you created your account with. Admins can see it.</li>
 			<li>What you share: posts, comments, reactions, messages, photos, videos, events and listings.</li>
-			<li>Connections: friends, communities and RSVPs.</li>
+			<li>Connections: friends, communities, RSVPs and who you've blocked. The person you block isn't told.</li>
+			<li>
+				Moderation: reports about you or your content, and warnings and suspensions with the reason. Only admins can see
+				it, and it's deleted with your account.
+			</li>
 			<li>
 				MitID (if you choose it): only that you're verified and an anonymous key from the MitID broker. Never your CPR
 				number.

@@ -14,11 +14,14 @@
 	} from '@lucide/svelte';
 	import { invalidateAll } from '$app/navigation';
 	import { api, errorText } from '#lib/api.ts';
+	import SanctionDialog from '#lib/components/SanctionDialog.svelte';
 	import Time from '#lib/components/Time.svelte';
+	import { dateShort } from '#lib/format.ts';
+	import { reasonLabel } from '#lib/moderation.ts';
 	import { flip, slide } from '#lib/motion.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { toast } from '#lib/toasts.svelte.ts';
-	import { Badge, Button, Card, Dialog, EmptyState, Field, PageHeader, UserRow } from '#lib/ui/index.ts';
+	import { Badge, Button, Card, EmptyState, Field, PageHeader, UserRow } from '#lib/ui/index.ts';
 	import type { Invite } from './+page.ts';
 	import type { PageProps } from './$types';
 
@@ -65,13 +68,12 @@
 	let target = $state({ id: '', handle: '' });
 	let confirming = $state(false);
 
-	async function setAccess(id: string, method: 'POST' | 'DELETE') {
+	async function restore(id: string) {
 		busy = id + 'access';
 		try {
-			await api(`/admin/users/${id}/revoke`, { method });
-			confirming = false;
+			await api(`/admin/users/${id}/revoke`, { method: 'DELETE' });
 			await invalidateAll();
-			toast(method === 'POST' ? m.access_revoked() : m.saved());
+			toast(m.saved());
 		} catch (err) {
 			toast(errorText(err), { tone: 'error' });
 		} finally {
@@ -101,7 +103,7 @@
 
 {#snippet access(id: string, handle: string, revoked: boolean)}
 	{#if revoked}
-		<Button variant="ghost" loading={busy === id + 'access'} onclick={() => setAccess(id, 'DELETE')}>
+		<Button variant="ghost" loading={busy === id + 'access'} onclick={() => restore(id)}>
 			<RotateCcw size={16} /> {m.access_restore()}
 		</Button>
 	{:else}
@@ -135,7 +137,7 @@
 				<p class="reason">“{r.reason}”</p>
 				{#if r.subject}
 					<blockquote>
-						<p class="who">@{r.subject.author}</p>
+						<p class="who"><a href="/u/{r.subject.author}">@{r.subject.author}</a></p>
 						<p class="text">{r.subject.text}</p>
 						{#if r.subject.link}
 							<a href={r.subject.link}><ExternalLink size={14} /> {m.open()}</a>
@@ -145,9 +147,11 @@
 					<p class="gone">{m.err_not_found()}</p>
 				{/if}
 				<div class="acts">
-					<Button variant="danger" loading={busy === r.id + 'remove'} onclick={() => resolve(r.id, 'remove')}>
-						<Trash2 size={16} /> {m.admin_remove()}
-					</Button>
+					{#if r.subject_type !== 'user'}
+						<Button variant="danger" loading={busy === r.id + 'remove'} onclick={() => resolve(r.id, 'remove')}>
+							<Trash2 size={16} /> {m.admin_remove()}
+						</Button>
+					{/if}
 					<Button variant="ghost" loading={busy === r.id + 'dismiss'} onclick={() => resolve(r.id, 'dismiss')}>
 						<X size={16} /> {m.admin_dismiss()}
 					</Button>
@@ -161,6 +165,22 @@
 		<Card><EmptyState icon={ShieldCheck} text={m.nothing_here()} /></Card>
 	{/each}
 </div>
+
+{#if data.suspended.length}
+	<h2 class="section">{m.mod_suspended()}</h2>
+	<Card>
+		{#each data.suspended as u (u.id)}
+			<UserRow user={u}>
+				{#snippet trailing()}
+					{@render access(u.id, u.handle, true)}
+				{/snippet}
+			</UserRow>
+			<p class="gone">
+				{u.until ? m.mod_until({ date: dateShort(u.until) }) : m.access_revoked()} · {reasonLabel(u.reason)}
+			</p>
+		{/each}
+	</Card>
+{/if}
 
 <h2 class="section">{m.admin_invites()}</h2>
 <Card>
@@ -229,15 +249,7 @@
 	{/each}
 </ul>
 
-<Dialog bind:open={confirming} title={m.access_revoke_title({ name: `@${target.handle}` })}>
-	<p>{m.access_revoke_text()}</p>
-	{#snippet footer()}
-		<Button variant="ghost" onclick={() => (confirming = false)}>{m.cancel()}</Button>
-		<Button variant="danger" loading={busy === target.id + 'access'} onclick={() => setAccess(target.id, 'POST')}>
-			{m.access_revoke()}
-		</Button>
-	{/snippet}
-</Dialog>
+<SanctionDialog bind:open={confirming} kind="suspend" user={target} ondone={invalidateAll} />
 
 <style>
 	.section {
@@ -338,7 +350,7 @@
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;
 	}
-	blockquote a {
+	blockquote > a {
 		display: inline-flex;
 		align-items: center;
 		gap: 4px;

@@ -25,11 +25,14 @@ export type Invite = {
 	signups: (UserRef & { revoked: boolean })[];
 };
 
+type Suspended = UserRef & { reason: string; until: string | null };
+
 export const load: PageLoad = async ({ fetch, parent }) => {
 	if (!(await parent()).me.is_admin) error(403, 'forbidden');
-	const [reports, invites] = await Promise.all([
+	const [reports, invites, suspended] = await Promise.all([
 		api<Report[]>('/admin/reports', { fetch }),
-		api<Invite[]>('/admin/invites', { fetch })
+		api<Invite[]>('/admin/invites', { fetch }),
+		api<Suspended[]>('/admin/suspended', { fetch })
 	]);
-	return { reports, invites };
+	return { reports, invites, suspended };
 };

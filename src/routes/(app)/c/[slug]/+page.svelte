@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { CalendarPlus, Globe, Lock, LockKeyhole, Plus, Users } from '@lucide/svelte';
+	import { CalendarPlus, Flag, Globe, Lock, LockKeyhole, Plus, Users } from '@lucide/svelte';
 	import { untrack } from 'svelte';
 	import { invalidateAll } from '$app/navigation';
 	import { api, errorText, mediaUrl } from '#lib/api.ts';
@@ -8,11 +8,12 @@
 	import ImageField from '#lib/components/ImageField.svelte';
 	import ListingCard from '#lib/components/ListingCard.svelte';
 	import PostList from '#lib/components/PostList.svelte';
+	import ReportDialog from '#lib/components/ReportDialog.svelte';
 	import { fade } from '#lib/motion.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { toast } from '#lib/toasts.svelte.ts';
 	import type { UserRef } from '#lib/types.ts';
-	import { Badge, Button, Card, Dialog, EmptyState, Field, Tabs, UserRow } from '#lib/ui/index.ts';
+	import { Badge, Button, Card, Dialog, EmptyState, Field, Menu, Tabs, UserRow } from '#lib/ui/index.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -22,6 +23,7 @@
 	});
 	const c = $derived(data.c);
 	let busy = $state('');
+	let reporting = $state(false);
 
 	async function act(key: string, path: string, method = 'POST', body?: unknown) {
 		busy = key;
@@ -113,6 +115,11 @@
 				>
 			{:else}
 				<Badge tone="soft">{m.role_owner()}</Badge>
+			{/if}
+			{#if c.my_role !== 'owner'}
+				<Menu label={m.nav_more()}>
+					<button role="menuitem" onclick={() => (reporting = true)}><Flag size={18} /> {m.report()}</button>
+				</Menu>
 			{/if}
 		</div>
 	</div>
@@ -268,6 +275,8 @@
 	</div>
 {/key}
 
+<ReportDialog bind:open={reporting} subjectType="community" subjectId={c.id} />
+
 <Dialog bind:open={kickOpen} title={m.kick()}>
 	{#if kicking}
 		<p>{kicking.display_name}</p>
@@ -281,7 +290,6 @@
 <style>
 	.hero {
 		margin-bottom: var(--s4);
-		overflow: hidden;
 		border: 1px solid var(--border);
 		border-radius: var(--r-lg);
 		background: var(--surface);
@@ -309,6 +317,14 @@
 		align-items: flex-end;
 		gap: var(--s4);
 		padding: 0 var(--s5);
+	}
+	/* Fills its row, so on phones the menu opens from the right edge and stays on screen */
+	.join {
+		display: flex;
+		flex: 1 0 auto;
+		align-items: center;
+		justify-content: flex-end;
+		gap: var(--s2);
 	}
 	.logo {
 		display: grid;

@@ -2,6 +2,7 @@
 	import {
 		ArrowDown,
 		ArrowLeft,
+		Flag,
 		ImagePlus,
 		LockKeyhole,
 		LockKeyholeOpen,
@@ -14,6 +15,7 @@
 	import { api, errorText, upload } from '#lib/api.ts';
 	import EmojiPicker from '#lib/components/EmojiPicker.svelte';
 	import MediaGrid from '#lib/components/MediaGrid.svelte';
+	import ReportDialog from '#lib/components/ReportDialog.svelte';
 	import {
 		decrypt,
 		encrypt,
@@ -293,6 +295,8 @@
 		picking = false;
 	}
 
+	let reported = $state('');
+	let reporting = $state(false);
 	const mine = (x: Message) => x.sender.id === data.me.id;
 	const newDay = (i: number) => i === 0 || !sameDay(messages[i - 1].created_at, messages[i].created_at);
 	// Group runs of messages from the same sender within 5 minutes, never across days.
@@ -304,6 +308,8 @@
 </script>
 
 <svelte:head><title>{c.members.map((u) => u.display_name).join(', ')} · Zencial</title></svelte:head>
+
+<ReportDialog bind:open={reporting} subjectType="message" subjectId={reported} hint={m.report_message_hint()} />
 
 <div class="thread">
 	<header>
@@ -420,6 +426,18 @@
 									<SmilePlus size={18} />
 								</button>
 							</div>
+						{/if}
+						{#if !mine(msg)}
+							<Button
+								size="sm"
+								variant="ghost"
+								onclick={() => {
+									reported = msg.id;
+									reporting = true;
+								}}
+							>
+								<Flag size={14} /> {m.report()}
+							</Button>
 						{/if}
 					</div>
 					{#if picking}

@@ -1,11 +1,13 @@
 <script lang="ts">
-	import { CalendarDays, Lock, MapPin, MessageSquare, Pencil, Users } from '@lucide/svelte';
+	import { Ban, CalendarDays, Flag, Lock, MapPin, MessageSquare, Pencil, Users } from '@lucide/svelte';
 	import { untrack } from 'svelte';
-	import { goto } from '$app/navigation';
+	import { goto, invalidateAll } from '$app/navigation';
 	import { api, errorText, mediaUrl } from '#lib/api.ts';
 	import Composer from '#lib/components/Composer.svelte';
 	import FriendButton from '#lib/components/FriendButton.svelte';
+	import ModTools from '#lib/components/ModTools.svelte';
 	import PostList from '#lib/components/PostList.svelte';
+	import ReportDialog from '#lib/components/ReportDialog.svelte';
 	import Supporter from '#lib/components/Supporter.svelte';
 	import Verified from '#lib/components/Verified.svelte';
 	import { dateShort } from '#lib/format.ts';
@@ -13,7 +15,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { toast } from '#lib/toasts.svelte.ts';
 	import type { Conversation, UserRef } from '#lib/types.ts';
-	import { Avatar, Button, Card, Skeleton } from '#lib/ui/index.ts';
+	import { Avatar, Button, Card, Dialog, Menu, Skeleton } from '#lib/ui/index.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -44,6 +46,21 @@
 		} catch (err) {
 			toast(errorText(err), { tone: 'error' });
 			messaging = false;
+		}
+	}
+
+	let reporting = $state(false);
+	let blockOpen = $state(false);
+	let blocking = $state(false);
+	async function block() {
+		blocking = true;
+		try {
+			await api(`/blocks/${p.id}`, { method: 'PUT' });
+			toast(m.blocked_done());
+			goto('/'); // this profile is gone for both now
+		} catch (err) {
+			toast(errorText(err), { tone: 'error' });
+			blocking = false;
 		}
 	}
 
@@ -113,10 +130,22 @@
 						{/key}
 					{/if}
 					<Button loading={messaging} onclick={message}><MessageSquare size={16} /> {m.message()}</Button>
+					<Menu label={m.nav_more()}>
+						<button role="menuitem" onclick={() => (reporting = true)}><Flag size={18} /> {m.report()}</button>
+						<button role="menuitem" class="danger" onclick={() => (blockOpen = true)}>
+							<Ban size={18} /> {m.block()}
+						</button>
+					</Menu>
 				{/if}
 			</div>
 		</div>
 	</section>
+
+	{#if data.me.is_admin && p.friendship !== 'self'}
+		{#key p.id}
+			<ModTools user={p} onremoved={invalidateAll} />
+		{/key}
+	{/if}
 
 	<div class="body">
 		<aside class="intro">
@@ -171,6 +200,17 @@
 	</div>
 </div>
 
+{#if p.friendship !== 'self'}
+	<ReportDialog bind:open={reporting} subjectType="user" subjectId={p.id} />
+	<Dialog bind:open={blockOpen} title={m.block_title({ name: p.display_name })}>
+		<p>{m.block_text()}</p>
+		{#snippet footer()}
+			<Button variant="ghost" onclick={() => (blockOpen = false)}>{m.cancel()}</Button>
+			<Button variant="danger" loading={blocking} onclick={block}><Ban size={16} /> {m.block()}</Button>
+		{/snippet}
+	</Dialog>
+{/if}
+
 <style>
 	.profile {
 		display: flex;
@@ -180,7 +220,6 @@
 
 	/* ── Cover hero ── */
 	.hero {
-		overflow: hidden;
 		border: 1px solid var(--border);
 		border-radius: var(--r-lg);
 		background: var(--surface);
