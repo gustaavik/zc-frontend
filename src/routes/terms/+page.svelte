@@ -16,6 +16,7 @@
 		<h2>Ikke tilladt</h2>
 		<ul>
 			<li>Ulovligt indhold, chikane, trusler og hadefuld tale.</li>
+			<li>Seksuelt misbrug og udnyttelse af børn. Se <a href="/child-safety">{m.child_safety_title()}</a>.</li>
 			<li>Spam, svindel og falske profiler.</li>
 			<li>Upassende navne og brugernavne. Vi kan lukke adgangen til kontoen med det samme.</li>
 			<li>Salg af ulovlige varer, våben, medicin, dyr eller forfalskninger på markedspladsen.</li>
@@ -87,6 +88,7 @@
 		<h2>Not allowed</h2>
 		<ul>
 			<li>Illegal content, harassment, threats and hate speech.</li>
+			<li>Child sexual abuse and exploitation. See <a href="/child-safety">{m.child_safety_title()}</a>.</li>
 			<li>Spam, scams and fake profiles.</li>
 			<li>Inappropriate names and usernames. We can revoke access to the account right away.</li>
 			<li>Selling illegal goods, weapons, medicine, animals or counterfeits on the marketplace.</li>

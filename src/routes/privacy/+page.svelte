@@ -93,8 +93,8 @@
 		</p>
 		<h2>Dine rettigheder</h2>
 		<p>
-			Du kan til enhver tid downloade dine data og slette din konto under Indstillinger. Du kan også bede om
-			berigtigelse eller begrænsning og klage til Datatilsynet (datatilsynet.dk).
+			Du kan til enhver tid downloade dine data og <a href="/delete-account">slette din konto</a> under Indstillinger.
+			Du kan også bede om berigtigelse eller begrænsning og klage til Datatilsynet (datatilsynet.dk).
 		</p>
 	{:else}
 		<p>
@@ -180,8 +180,8 @@
 		</p>
 		<h2>Your rights</h2>
 		<p>
-			You can download your data and delete your account at any time in Settings. You can also ask for correction or
-			restriction, and complain to the Danish Data Protection Agency (datatilsynet.dk).
+			You can download your data and <a href="/delete-account">delete your account</a> at any time in Settings. You can
+			also ask for correction or restriction, and complain to the Danish Data Protection Agency (datatilsynet.dk).
 		</p>
 	{/if}
 </LegalPage>
