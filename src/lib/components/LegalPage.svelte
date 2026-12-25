@@ -58,6 +58,10 @@
 		padding-left: var(--s5);
 		list-style: disc;
 	}
+	.legal :global(ol) {
+		padding-left: var(--s5);
+		list-style: decimal;
+	}
 	.legal :global(.todo) {
 		padding: 0 4px;
 		border-radius: 0;
