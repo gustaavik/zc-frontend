@@ -313,7 +313,7 @@
 	"err_post_empty": "Write something or add a photo",
 	"err_too_many_media": "10 photos or videos at most",
 	"err_media_invalid": "One of the files can't be used",
-	"err_media_type": "Unsupported file type. Use JPEG, PNG, GIF, WebP or video.",
+	"err_media_type": "Unsupported file type. Use JPEG, PNG, GIF, WebP, HEIC or video.",
 	"err_file_too_large": "File too large (images 20 MB, video 500 MB)",
 	"err_video_too_long": "Videos can be 10 minutes at most",
 	"err_bad_upload": "Upload failed",
