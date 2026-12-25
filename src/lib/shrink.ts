@@ -1,0 +1,70 @@
+/** Converts photos and videos in the browser before upload: a smaller upload, and hardly any work left for the server.
+ * The server checks everything again, so any failure here only means it gets the original. */
+
+const LONG_SIDE = 1280; // video, as in the server's ToMP4
+const BITRATE = 3_000_000;
+
+let queue: Promise<unknown> = Promise.resolve();
+
+/** Returns a smaller copy without EXIF, GPS and the like. GIFs and other files come back as they are.
+ * Throws when this browser can't convert the file. One at a time: ten videos at once would run a phone out of memory. */
+export function shrink(file: File, onProgress?: (p: number) => void): Promise<Blob> {
+	const job = queue.then(() => {
+		if (file.type.startsWith('video/')) return video(file, onProgress);
+		if (file.type.startsWith('image/') && file.type !== 'image/gif') return photo(file);
+		return file;
+	});
+	queue = job.catch(() => {});
+	return job;
+}
+
+async function photo(file: File): Promise<Blob> {
+	const img = await createImageBitmap(file);
+	const scale = Math.min(1, 2048 / Math.max(img.width, img.height));
+	const canvas = new OffscreenCanvas(Math.round(img.width * scale), Math.round(img.height * scale));
+	canvas.getContext('2d')?.drawImage(img, 0, 0, canvas.width, canvas.height);
+	img.close();
+	const webp = await canvas.convertToBlob({ type: 'image/webp', quality: 0.85 });
+	// Safari can't write WebP and gives a PNG instead, which is huge for a photo.
+	if (webp.type === 'image/webp' || file.type === 'image/png') return webp;
+	return canvas.convertToBlob({ type: 'image/jpeg', quality: 0.85 });
+}
+
+async function video(file: File, onProgress?: (p: number) => void): Promise<Blob> {
+	const { ALL_FORMATS, BlobSource, BufferTarget, Conversion, Input, Mp4OutputFormat, Output, Quality } = await import(
+		'mediabunny'
+	);
+	const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
+	try {
+		const target = new BufferTarget();
+		const conversion = await Conversion.init({
+			input,
+			output: new Output({ format: new Mp4OutputFormat(), target }),
+			tracks: 'primary',
+			tags: {}, // the default copies them, GPS position included
+			showWarnings: false,
+			video: async (track) => {
+				const [w, h] = [await track.getDisplayWidth(), await track.getDisplayHeight()];
+				const { averageBitrate } = await track.computePacketStats();
+				const large = Math.max(w, h) > LONG_SIDE;
+				// Without a quality or a size, H.264 is copied instead of encoded again.
+				return {
+					codec: 'avc',
+					...(large && (w > h ? { width: LONG_SIDE } : { height: LONG_SIDE })),
+					...((large || averageBitrate > BITRATE * 1.5 || (await track.getCodec()) !== 'avc') && {
+						quality: new Quality({ bitrate: Math.min(BITRATE, averageBitrate) })
+					})
+				};
+			},
+			audio: { codec: 'aac' }
+		});
+		// Never drop the sound because this browser can't write AAC.
+		if (!conversion.isValid || conversion.discardedTracks.length) throw new Error("can't convert this video");
+		if (onProgress) conversion.onProgress = onProgress;
+		await conversion.execute();
+		if (!target.buffer) throw new Error('no output');
+		return new Blob([target.buffer], { type: 'video/mp4' });
+	} finally {
+		input.dispose();
+	}
+}
