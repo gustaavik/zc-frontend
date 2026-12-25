@@ -15,6 +15,7 @@ import { ml_kem768_x25519 as xwing } from '@noble/post-quantum/hybrid.js';
 import { ApiError, api, mediaUrl, upload } from '#lib/api.ts';
 import { disablePush } from '#lib/push.ts';
 import { disconnect } from '#lib/realtime.svelte.ts';
+import { shrink } from '#lib/shrink.ts';
 
 type KeyPair = { public_key: string; sealed_key: string; salt: string };
 
@@ -212,22 +213,16 @@ export async function openReaction(convId: string, msgId: string, user: string, 
 	}
 }
 
-/** Re-encodes photos (except GIFs) to WebP at most 2048px, which also drops EXIF such as GPS. */
-async function scrub(file: File): Promise<Blob> {
-	if (!file.type.startsWith('image/') || file.type === 'image/gif') return file;
-	const img = await createImageBitmap(file);
-	const scale = Math.min(1, 2048 / Math.max(img.width, img.height));
-	const canvas = new OffscreenCanvas(Math.round(img.width * scale), Math.round(img.height * scale));
-	canvas.getContext('2d')?.drawImage(img, 0, 0, canvas.width, canvas.height);
-	return canvas.convertToBlob({ type: 'image/webp', quality: 0.85 });
-}
-
 /** Encrypts and uploads a file; the returned description goes inside the message payload. */
 export async function uploadFile(file: File, onProgress?: (p: number) => void) {
-	const blob = await scrub(file);
+	const isVideo = file.type.startsWith('video/');
+	const blob = await shrink(file, (p) => onProgress?.(p / 2)).catch((err) => {
+		if (isVideo) return file; // plays anyway; a photo that keeps its GPS position is refused
+		throw err;
+	});
 	const k = random(32);
 	const box = await seal(k, new Uint8Array(await blob.arrayBuffer()));
-	const { id } = await upload(new File([box], 'blob'), onProgress, true);
+	const { id } = await upload(new File([box], 'blob'), (p) => onProgress?.(isVideo ? 0.5 + p / 2 : p), true);
 	return { id, key: b64(k), type: blob.type };
 }
 

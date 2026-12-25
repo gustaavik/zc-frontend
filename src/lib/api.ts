@@ -1,5 +1,6 @@
 import { error } from '@sveltejs/kit';
 import { m } from '#lib/paraglide/messages.js';
+import { shrink } from '#lib/shrink.ts';
 import type { Media } from '#lib/types.ts';
 
 export class ApiError extends Error {
@@ -33,9 +34,18 @@ export async function api<T = unknown>(
 	return (res.status === 204 ? undefined : await res.json()) as T;
 }
 
-/** Uploads a file with progress (0–1). XHR because fetch can't report upload progress.
+/** Uploads a file with progress (0–1), converted in the browser first if that makes it smaller.
  * `encrypted` stores it untouched, for files encrypted in the browser. */
-export function upload(file: File, onProgress?: (p: number) => void, encrypted = false): Promise<Media> {
+export async function upload(file: File, onProgress?: (p: number) => void, encrypted = false): Promise<Media> {
+	// Files under 1 MB gain nothing, and a photo would lose quality twice.
+	if (encrypted || file.size < 1 << 20) return send(file, onProgress, encrypted);
+	const half = file.type.startsWith('video/') ? 0.5 : 0; // converting a photo is too quick to show
+	const small = await shrink(file, (p) => onProgress?.(p * half)).catch(() => file);
+	return send(small, (p) => onProgress?.(half + p * (1 - half)), encrypted);
+}
+
+/** XHR because fetch can't report upload progress. */
+function send(file: Blob, onProgress?: (p: number) => void, encrypted = false): Promise<Media> {
 	return new Promise((resolve, reject) => {
 		const xhr = new XMLHttpRequest();
 		xhr.open('POST', encrypted ? '/api/media?encrypted=1' : '/api/media');
