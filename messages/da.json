@@ -313,7 +313,7 @@
 	"err_post_empty": "Skriv noget eller tilføj et billede",
 	"err_too_many_media": "Højst 10 billeder eller videoer",
 	"err_media_invalid": "En af filerne kan ikke bruges",
-	"err_media_type": "Filtypen understøttes ikke. Brug JPEG, PNG, GIF, WebP eller video.",
+	"err_media_type": "Filtypen understøttes ikke. Brug JPEG, PNG, GIF, WebP, HEIC eller video.",
 	"err_file_too_large": "Filen er for stor (billeder 20 MB, video 500 MB)",
 	"err_video_too_long": "Videoer må højst være 10 minutter",
 	"err_bad_upload": "Upload mislykkedes",
