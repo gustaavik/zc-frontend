@@ -1,6 +1,8 @@
 /** Converts photos and videos in the browser before upload: a smaller upload, and hardly any work left for the server.
  * The server checks everything again, so any failure here only means it gets the original. */
 
+import type { Rect } from '#lib/crop.ts';
+
 const LONG_SIDE = 1280; // video, as in the server's ToMP4
 const BITRATE = 3_000_000;
 
@@ -9,20 +11,37 @@ let queue: Promise<unknown> = Promise.resolve();
 /** Returns a smaller copy without EXIF, GPS and the like. GIFs and other files come back as they are.
  * Throws when this browser can't convert the file. One at a time: ten videos at once would run a phone out of memory. */
 export function shrink(file: File, onProgress?: (p: number) => void): Promise<Blob> {
-	const job = queue.then(() => {
+	return enqueue(() => {
 		if (file.type.startsWith('video/')) return video(file, onProgress);
 		if (file.type.startsWith('image/') && file.type !== 'image/gif') return photo(file);
 		return file;
 	});
+}
+
+/** Turns a photo clockwise by quarter turns and cuts out a part of the turned photo. Throws when this browser can't. */
+export async function adjust(file: File, turns: number, part: Rect): Promise<File> {
+	const blob = await enqueue(() => photo(file, turns, part));
+	return new File([blob], file.name, { type: blob.type });
+}
+
+function enqueue(work: () => Blob | Promise<Blob>): Promise<Blob> {
+	const job = queue.then(work);
 	queue = job.catch(() => {});
 	return job;
 }
 
-async function photo(file: File): Promise<Blob> {
+async function photo(file: File, turns = 0, part?: Rect): Promise<Blob> {
 	const img = await createImageBitmap(file);
-	const scale = Math.min(1, 2048 / Math.max(img.width, img.height));
-	const canvas = new OffscreenCanvas(Math.round(img.width * scale), Math.round(img.height * scale));
-	canvas.getContext('2d')?.drawImage(img, 0, 0, canvas.width, canvas.height);
+	const [w, h] = turns % 2 ? [img.height, img.width] : [img.width, img.height];
+	const { x, y, width, height } = part ?? { x: 0, y: 0, width: w, height: h };
+	const scale = Math.min(1, 2048 / Math.max(width, height));
+	const canvas = new OffscreenCanvas(Math.max(1, Math.round(width * scale)), Math.max(1, Math.round(height * scale)));
+	const ctx = canvas.getContext('2d');
+	if (!ctx) throw new Error('no canvas');
+	ctx.scale(canvas.width / width, canvas.height / height);
+	ctx.translate(w / 2 - x, h / 2 - y);
+	ctx.rotate((turns * Math.PI) / 2);
+	ctx.drawImage(img, -img.width / 2, -img.height / 2);
 	img.close();
 	const webp = await canvas.convertToBlob({ type: 'image/webp', quality: 0.85 });
 	// Safari can't write WebP and gives a PNG instead, which is huge for a photo.

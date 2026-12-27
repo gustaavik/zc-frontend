@@ -1,16 +1,16 @@
 <!-- Photos and videos of a post. 1 fills the width; more make a swipeable carousel (native scroll snapping) whose shape is
-     set by the first item, as on Instagram. A photo opens in a lightbox that grows out of its thumbnail;
+     set by the first item. A photo opens in a lightbox that grows out of its thumbnail;
      arrows step through, Escape closes. `ondoubletap` (a double click or tap on a photo) is how a post gets liked from its media. -->
 <script lang="ts">
-	import { ChevronLeft, ChevronRight, Heart, X } from '@lucide/svelte';
 	import { mediaUrl } from '#lib/api.ts';
+	import { feedRatio } from '#lib/crop.ts';
 	import { fade, reduced } from '#lib/motion.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { Media } from '#lib/types.ts';
+	import { ChevronLeft, ChevronRight, Heart, X } from '@lucide/svelte';
 
 	let { media, ondoubletap }: { media: Media[]; ondoubletap?: () => void } = $props();
-	// Instagram's range: 4:5 portrait to 1.91:1 landscape
-	const ratio = $derived(Math.min(1.91, Math.max(0.8, media[0]?.width / media[0]?.height || 1)));
+	const ratio = $derived(feedRatio(media[0]?.width / media[0]?.height));
 	let strip = $state<HTMLDivElement>();
 	let at = $state(0); // slide in view
 	function go(i: number) {
@@ -154,6 +154,7 @@
 				loading="lazy"
 				width={x.width}
 				height={x.height}
+				style:aspect-ratio={single ? Math.max(0.8, x.width / x.height || 1) : undefined}
 				class={{ single, loaded: loaded[x.id] }}
 				onload={() => (loaded[x.id] = true)}
 				{@attach (n) => {
@@ -206,7 +207,6 @@
 	}
 	.carousel {
 		position: relative;
-		max-height: 640px;
 		width: 100%;
 		border-radius: var(--r-md);
 		overflow: hidden;
@@ -310,8 +310,10 @@
 	img.single,
 	video.single {
 		height: auto;
-		max-height: 560px;
 		border-radius: var(--r-md);
+	}
+	video.single {
+		max-height: 560px;
 	}
 	.img:has(.single) {
 		border-radius: var(--r-md);

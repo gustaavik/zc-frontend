@@ -74,7 +74,9 @@
 		const onscroll = () => {
 			if (!visible || frame) return;
 			frame = requestAnimationFrame(() => {
-				node.style.transform = `translate3d(0, ${scrollY * 0.3}px, 0) scale(1.08)`;
+				// Only once its top has left the screen, or the gap above it would show
+				const gone = Math.max(0, -node.parentElement!.getBoundingClientRect().top);
+				node.style.transform = `translate3d(0, ${gone * 0.3}px, 0)`;
 				frame = 0;
 			});
 		};
@@ -230,7 +232,7 @@
 	}
 	.cover {
 		position: relative;
-		height: 300px;
+		aspect-ratio: 5 / 2;
 		border-radius: var(--r-lg) var(--r-lg) 0 0;
 		overflow: hidden;
 		isolation: isolate;
@@ -251,14 +253,13 @@
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
-		transform: scale(1.08);
 		will-change: transform;
 		animation: cover-in 900ms var(--ease-out);
 	}
 	@keyframes cover-in {
 		from {
 			opacity: 0;
-			transform: scale(1.16);
+			transform: scale(1.08);
 		}
 	}
 	.shade {
@@ -421,7 +422,6 @@
 			border-radius: 0;
 		}
 		.cover {
-			height: 240px;
 			border-radius: 0;
 		}
 		.id {
