@@ -51,9 +51,12 @@ function send(file: Blob, onProgress?: (p: number) => void, encrypted = false): 
 		xhr.open('POST', encrypted ? '/api/media?encrypted=1' : '/api/media');
 		xhr.upload.onprogress = (e) => e.lengthComputable && onProgress?.(e.loaded / e.total);
 		xhr.onload = () => {
-			const data = JSON.parse(xhr.responseText || '{}');
-			if (xhr.status < 300) resolve(data);
-			else reject(new ApiError(xhr.status, data.error ?? 'server_error'));
+			let data: (Media & { error?: string }) | undefined;
+			try {
+				data = JSON.parse(xhr.responseText);
+			} catch {} // an error page from a proxy, such as during a release
+			if (data && xhr.status < 300) resolve(data);
+			else reject(new ApiError(xhr.status, data?.error ?? 'server_error'));
 		};
 		xhr.onerror = () => reject(new ApiError(0, 'network'));
 		const form = new FormData();

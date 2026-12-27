@@ -1,12 +1,13 @@
 import { expect, test } from 'bun:test';
-import { upload } from '../src/lib/api.ts';
+import { type ApiError, upload } from '../src/lib/api.ts';
 
 // Bun has no video encoder and no canvas, like an old browser: the server must still get the file.
 let sent: { url: string; file: File } | undefined;
+let answer = { status: 201, responseText: '{"id":"m1"}' };
 globalThis.XMLHttpRequest = class {
 	upload: { onprogress?: (e: object) => void } = {};
-	status = 201;
-	responseText = '{"id":"m1"}';
+	status = answer.status;
+	responseText = answer.responseText;
 	url = '';
 	onload = () => {};
 	open(_: string, url: string) {
@@ -31,3 +32,9 @@ test.each(['video/mp4', 'image/heic', 'image/gif', ''])(
 		expect(progress).toBe(1);
 	}
 );
+
+test('an error page from a proxy fails the upload instead of leaving it hanging', async () => {
+	answer = { status: 502, responseText: '<h1>Bad Gateway</h1>' };
+	const err = await upload(new File(['x'], 'x', { type: 'image/gif' })).catch((e: ApiError) => e);
+	expect(err).toMatchObject({ status: 502, code: 'server_error' });
+});
