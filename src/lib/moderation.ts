@@ -2,7 +2,7 @@ import { m } from '#lib/paraglide/messages.js';
 import type { UserRef } from '#lib/types.ts';
 
 export type Sanction = {
-	kind: 'warning' | 'suspension' | 'restored' | 'content_removed';
+	kind: 'warning' | 'suspension' | 'restored' | 'content_removed' | 'renamed';
 	reason: string;
 	note: string;
 	until: string | null;
@@ -32,7 +32,8 @@ export const kindLabel = (k: Sanction['kind']) =>
 		warning: m.mod_kind_warning(),
 		suspension: m.access_revoked(),
 		restored: m.mod_kind_restored(),
-		content_removed: m.mod_kind_content_removed()
+		content_removed: m.mod_kind_content_removed(),
+		renamed: m.mod_kind_renamed()
 	})[k];
 
 export const statusLabel = (s: string) =>

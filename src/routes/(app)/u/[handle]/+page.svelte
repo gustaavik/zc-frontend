@@ -143,7 +143,11 @@
 
 	{#if data.me.is_admin && p.friendship !== 'self'}
 		{#key p.id}
-			<ModTools user={p} onremoved={invalidateAll} />
+			<ModTools
+				user={p}
+				onremoved={invalidateAll}
+				onrenamed={(handle) => goto(`/u/${handle}`, { replaceState: true, invalidateAll: true })}
+			/>
 		{/key}
 	{/if}
 
