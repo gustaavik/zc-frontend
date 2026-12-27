@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { area, MAX_ZOOM, move, turn, whole, zoomTo } from '../src/lib/crop.ts';
+import { area, editOf, MAX_ZOOM, move, turn, whole, zoomTo } from '../src/lib/crop.ts';
 
 test('the outline keeps its shape and stays inside the photo', () => {
 	for (const [w, h] of [
@@ -39,4 +39,14 @@ test('turning keeps the same spot, and four turns change nothing', () => {
 	expect([back.cx, back.cy]).toEqual([expect.closeTo(0.25), expect.closeTo(0.4)]);
 	expect(zoomTo(v, 99).zoom).toBe(MAX_ZOOM);
 	expect(zoomTo(v, 0).zoom).toBe(1);
+});
+
+test('the server gets the same part as fractions of the turned photo', () => {
+	expect(editOf(4000, 3000, 1, { turns: 1, zoom: 2, cx: 0, cy: 1 })).toEqual({
+		turns: 1,
+		x: 0,
+		y: 0.625,
+		width: 0.5,
+		height: 0.375
+	});
 });

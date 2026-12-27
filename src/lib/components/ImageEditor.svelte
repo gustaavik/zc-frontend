@@ -1,19 +1,26 @@
 <!-- Turn, zoom and move a photo behind an outline of what will be shown, before it is uploaded. -->
 <script lang="ts">
 	import { RotateCw } from '@lucide/svelte';
-	import { area, MAX_ZOOM, move, turn, whole, zoomTo } from '#lib/crop.ts';
+	import { area, type Edit, editOf, MAX_ZOOM, move, turn, whole, zoomTo } from '#lib/crop.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { adjust } from '#lib/shrink.ts';
 	import { Button, Chip, Dialog } from '#lib/ui/index.ts';
 
 	// ratio: the only shape there is; without it people choose one. round: outline a circle.
+	// onsave gets the finished photo, or the photo as picked and the edit when only the server can make it.
 	let {
 		open = $bindable(),
 		file,
 		ratio,
 		round = false,
 		onsave
-	}: { open: boolean; file: File; ratio?: number; round?: boolean; onsave: (file: File) => void } = $props();
+	}: {
+		open: boolean;
+		file: File;
+		ratio?: number;
+		round?: boolean;
+		onsave: (file: File, edit?: Edit) => void;
+	} = $props();
 
 	const shapes: [string, number][] = [
 		[m.photo_original(), 0],
@@ -26,7 +33,6 @@
 	let view = $state.raw(whole);
 	let shape = $state(0);
 	let busy = $state(false);
-	let error = $state('');
 	let src = $state('');
 	let [w, h] = $state.raw([0, 0]); // the photo
 	let sw = $state(0); // the stage
@@ -36,7 +42,6 @@
 		if (!open) return;
 		view = whole;
 		shape = 0;
-		error = '';
 	});
 	$effect(() => {
 		const url = URL.createObjectURL(file);
@@ -84,15 +89,13 @@
 
 	async function save() {
 		busy = true;
-		error = '';
-		try {
-			const out = await adjust(file, view.turns, part);
-			if (open) onsave(out); // not when it was cancelled meanwhile
-			open = false;
-		} catch {
-			error = m.err_server_error();
-		}
+		const edit = editOf(w, h, shown, view);
+		const out = await adjust(file, view.turns, part).catch(() => null);
 		busy = false;
+		if (!open) return; // cancelled meanwhile
+		open = false;
+		if (out) onsave(out);
+		else onsave(file, edit);
 	}
 </script>
 
@@ -155,13 +158,10 @@
 			{m.rotate_photo()}
 		</Button>
 	</div>
-	{#if error}
-		<p class="error" role="alert">{error}</p>
-	{/if}
 
 	{#snippet footer()}
 		<Button type="button" variant="ghost" onclick={() => (open = false)}>{m.cancel()}</Button>
-		<Button type="button" variant="primary" loading={busy} disabled={!w} onclick={save}>{m.save()}</Button>
+		<Button type="button" variant="primary" loading={busy} disabled={!w} onclick={save}>{m.use_photo()}</Button>
 	{/snippet}
 </Dialog>
 
@@ -223,9 +223,5 @@
 		flex: 1;
 		min-width: 0;
 		accent-color: var(--brand);
-	}
-	.error {
-		color: var(--danger);
-		font-size: var(--fs-sm);
 	}
 </style>

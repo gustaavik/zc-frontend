@@ -3,8 +3,8 @@
 	import { ChartBar, Crop, ImagePlus, Music, Plus, X } from '@lucide/svelte';
 	import { onMount, untrack } from 'svelte';
 	import { page } from '$app/state';
-	import { api, errorText, upload } from '#lib/api.ts';
-	import { feedRatio } from '#lib/crop.ts';
+	import { api, errorText, mediaUrl, upload } from '#lib/api.ts';
+	import { type Edit, feedRatio } from '#lib/crop.ts';
 	import { flip, pop, slide } from '#lib/motion.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { toast } from '#lib/toasts.svelte.ts';
@@ -74,8 +74,9 @@
 		files = files.filter((f) => !list.includes(f));
 	}
 
-	/** Puts a file at place i and uploads it. `file` is the photo as picked, `out` what is left of it after editing. */
-	function add(i: number, file: File, out = file) {
+	/** Puts a file at place i and uploads it. `file` is the photo as picked, `out` what is left of it after editing.
+	 * With an `edit` the server has yet to make it. */
+	function add(i: number, file: File, out = file, edit?: Edit) {
 		files[i] = {
 			key: key++,
 			file,
@@ -83,8 +84,13 @@
 			progress: 0
 		};
 		const item = files[i];
-		upload(out, (x) => (item.progress = x))
-			.then((media) => (item.media = media))
+		upload(out, (x) => (item.progress = x), false, edit)
+			.then((media) => {
+				item.media = media;
+				if (!edit) return;
+				URL.revokeObjectURL(item.preview);
+				item.preview = mediaUrl(media.id);
+			})
 			.catch((err) => (item.error = errorText(err)));
 	}
 
@@ -97,11 +103,11 @@
 	// A carousel shows everything in the shape of its first item
 	const lead = $derived(files[0]?.ratio ?? (files[0]?.media && files[0].media.width / files[0].media.height));
 
-	function replace(out: File) {
+	function replace(out: File, edit?: Edit) {
 		const i = files.findIndex((f) => f.key === edited?.key);
 		if (i < 0) return;
 		URL.revokeObjectURL(files[i].preview);
-		add(i, files[i].file, out); // a new item, so the answer to the first upload can't end up in it
+		add(i, files[i].file, out, edit); // a new item, so the answer to the first upload can't end up in it
 	}
 
 	async function submit(e: SubmitEvent) {

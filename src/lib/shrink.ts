@@ -1,6 +1,7 @@
 /** Converts photos and videos in the browser before upload: a smaller upload, and hardly any work left for the server.
  * The server checks everything again, so any failure here only means it gets the original. */
 
+import { ApiError } from '#lib/api.ts';
 import type { Rect } from '#lib/crop.ts';
 
 const LONG_SIDE = 1280; // video, as in the server's ToMP4
@@ -30,7 +31,18 @@ function enqueue(work: () => Blob | Promise<Blob>): Promise<Blob> {
 	return job;
 }
 
+/** Browsers that resist fingerprinting (LibreWolf, Tor) give a page random or white pixels instead of its canvas. */
+function canRead() {
+	const ctx = new OffscreenCanvas(8, 1).getContext('2d');
+	if (!ctx) return false;
+	ctx.fillStyle = '#808080';
+	ctx.fillRect(0, 0, 8, 1);
+	// Others only add a little noise, which doesn't show in a photo
+	return ctx.getImageData(0, 0, 8, 1).data.every((v, i) => i % 4 === 3 || Math.abs(v - 128) < 16);
+}
+
 async function photo(file: File, turns = 0, part?: Rect): Promise<Blob> {
+	if (!canRead()) throw new ApiError(0, 'canvas_blocked');
 	const img = await createImageBitmap(file);
 	const [w, h] = turns % 2 ? [img.height, img.width] : [img.width, img.height];
 	const { x, y, width, height } = part ?? { x: 0, y: 0, width: w, height: h };

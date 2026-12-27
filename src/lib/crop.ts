@@ -15,19 +15,28 @@ const size = (w: number, h: number, v: View) => (v.turns % 2 ? [h, w] : [w, h]);
 
 /** The part of a w×h photo inside an outline of this ratio, in pixels of the turned photo. It never leaves the photo. */
 export function area(w: number, h: number, ratio: number, v: View): Rect {
-    const [W, H] = size(w, h, v);
-    const width = Math.min(W, H * ratio) / v.zoom;
-    const height = width / ratio;
-    const start = (centre: number, length: number, full: number) =>
-        Math.max(0, Math.min(full - length, centre * full - length / 2));
-    return { x: start(v.cx, width, W), y: start(v.cy, height, H), width, height };
+	const [W, H] = size(w, h, v);
+	const width = Math.min(W, H * ratio) / v.zoom;
+	const height = width / ratio;
+	const start = (centre: number, length: number, full: number) =>
+		Math.max(0, Math.min(full - length, centre * full - length / 2));
+	return { x: start(v.cx, width, W), y: start(v.cy, height, H), width, height };
+}
+
+/** An edit the server makes, for a browser that can't: the part is in fractions of the turned photo. */
+export type Edit = Rect & { turns: number };
+
+export function editOf(w: number, h: number, ratio: number, v: View): Edit {
+	const [W, H] = size(w, h, v);
+	const r = area(w, h, ratio, v);
+	return { turns: v.turns, x: r.x / W, y: r.y / H, width: r.width / W, height: r.height / H };
 }
 
 /** Drags the photo by a fraction of the outline's size. */
 export function move(w: number, h: number, ratio: number, v: View, dx: number, dy: number): View {
-    const [W, H] = size(w, h, v);
-    const r = area(w, h, ratio, v);
-    return { ...v, cx: (r.x + r.width * (0.5 - dx)) / W, cy: (r.y + r.height * (0.5 - dy)) / H };
+	const [W, H] = size(w, h, v);
+	const r = area(w, h, ratio, v);
+	return { ...v, cx: (r.x + r.width * (0.5 - dx)) / W, cy: (r.y + r.height * (0.5 - dy)) / H };
 }
 
 export const zoomTo = (v: View, zoom: number): View => ({ ...v, zoom: Math.max(1, Math.min(MAX_ZOOM, zoom)) });

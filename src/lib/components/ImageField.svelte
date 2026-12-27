@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Camera, ImagePlus } from '@lucide/svelte';
 	import { errorText, mediaUrl, upload } from '#lib/api.ts';
-	import { COVER } from '#lib/crop.ts';
+	import { COVER, type Edit } from '#lib/crop.ts';
 	import { fade } from '#lib/motion.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import ImageEditor from './ImageEditor.svelte';
@@ -36,11 +36,11 @@
 		editing = true;
 	}
 
-	async function send(file: File) {
+	async function send(file: File, edit?: Edit) {
 		error = '';
 		progress = 0;
 		try {
-			value = (await upload(file, (p) => (progress = p))).id;
+			value = (await upload(file, (p) => (progress = p), false, edit)).id;
 		} catch (err) {
 			error = errorText(err);
 		}
@@ -81,7 +81,7 @@
 		file={picked}
 		ratio={wide ? COVER : 1}
 		round={!wide && !square}
-		onsave={(file) => void send(file)}
+		onsave={(file, edit) => void send(file, edit)}
 	/>
 {/if}
 
