@@ -6,11 +6,13 @@
 	import AddressForm from '#lib/components/AddressForm.svelte';
 	import CountrySelect from '#lib/components/CountrySelect.svelte';
 	import ImageEditor from '#lib/components/ImageEditor.svelte';
+	import MoveButtons from '#lib/components/MoveButtons.svelte';
 	import { type Edit, feedRatio } from '#lib/crop.ts';
 	import { toMinor } from '#lib/format.ts';
 	import { flip, pop } from '#lib/motion.ts';
 	import { canOrderIn } from '#lib/orders.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import { reorder, sortable } from '#lib/reorder.ts';
 	import type { Address, Community, Listing, Media } from '#lib/types.ts';
 	import { Button, Card, Chip, Field, Notice, Skeleton } from '#lib/ui/index.ts';
 
@@ -86,6 +88,8 @@
 		);
 	}
 
+	const move = (from: number, to: number) => (photos = reorder(photos, from, to));
+
 	async function replace(out: File, edit?: Edit) {
 		if (!edited) return;
 		const { id, file } = edited;
@@ -129,9 +133,10 @@
 			<span class="lbl">{m.photos()}</span>
 			<ul class="photos">
 				{#each photos as { id }, i (id)}
-					<li animate:flip transition:pop class={{ cover: i === 0 }}>
-						<img src={mediaUrl(id)} alt="">
+					<li animate:flip transition:pop class={{ cover: i === 0 }} {@attach sortable(i, move)}>
+						<img src={mediaUrl(id)} alt="" draggable="false">
 						<button type="button" aria-label={m.remove()} onclick={() => photos.splice(i, 1)}><X size={14} /></button>
+						<MoveButtons {i} count={photos.length} {move} />
 						{#if picked.has(id)}
 							<button
 								type="button"

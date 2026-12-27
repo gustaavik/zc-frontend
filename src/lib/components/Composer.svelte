@@ -7,10 +7,12 @@
 	import { type Edit, feedRatio } from '#lib/crop.ts';
 	import { flip, pop, slide } from '#lib/motion.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import { reorder, sortable } from '#lib/reorder.ts';
 	import { toast } from '#lib/toasts.svelte.ts';
 	import type { Media, Post, Track } from '#lib/types.ts';
 	import { Avatar, Button } from '#lib/ui/index.ts';
 	import ImageEditor from './ImageEditor.svelte';
+	import MoveButtons from './MoveButtons.svelte';
 	import MusicChip from './MusicChip.svelte';
 	import MusicPicker from './MusicPicker.svelte';
 
@@ -100,6 +102,8 @@
 		input.value = '';
 	}
 
+	const move = (from: number, to: number) => (files = reorder(files, from, to));
+
 	// A carousel shows everything in the shape of its first item
 	const lead = $derived(files[0]?.ratio ?? (files[0]?.media && files[0].media.width / files[0].media.height));
 
@@ -174,12 +178,13 @@
 
 	{#if files.length}
 		<ul class="files" transition:slide>
-			{#each files as f (f.key)}
-				<li animate:flip transition:pop>
+			{#each files as f, i (f.key)}
+				<li animate:flip transition:pop {@attach sortable(i, move)}>
 					{#if f.preview}
 						<img
 							src={f.preview}
 							alt=""
+							draggable="false"
 							onload={(e) => {
 								const img = e.currentTarget as HTMLImageElement;
 								f.ratio = img.naturalWidth / img.naturalHeight;
@@ -196,6 +201,9 @@
 							style:--p={f.progress}
 							aria-label={m.uploading({ pct: Math.round(f.progress * 100) })}
 						></span>
+					{/if}
+					{#if !f.error}
+						<MoveButtons {i} count={files.length} {move} />
 					{/if}
 					<button type="button" class="rm" aria-label={m.remove()} onclick={() => drop([f])}>
 						<X size={14} />

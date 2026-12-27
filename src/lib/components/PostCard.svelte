@@ -1,18 +1,20 @@
 <script lang="ts">
-	import { ImageOff, Link, MessageCircle, Pencil, Flag, Repeat2, Trash2 } from '@lucide/svelte';
+	import { ImageOff, Link, MessageCircle, Pencil, Flag, Repeat2, Trash2, Video } from '@lucide/svelte';
 	import { untrack } from 'svelte';
 	import { Tween } from 'svelte/motion';
 	import { cubicOut } from 'svelte/easing';
 	import { api, errorText, mediaUrl } from '#lib/api.ts';
 	import { statusLabel } from '#lib/categories.ts';
 	import { price } from '#lib/format.ts';
-	import { reduced, slide } from '#lib/motion.ts';
+	import { flip, reduced, slide } from '#lib/motion.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import { reorder, sortable } from '#lib/reorder.ts';
 	import { toast } from '#lib/toasts.svelte.ts';
-	import type { Post, ReactionKind } from '#lib/types.ts';
+	import type { Media, Post, ReactionKind } from '#lib/types.ts';
 	import { Avatar, Button, Dialog, Menu } from '#lib/ui/index.ts';
 	import Comments from './Comments.svelte';
 	import MediaGrid from './MediaGrid.svelte';
+	import MoveButtons from './MoveButtons.svelte';
 	import MusicChip from './MusicChip.svelte';
 	import Poll from './Poll.svelte';
 	import ReactButton from './ReactButton.svelte';
@@ -32,6 +34,8 @@
 	let showComments = $state(untrack(() => openComments));
 	let editing = $state(false);
 	let draft = $state('');
+	let order = $state.raw<Media[]>([]);
+	const move = (from: number, to: number) => (order = reorder(order, from, to));
 	let saving = $state(false);
 	let sharing = $state(false);
 	let shareNote = $state('');
@@ -59,7 +63,10 @@
 	async function save() {
 		saving = true;
 		try {
-			post = await api<Post>(`/posts/${post.id}`, { method: 'PATCH', body: { body: draft } });
+			post = await api<Post>(`/posts/${post.id}`, {
+				method: 'PATCH',
+				body: { body: draft, media_ids: order.map((x) => x.id) }
+			});
 			editing = false;
 			toast(m.saved());
 		} catch (err) {
@@ -135,7 +142,7 @@
 		<Menu label={m.nav_more()}>
 			<button role="menuitem" onclick={copyLink}><Link size={18} /> {m.copy_link()}</button>
 			{#if post.author.id === me}
-				<button role="menuitem" onclick={() => ((draft = post.body), (editing = true))}>
+				<button role="menuitem" onclick={() => ((draft = post.body), (order = post.media), (editing = true))}>
 					<Pencil size={18} /> {m.edit()}
 				</button>
 				<hr>
@@ -164,6 +171,20 @@
 				autofocus
 				onkeydown={(e) => e.key === 'Escape' && (editing = false)}
 			></textarea>
+			{#if order.length > 1}
+				<ul class="order">
+					{#each order as x, i (x.id)}
+						<li animate:flip {@attach sortable(i, move)}>
+							{#if x.status === 'ready'}
+								<img src={mediaUrl(x.id, x.kind === 'video' ? 'poster' : undefined)} alt="" draggable="false">
+							{:else}
+								<Video size={24} aria-hidden="true" />
+							{/if}
+							<MoveButtons {i} count={order.length} {move} />
+						</li>
+					{/each}
+				</ul>
+			{/if}
 			<div class="acts">
 				<Button variant="ghost" size="sm" type="button" onclick={() => (editing = false)}>{m.cancel()}</Button>
 				<Button variant="primary" size="sm" loading={saving}>{m.save()}</Button>
@@ -351,6 +372,27 @@
 		flex-direction: column;
 		gap: var(--s2);
 		padding: 0 var(--s5) var(--s3);
+	}
+	.order {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--s2);
+	}
+	.order li {
+		position: relative;
+		display: grid;
+		place-items: center;
+		width: 96px;
+		height: 96px;
+		overflow: hidden;
+		border-radius: var(--r-sm);
+		background: var(--surface-2);
+		color: var(--text-3);
+	}
+	.order img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
 	}
 	.acts {
 		display: flex;
