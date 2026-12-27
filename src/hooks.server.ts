@@ -28,8 +28,9 @@ const handleParaglide: Handle = ({ event, resolve }) =>
 const handleUser: Handle = async ({ event, resolve }) => {
 	event.locals.user = null;
 	if (event.cookies.get('zc_session')) {
-		const res = await event.fetch('/api/me');
-		if (res.ok) event.locals.user = await res.json();
+		const res = await event.fetch('/api/me').catch(() => null);
+		// Only a 401 means logged out; anything else is trouble on our side, and we can't tell who this is.
+		if (res?.status !== 401) event.locals.user = res?.ok ? await res.json() : undefined;
 	}
 	return resolve(event);
 };
