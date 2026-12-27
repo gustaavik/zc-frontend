@@ -1,6 +1,6 @@
 <!-- For admins, on someone's profile: what happened before, and what can be done now. -->
 <script lang="ts">
-	import { RotateCcw, Trash2, TriangleAlert, UserX } from '@lucide/svelte';
+	import { Pencil, RotateCcw, Trash2, TriangleAlert, UserX } from '@lucide/svelte';
 	import { api, errorText } from '#lib/api.ts';
 	import { dateShort } from '#lib/format.ts';
 	import { type History, kindLabel, reasonLabel, statusLabel } from '#lib/moderation.ts';
@@ -10,9 +10,17 @@
 	import SanctionDialog from './SanctionDialog.svelte';
 	import Time from './Time.svelte';
 
-	let { user, onremoved }: { user: { id: string; handle: string }; onremoved: () => unknown } = $props();
+	let {
+		user,
+		onremoved,
+		onrenamed
+	}: {
+		user: { id: string; handle: string; display_name: string };
+		onremoved: () => unknown;
+		onrenamed: (handle: string) => unknown;
+	} = $props();
 	let h = $state<History | null>(null);
-	let kind = $state<'suspend' | 'warn'>('suspend');
+	let kind = $state<'suspend' | 'warn' | 'rename'>('suspend');
 	let sanctioning = $state(false);
 	let removing = $state(false);
 	let typed = $state('');
@@ -32,6 +40,11 @@
 	function ask(k: typeof kind) {
 		kind = k;
 		sanctioning = true;
+	}
+
+	async function done(handle: string) {
+		await load();
+		if (kind === 'rename') await onrenamed(handle);
 	}
 
 	async function act(key: string, path: string, done: string) {
@@ -74,6 +87,7 @@
 				<Button variant="danger" onclick={() => ask('suspend')}><UserX size={16} /> {m.access_revoke()}</Button>
 			{/if}
 			<Button onclick={() => ask('warn')}><TriangleAlert size={16} /> {m.mod_warn()}</Button>
+			<Button onclick={() => ask('rename')}><Pencil size={16} /> {m.mod_rename()}</Button>
 			<Button
 				variant="danger"
 				onclick={() => {
@@ -117,7 +131,7 @@
 	{/if}
 </Card>
 
-<SanctionDialog bind:open={sanctioning} {kind} {user} ondone={load} />
+<SanctionDialog bind:open={sanctioning} {kind} {user} ondone={done} />
 
 <Dialog bind:open={removing} title={m.mod_remove_all()}>
 	<p>{m.mod_remove_all_text()}</p>

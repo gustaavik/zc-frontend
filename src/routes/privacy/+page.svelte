@@ -22,8 +22,8 @@
 				Relationer: venner, fællesskaber, tilmeldinger og hvem du har blokeret. Den du blokerer, får det ikke at vide.
 			</li>
 			<li>
-				Moderation: anmeldelser af dig eller dit indhold samt advarsler og suspenderinger med begrundelse. Kun
-				administratorer kan se det, og det slettes med din konto.
+				Moderation: anmeldelser af dig eller dit indhold samt advarsler, navneændringer (med dit tidligere navn) og
+				suspenderinger med begrundelse. Kun administratorer kan se det, og det slettes med din konto.
 			</li>
 			<li>
 				MitID (hvis du vælger det): kun at du er bekræftet og en anonym nøgle fra MitID-mægleren. Aldrig dit CPR-nummer.
@@ -108,8 +108,8 @@
 			<li>What you share: posts, comments, reactions, messages, photos, videos, events and listings.</li>
 			<li>Connections: friends, communities, RSVPs and who you've blocked. The person you block isn't told.</li>
 			<li>
-				Moderation: reports about you or your content, and warnings and suspensions with the reason. Only admins can see
-				it, and it's deleted with your account.
+				Moderation: reports about you or your content, and warnings, name changes (with your previous name) and
+				suspensions with the reason. Only admins can see it, and it's deleted with your account.
 			</li>
 			<li>
 				MitID (if you choose it): only that you're verified and an anonymous key from the MitID broker. Never your CPR
