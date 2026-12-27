@@ -38,3 +38,10 @@ test('an error page from a proxy fails the upload instead of leaving it hanging'
 	const err = await upload(new File(['x'], 'x', { type: 'image/gif' })).catch((e: ApiError) => e);
 	expect(err).toMatchObject({ status: 502, code: 'server_error' });
 });
+
+test('an edit goes along for the server to make', async () => {
+	answer = { status: 201, responseText: '{"id":"m1"}' };
+	const edit = { turns: 1, x: 0, y: 0.25, width: 1, height: 0.5 };
+	await upload(new File(['x'], 'x', { type: 'image/gif' }), undefined, false, edit);
+	expect(sent?.url).toBe('/api/media?turns=1&x=0&y=0.25&width=1&height=0.5');
+});

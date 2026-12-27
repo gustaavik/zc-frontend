@@ -200,7 +200,7 @@
 					<button type="button" class="rm" aria-label={m.remove()} onclick={() => drop([f])}>
 						<X size={14} />
 					</button>
-					{#if f.ratio && f.file.type !== 'image/gif'}
+					{#if f.ratio}
 						<button
 							type="button"
 							class="rm ed"

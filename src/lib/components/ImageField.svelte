@@ -24,13 +24,11 @@
 		const file = input.files?.[0];
 		input.value = '';
 		if (!file) return;
-		// A GIF would stop moving, and most browsers can't read a HEIC: the server takes both as they are.
-		const readable =
-			file.type !== 'image/gif' &&
-			(await createImageBitmap(file).then(
-				(img) => (img.close(), true),
-				() => false
-			));
+		// Most browsers can't read a HEIC: the server takes it as it is.
+		const readable = await createImageBitmap(file).then(
+			(img) => (img.close(), true),
+			() => false
+		);
 		if (!readable) return send(file);
 		picked = file;
 		editing = true;

@@ -90,7 +90,8 @@
 	async function save() {
 		busy = true;
 		const edit = editOf(w, h, shown, view);
-		const out = await adjust(file, view.turns, part).catch(() => null);
+		// Cropping a GIF here would keep one frame: the server keeps them all
+		const out = file.type === 'image/gif' ? null : await adjust(file, view.turns, part).catch(() => null);
 		busy = false;
 		if (!open) return; // cancelled meanwhile
 		open = false;

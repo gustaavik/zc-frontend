@@ -23,7 +23,7 @@ export function area(w: number, h: number, ratio: number, v: View): Rect {
 	return { x: start(v.cx, width, W), y: start(v.cy, height, H), width, height };
 }
 
-/** An edit the server makes, for a browser that can't: the part is in fractions of the turned photo. */
+/** An edit the server makes when the client can't, as for a GIF: the part is in fractions of the turned photo. */
 export type Edit = Rect & { turns: number };
 
 export function editOf(w: number, h: number, ratio: number, v: View): Edit {

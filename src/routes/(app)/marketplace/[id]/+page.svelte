@@ -236,6 +236,7 @@
 	.stage {
 		position: relative;
 		display: grid;
+		grid-template: minmax(0, 1fr) / minmax(0, 1fr); /* or a portrait photo stretches the row and is cut off */
 		aspect-ratio: 4 / 3;
 		overflow: hidden;
 		border-radius: var(--r-lg);
