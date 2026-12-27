@@ -1,14 +1,16 @@
 <!-- Write a post: text, photos or video, a song, and a poll. The draft survives navigation; press n anywhere on the page to start writing. -->
 <script lang="ts">
-	import { ChartBar, ImagePlus, Music, Plus, X } from '@lucide/svelte';
+	import { ChartBar, Crop, ImagePlus, Music, Plus, X } from '@lucide/svelte';
 	import { onMount, untrack } from 'svelte';
 	import { page } from '$app/state';
-	import { api, errorText, upload } from '#lib/api.ts';
+	import { api, errorText, mediaUrl, upload } from '#lib/api.ts';
+	import { type Edit, feedRatio } from '#lib/crop.ts';
 	import { flip, pop, slide } from '#lib/motion.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { toast } from '#lib/toasts.svelte.ts';
 	import type { Media, Post, Track } from '#lib/types.ts';
 	import { Avatar, Button } from '#lib/ui/index.ts';
+	import ImageEditor from './ImageEditor.svelte';
 	import MusicChip from './MusicChip.svelte';
 	import MusicPicker from './MusicPicker.svelte';
 
@@ -26,10 +28,20 @@
 		onposted: (p: Post) => void;
 	} = $props();
 
-	type Pending = { key: number; name: string; preview: string; progress: number; media?: Media; error?: string };
+	type Pending = {
+		key: number;
+		file: File; // as picked: editing again starts from here
+		preview: string;
+		ratio?: number; // known once the preview shows
+		progress: number;
+		media?: Media;
+		error?: string;
+	};
 	const draftKey = untrack(() => `draft:${targetType}:${targetId}`);
 	let body = $state('');
 	let files = $state<Pending[]>([]);
+	let editing = $state(false);
+	let edited = $state.raw<Pending>();
 	let busy = $state(false);
 	let error = $state('');
 	let focused = $state(false);
@@ -62,22 +74,40 @@
 		files = files.filter((f) => !list.includes(f));
 	}
 
+	/** Puts a file at place i and uploads it. `file` is the photo as picked, `out` what is left of it after editing.
+	 * With an `edit` the server has yet to make it. */
+	function add(i: number, file: File, out = file, edit?: Edit) {
+		files[i] = {
+			key: key++,
+			file,
+			preview: file.type.startsWith('image/') ? URL.createObjectURL(out) : '',
+			progress: 0
+		};
+		const item = files[i];
+		upload(out, (x) => (item.progress = x), false, edit)
+			.then((media) => {
+				item.media = media;
+				if (!edit) return;
+				URL.revokeObjectURL(item.preview);
+				item.preview = mediaUrl(media.id);
+			})
+			.catch((err) => (item.error = errorText(err)));
+	}
+
 	function pick(e: Event) {
 		const input = e.currentTarget as HTMLInputElement;
-		for (const file of Array.from(input.files ?? []).slice(0, 10 - files.length)) {
-			const p: Pending = {
-				key: key++,
-				name: file.name,
-				preview: file.type.startsWith('image/') ? URL.createObjectURL(file) : '',
-				progress: 0
-			};
-			files.push(p);
-			const item = files[files.length - 1];
-			upload(file, (x) => (item.progress = x))
-				.then((media) => (item.media = media))
-				.catch((err) => (item.error = errorText(err)));
-		}
+		for (const file of Array.from(input.files ?? []).slice(0, 10 - files.length)) add(files.length, file);
 		input.value = '';
+	}
+
+	// A carousel shows everything in the shape of its first item
+	const lead = $derived(files[0]?.ratio ?? (files[0]?.media && files[0].media.width / files[0].media.height));
+
+	function replace(out: File, edit?: Edit) {
+		const i = files.findIndex((f) => f.key === edited?.key);
+		if (i < 0) return;
+		URL.revokeObjectURL(files[i].preview);
+		add(i, files[i].file, out, edit); // a new item, so the answer to the first upload can't end up in it
 	}
 
 	async function submit(e: SubmitEvent) {
@@ -147,9 +177,16 @@
 			{#each files as f (f.key)}
 				<li animate:flip transition:pop>
 					{#if f.preview}
-						<img src={f.preview} alt="">
+						<img
+							src={f.preview}
+							alt=""
+							onload={(e) => {
+								const img = e.currentTarget as HTMLImageElement;
+								f.ratio = img.naturalWidth / img.naturalHeight;
+							}}
+						>
 					{:else}
-						<span class="vid">{f.name}</span>
+						<span class="vid">{f.file.name}</span>
 					{/if}
 					{#if f.error}
 						<span class="state err">{f.error}</span>
@@ -163,6 +200,20 @@
 					<button type="button" class="rm" aria-label={m.remove()} onclick={() => drop([f])}>
 						<X size={14} />
 					</button>
+					{#if f.ratio}
+						<button
+							type="button"
+							class="rm ed"
+							aria-label={m.adjust_photo()}
+							title={m.adjust_photo()}
+							onclick={() => {
+								edited = f;
+								editing = true;
+							}}
+						>
+							<Crop size={14} />
+						</button>
+					{/if}
 				</li>
 			{/each}
 		</ul>
@@ -250,6 +301,15 @@
 		<Button variant="primary" size="sm" loading={busy} disabled={!canPost}>{m.post()}</Button>
 	</div>
 </form>
+
+{#if edited}
+	<ImageEditor
+		bind:open={editing}
+		file={edited.file}
+		ratio={lead && files[0].key !== edited.key ? feedRatio(lead) : undefined}
+		onsave={replace}
+	/>
+{/if}
 
 <MusicPicker
 	bind:open={picking}
@@ -456,6 +516,10 @@
 		background: rgb(0 0 0 / 0.6);
 		color: #fff;
 		cursor: pointer;
+	}
+	.ed {
+		right: auto;
+		left: 4px;
 	}
 	.error {
 		color: var(--danger);

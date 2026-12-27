@@ -270,7 +270,7 @@
 								{/snippet}
 							</Field>
 						{/if}
-						<ImageField bind:value={edit.avatar_id} label={m.avatar()} />
+						<ImageField bind:value={edit.avatar_id} label={m.avatar()} square />
 						<ImageField bind:value={edit.cover_id} label={m.cover()} wide />
 						<div><Button variant="primary" loading={busy === 'save'}>{m.save()}</Button></div>
 					</form>
@@ -306,7 +306,7 @@
 	}
 	.cover {
 		position: relative;
-		height: 160px;
+		aspect-ratio: 5 / 2;
 		background-position: center;
 		background-size: cover;
 		animation: fade-in 700ms var(--ease-out);

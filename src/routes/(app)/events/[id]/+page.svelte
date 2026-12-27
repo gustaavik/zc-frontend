@@ -247,7 +247,7 @@
 	}
 	.cover {
 		position: relative;
-		height: 220px;
+		aspect-ratio: 5 / 2;
 		overflow: hidden;
 	}
 	.cover img {

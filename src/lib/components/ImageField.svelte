@@ -1,35 +1,55 @@
 <script lang="ts">
 	import { Camera, ImagePlus } from '@lucide/svelte';
 	import { errorText, mediaUrl, upload } from '#lib/api.ts';
+	import { COVER, type Edit } from '#lib/crop.ts';
 	import { fade } from '#lib/motion.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import ImageEditor from './ImageEditor.svelte';
 
-	// value: media id ('' clears). wide: cover-style preview.
-	let { value = $bindable(), label, wide = false }: { value: string | null; label: string; wide?: boolean } = $props();
+	// value: media id ('' clears). A round picture, unless it is a cover (wide) or a group's picture (square).
+	let {
+		value = $bindable(),
+		label,
+		wide = false,
+		square = false
+	}: { value: string | null; label: string; wide?: boolean; square?: boolean } = $props();
 	let progress = $state<number | null>(null);
 	let error = $state('');
+	let picked = $state.raw<File>();
+	let editing = $state(false);
 	const id = $props.id();
 
 	async function pick(e: Event) {
 		const input = e.currentTarget as HTMLInputElement;
 		const file = input.files?.[0];
+		input.value = '';
 		if (!file) return;
+		// Most browsers can't read a HEIC: the server takes it as it is.
+		const readable = await createImageBitmap(file).then(
+			(img) => (img.close(), true),
+			() => false
+		);
+		if (!readable) return send(file);
+		picked = file;
+		editing = true;
+	}
+
+	async function send(file: File, edit?: Edit) {
 		error = '';
 		progress = 0;
 		try {
-			value = (await upload(file, (p) => (progress = p))).id;
+			value = (await upload(file, (p) => (progress = p), false, edit)).id;
 		} catch (err) {
 			error = errorText(err);
 		}
 		progress = null;
-		input.value = '';
 	}
 </script>
 
 <div class="field">
 	<span class="lbl" id="{id}-l">{label}</span>
 	<label
-		class={['drop', wide && 'wide', value && 'has']}
+		class={['drop', wide && 'wide', square && 'square', value && 'has']}
 		style:background-image={value ? `url(${mediaUrl(value)})` : undefined}
 	>
 		{#if progress !== null}
@@ -53,6 +73,16 @@
 	{/if}
 </div>
 
+{#if picked}
+	<ImageEditor
+		bind:open={editing}
+		file={picked}
+		ratio={wide ? COVER : 1}
+		round={!wide && !square}
+		onsave={(file, edit) => void send(file, edit)}
+	/>
+{/if}
+
 <style>
 	.field {
 		display: flex;
@@ -73,7 +103,7 @@
 		overflow: hidden;
 		border: 2px dashed var(--border-strong);
 		border-radius: 50%;
-		background: var(--surface-2) center / cover;
+		background: var(--surface-2) center / cover border-box;
 		color: var(--text-3);
 		cursor: pointer;
 		transition:
@@ -94,8 +124,12 @@
 	}
 	.wide {
 		width: 100%;
-		height: 160px;
+		height: auto;
+		aspect-ratio: 5 / 2;
 		border-radius: var(--r-md);
+	}
+	.square {
+		border-radius: var(--r-lg);
 	}
 	.hint {
 		display: inline-flex;

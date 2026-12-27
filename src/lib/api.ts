@@ -1,4 +1,5 @@
 import { error } from '@sveltejs/kit';
+import type { Edit } from '#lib/crop.ts';
 import { m } from '#lib/paraglide/messages.js';
 import { shrink } from '#lib/shrink.ts';
 import type { Media } from '#lib/types.ts';
@@ -35,20 +36,30 @@ export async function api<T = unknown>(
 }
 
 /** Uploads a file with progress (0–1), converted in the browser first if that makes it smaller.
- * `encrypted` stores it untouched, for files encrypted in the browser. */
-export async function upload(file: File, onProgress?: (p: number) => void, encrypted = false): Promise<Media> {
+ * `encrypted` stores it untouched, for files encrypted in the browser. The server makes the `edit`. */
+export async function upload(
+	file: File,
+	onProgress?: (p: number) => void,
+	encrypted = false,
+	edit?: Edit
+): Promise<Media> {
+	const query = encrypted
+		? '?encrypted=1'
+		: edit
+			? `?${new URLSearchParams(edit as unknown as Record<string, string>)}`
+			: '';
 	// Files under 1 MB gain nothing, and a photo would lose quality twice.
-	if (encrypted || file.size < 1 << 20) return send(file, onProgress, encrypted);
+	if (encrypted || file.size < 1 << 20) return send(file, onProgress, query);
 	const half = file.type.startsWith('video/') ? 0.5 : 0; // converting a photo is too quick to show
 	const small = await shrink(file, (p) => onProgress?.(p * half)).catch(() => file);
-	return send(small, (p) => onProgress?.(half + p * (1 - half)), encrypted);
+	return send(small, (p) => onProgress?.(half + p * (1 - half)), query);
 }
 
 /** XHR because fetch can't report upload progress. */
-function send(file: Blob, onProgress?: (p: number) => void, encrypted = false): Promise<Media> {
+function send(file: Blob, onProgress?: (p: number) => void, query = ''): Promise<Media> {
 	return new Promise((resolve, reject) => {
 		const xhr = new XMLHttpRequest();
-		xhr.open('POST', encrypted ? '/api/media?encrypted=1' : '/api/media');
+		xhr.open('POST', '/api/media' + query);
 		xhr.upload.onprogress = (e) => e.lengthComputable && onProgress?.(e.loaded / e.total);
 		xhr.onload = () => {
 			let data: (Media & { error?: string }) | undefined;

@@ -1,15 +1,17 @@
 <script lang="ts">
-	import { ImagePlus, X } from '@lucide/svelte';
+	import { Crop, ImagePlus, X } from '@lucide/svelte';
 	import { onMount, untrack } from 'svelte';
 	import { api, errorText, mediaUrl, upload } from '#lib/api.ts';
 	import { categories, categoryLabel, conditionLabel, conditions } from '#lib/categories.ts';
 	import AddressForm from '#lib/components/AddressForm.svelte';
 	import CountrySelect from '#lib/components/CountrySelect.svelte';
+	import ImageEditor from '#lib/components/ImageEditor.svelte';
+	import { type Edit, feedRatio } from '#lib/crop.ts';
 	import { toMinor } from '#lib/format.ts';
 	import { flip, pop } from '#lib/motion.ts';
 	import { canOrderIn } from '#lib/orders.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import type { Address, Community, Listing } from '#lib/types.ts';
+	import type { Address, Community, Listing, Media } from '#lib/types.ts';
 	import { Button, Card, Chip, Field, Notice, Skeleton } from '#lib/ui/index.ts';
 
 	let {
@@ -51,7 +53,10 @@
 	});
 	let groups = $state<string[]>(untrack(() => (communityId ? [communityId] : [])));
 	const toggle = (id: string) => (groups = groups.includes(id) ? groups.filter((g) => g !== id) : [...groups, id]);
-	let photos = $state<string[]>(untrack(() => initial?.media.map((x) => x.id) ?? []));
+	let photos = $state<Media[]>(untrack(() => [...(initial?.media ?? [])]));
+	const picked = new Map<string, File>(); // by media id, as picked: editing again starts from here
+	let editing = $state(false);
+	let edited = $state.raw<{ id: string; file: File }>();
 	let uploading = $state(0);
 	let busy = $state(false);
 	let error = $state('');
@@ -71,11 +76,29 @@
 		await Promise.all(
 			files.map((file) =>
 				upload(file)
-					.then((x) => photos.push(x.id))
+					.then((x) => {
+						picked.set(x.id, file);
+						photos.push(x);
+					})
 					.catch((err) => (error = errorText(err)))
 					.finally(() => uploading--)
 			)
 		);
+	}
+
+	async function replace(out: File, edit?: Edit) {
+		if (!edited) return;
+		const { id, file } = edited;
+		uploading++;
+		try {
+			const x = await upload(out, undefined, false, edit);
+			picked.set(x.id, file);
+			const i = photos.findIndex((p) => p.id === id);
+			if (i >= 0) photos[i] = x; // unless it was removed meanwhile
+		} catch (err) {
+			error = errorText(err);
+		}
+		uploading--;
 	}
 
 	async function submit(e: SubmitEvent) {
@@ -91,7 +114,7 @@
 			const { price, ...rest } = f;
 			if (country && !canOrderIn(country)) rest.parcel_size = '';
 			if (needsAddress) saved = await api<Address>('/me/address', { method: 'PUT', body: { ...address, country } });
-			await onsubmit({ ...rest, price_minor: priceMinor!, media_ids: photos, community_ids: groups });
+			await onsubmit({ ...rest, price_minor: priceMinor!, media_ids: photos.map((x) => x.id), community_ids: groups });
 		} catch (err) {
 			error = errorText(err);
 		} finally {
@@ -105,10 +128,24 @@
 		<div class="photos-wrap">
 			<span class="lbl">{m.photos()}</span>
 			<ul class="photos">
-				{#each photos as id, i (id)}
+				{#each photos as { id }, i (id)}
 					<li animate:flip transition:pop class={{ cover: i === 0 }}>
 						<img src={mediaUrl(id)} alt="">
 						<button type="button" aria-label={m.remove()} onclick={() => photos.splice(i, 1)}><X size={14} /></button>
+						{#if picked.has(id)}
+							<button
+								type="button"
+								class="ed"
+								aria-label={m.adjust_photo()}
+								title={m.adjust_photo()}
+								onclick={() => {
+									edited = { id, file: picked.get(id)! };
+									editing = true;
+								}}
+							>
+								<Crop size={14} />
+							</button>
+						{/if}
 					</li>
 				{/each}
 				{#each { length: uploading } as _, i (i)}
@@ -223,6 +260,16 @@
 	</form>
 </Card>
 
+{#if edited}
+	<!-- The app shows the photos in a carousel, all in the shape of the first -->
+	<ImageEditor
+		bind:open={editing}
+		file={edited.file}
+		ratio={photos[0] && photos[0].id !== edited.id ? feedRatio(photos[0].width / photos[0].height) : undefined}
+		onsave={replace}
+	/>
+{/if}
+
 <style>
 	.form {
 		display: flex;
@@ -279,6 +326,10 @@
 		background: rgb(0 0 0 / 0.6);
 		color: #fff;
 		cursor: pointer;
+	}
+	.photos .ed {
+		right: auto;
+		left: 6px;
 	}
 	.add {
 		display: grid;
