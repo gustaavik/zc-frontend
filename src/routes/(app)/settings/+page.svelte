@@ -495,7 +495,8 @@
 </div>
 
 <Dialog bind:open={deleteOpen} title={m.delete_account()}>
-	<p>{m.delete_account_hint()}</p>
+	<p>{m.delete_account_text()}</p>
+	<p class="muted">{m.delete_account_now()} <a href="mailto:legal@zencial.net">legal@zencial.net</a></p>
 	<Field label={m.delete_account_confirm()} hint="@{me.handle}" error={deleteError}>
 		{#snippet children(a)}
 			<input {...a} bind:value={confirmHandle} autocomplete="off" placeholder={me.handle}>

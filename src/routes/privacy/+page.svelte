@@ -9,7 +9,7 @@
 	{#if getLocale() === 'da'}
 		<p>
 			Dataansvarlig: <span class="todo">[Virksomhedsnavn, CVR-nr., adresse]</span>. Kontakt:
-			<span class="todo">[privacy@zencial.net]</span>.
+			<a href="mailto:legal@zencial.net">legal@zencial.net</a>.
 		</p>
 		<h2>Hvad vi gemmer</h2>
 		<ul>
@@ -85,11 +85,11 @@
 		</p>
 		<h2>Opbevaring</h2>
 		<p>
-			Dine data gemmes, så længe du har en konto. Sletter du kontoen, fjernes profil, indhold og uploads straks.
-			Oplysninger om handler og medlemsbetalinger gemmes i 5 år efter bogføringsloven, uden kobling til din profil.
-			Adresser på en handel slettes 90 dage efter, at den er afsluttet, og din gemte adresse, når du sletter den under
-			Indstillinger. Sikkerhedskopier slettes efter 14 dage, serverlogs (med IP-adresser) efter højst 30 dage og
-			brugsdata (minutter online) efter 30 dage.
+			Dine data gemmes, så længe du har en konto. Sletter du kontoen, skjules den straks, og profil, indhold og uploads
+			slettes efter 7 dage, eller før, hvis du skriver til os. Oplysninger om handler og medlemsbetalinger gemmes i 5 år
+			efter bogføringsloven, uden kobling til din profil. Adresser på en handel slettes 90 dage efter, at den er
+			afsluttet, og din gemte adresse, når du sletter den under Indstillinger. Sikkerhedskopier slettes efter 14 dage,
+			serverlogs (med IP-adresser) efter højst 30 dage og brugsdata (minutter online) efter 30 dage.
 		</p>
 		<h2>Dine rettigheder</h2>
 		<p>
@@ -99,7 +99,7 @@
 	{:else}
 		<p>
 			Data controller: <span class="todo">[Company name, CVR no., address]</span>. Contact:
-			<span class="todo">[privacy@zencial.net]</span>.
+			<a href="mailto:legal@zencial.net">legal@zencial.net</a>.
 		</p>
 		<h2>What we store</h2>
 		<ul>
@@ -172,11 +172,11 @@
 		</p>
 		<h2>Retention</h2>
 		<p>
-			We keep your data while you have an account. Deleting your account removes your profile, content and uploads
-			immediately. Order and membership payment records are kept for 5 years under Danish bookkeeping law, unlinked from
-			your profile. The addresses on an order are deleted 90 days after it ends, and your saved address when you delete
-			it in Settings. Backups are deleted after 14 days, server logs (with IP addresses) after 30 days at most, and
-			usage data (minutes online) after 30 days.
+			We keep your data while you have an account. Deleting your account hides it immediately, and your profile, content
+			and uploads are deleted after 7 days, or sooner if you write to us. Order and membership payment records are kept
+			for 5 years under Danish bookkeeping law, unlinked from your profile. The addresses on an order are deleted 90
+			days after it ends, and your saved address when you delete it in Settings. Backups are deleted after 14 days,
+			server logs (with IP addresses) after 30 days at most, and usage data (minutes online) after 30 days.
 		</p>
 		<h2>Your rights</h2>
 		<p>

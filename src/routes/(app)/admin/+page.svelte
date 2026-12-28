@@ -21,7 +21,7 @@
 	import { flip, slide } from '#lib/motion.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { toast } from '#lib/toasts.svelte.ts';
-	import { Badge, Button, Card, EmptyState, Field, PageHeader, UserRow } from '#lib/ui/index.ts';
+	import { Badge, Button, Card, Dialog, EmptyState, Field, PageHeader, UserRow } from '#lib/ui/index.ts';
 	import type { Invite } from './+page.ts';
 	import type { PageProps } from './$types';
 
@@ -74,6 +74,24 @@
 			await api(`/admin/users/${id}/revoke`, { method: 'DELETE' });
 			await invalidateAll();
 			toast(m.saved());
+		} catch (err) {
+			toast(errorText(err), { tone: 'error' });
+		} finally {
+			busy = '';
+		}
+	}
+
+	let erasing = $state({ id: '', handle: '', email: '' });
+	let eraseOpen = $state(false);
+	let typed = $state('');
+
+	async function eraseNow() {
+		busy = 'erase';
+		try {
+			await api(`/admin/users/${erasing.id}`, { method: 'DELETE', body: { handle: typed } });
+			eraseOpen = false;
+			await invalidateAll();
+			toast(m.deleted());
 		} catch (err) {
 			toast(errorText(err), { tone: 'error' });
 		} finally {
@@ -182,6 +200,29 @@
 	</Card>
 {/if}
 
+{#if data.deletions.length}
+	<h2 class="section">{m.admin_deletions()}</h2>
+	<Card>
+		{#each data.deletions as u (u.id)}
+			<UserRow user={u}>
+				{#snippet trailing()}
+					<Button
+						variant="danger"
+						onclick={() => {
+							erasing = u;
+							typed = '';
+							eraseOpen = true;
+						}}
+					>
+						<Trash2 size={16} /> {m.admin_delete_now()}
+					</Button>
+				{/snippet}
+			</UserRow>
+			<p class="gone">{u.email} · {m.admin_deletes({ date: dateShort(u.deletes_at) })}</p>
+		{/each}
+	</Card>
+{/if}
+
 <h2 class="section">{m.admin_invites()}</h2>
 <Card>
 	<form class="new" onsubmit={createInvite}>
@@ -250,6 +291,21 @@
 </ul>
 
 <SanctionDialog bind:open={confirming} kind="suspend" user={target} ondone={invalidateAll} />
+
+<Dialog bind:open={eraseOpen} title={m.admin_delete_now()}>
+	<p>{m.admin_delete_now_text({ email: erasing.email })}</p>
+	<Field label={m.mod_remove_all_confirm({ name: erasing.handle })}>
+		{#snippet children(a)}
+			<input {...a} bind:value={typed} autocomplete="off" autocapitalize="none">
+		{/snippet}
+	</Field>
+	{#snippet footer()}
+		<Button variant="ghost" onclick={() => (eraseOpen = false)}>{m.cancel()}</Button>
+		<Button variant="danger" loading={busy === 'erase'} disabled={typed !== erasing.handle} onclick={eraseNow}>
+			<Trash2 size={16} /> {m.admin_delete_now()}
+		</Button>
+	{/snippet}
+</Dialog>
 
 <style>
 	.section {
