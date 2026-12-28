@@ -1,4 +1,5 @@
-FROM docker.io/oven/bun:1.4 AS build
+# Built natively: Bun crashes under emulation, and the output is plain JavaScript for any CPU.
+FROM --platform=$BUILDPLATFORM docker.io/oven/bun:1.4 AS build
 WORKDIR /app
 COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile
